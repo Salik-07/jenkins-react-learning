@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>npm ci: Clean Installs</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --text: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --soft: #f8fafc;
+    --blue: #2563eb;
+    --indigo: #4f46e5;
+    --purple: #7c3aed;
+    --green: #059669;
+    --amber: #d97706;
+    --red: #dc2626;
+    --slate: #475569;
+  }
+
+  @page {
+    size: A4;
+    margin: 16mm 17mm 18mm 17mm;
+    @bottom-left {
+      content: "npm ci: Clean Installs  ·  Module 0.2";
+      font: 500 8pt "Segoe UI", sans-serif;
+      color: #94a3b8;
+    }
+    @bottom-right {
+      content: counter(page);
+      font: 600 8pt "Segoe UI", sans-serif;
+      color: #94a3b8;
+    }
+  }
+  @page :first {
+    margin: 0;
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--text);
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    font-size: 9.8pt;
+    line-height: 1.55;
+  }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    width: 210mm; height: 296.5mm; overflow: hidden;
+    position: relative;
+    background: radial-gradient(ellipse at 85% 10%, #1e3a8a 0%, transparent 55%),
+                radial-gradient(ellipse at 0% 100%, #3b0764 0%, transparent 50%),
+                #0b1224;
+    color: #e2e8f0;
+    padding: 30mm 20mm 20mm;
+    break-after: page;
+  }
+  .cover .kicker {
+    display: inline-block; font-size: 8.5pt; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; color: #93c5fd;
+    border: 1px solid rgba(147,197,253,.4); border-radius: 99px; padding: 4px 12px;
+  }
+  .cover h1 {
+    font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    font-size: 44pt; line-height: 1.05; font-weight: 800; color: #fff;
+    margin: 14mm 0 5mm; letter-spacing: -.02em;
+  }
+  .cover h1 span { color: #60a5fa; }
+  .cover .sub { font-size: 14pt; color: #cbd5e1; max-width: 140mm; line-height: 1.45; }
+  .cover .art { margin: 20mm 0 0; }
+  .cover .meta {
+    position: absolute; left: 20mm; right: 20mm; bottom: 18mm;
+    display: flex; gap: 10mm; border-top: 1px solid rgba(148,163,184,.25); padding-top: 6mm;
+    font-size: 8.5pt; color: #94a3b8;
+  }
+  .cover .meta b { display: block; color: #e2e8f0; font-size: 10pt; font-weight: 600; }
+
+  /* ---------- Typography ---------- */
+  h2 {
+    font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    color: var(--ink); font-size: 19pt; font-weight: 750; letter-spacing: -.01em;
+    margin: 0 0 2mm; line-height: 1.2;
+    break-after: avoid;
+  }
+  h2 .num {
+    display: inline-block; min-width: 9mm; color: var(--blue); font-weight: 800;
+  }
+  .lede { font-size: 11pt; color: var(--slate); margin: 0 0 5mm; }
+  h3 {
+    color: var(--ink); font-size: 11.5pt; font-weight: 700; margin: 6mm 0 2mm;
+    break-after: avoid;
+  }
+  p { margin: 0 0 3mm; }
+  code, .mono { font-family: "Cascadia Code", "Cascadia Mono", Consolas, monospace; font-size: .9em; }
+  p code, li code, td code {
+    background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px; padding: 0 4px; color: #0f172a;
+  }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin: 0 0 1.2mm; }
+  strong { color: var(--ink); }
+
+  section { margin: 0 0 9mm; }
+  .page-break { break-before: page; }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    display: flex; gap: 3mm; align-items: flex-start;
+    border-radius: 8px; padding: 3mm 4mm; margin: 3.5mm 0;
+    border-left: 4px solid; break-inside: avoid;
+  }
+  .callout .ic { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; }
+  .callout .lbl {
+    font-weight: 800; font-size: 7.8pt; letter-spacing: .1em; text-transform: uppercase; display: block;
+    margin-bottom: .5mm;
+  }
+  .callout p:last-child { margin: 0; }
+  .note      { background: #eff6ff; border-color: var(--blue); }   .note .lbl { color: var(--blue); }
+  .important { background: #fef2f2; border-color: var(--red); }    .important .lbl { color: var(--red); }
+  .tip       { background: #ecfdf5; border-color: var(--green); }  .tip .lbl { color: var(--green); }
+  .best      { background: #f5f3ff; border-color: var(--purple); } .best .lbl { color: var(--purple); }
+  .warn      { background: #fffbeb; border-color: var(--amber); }  .warn .lbl { color: #b45309; }
+  .field     { background: #f8fafc; border-color: var(--slate); }  .field .lbl { color: var(--slate); }
+
+  /* ---------- Figures ---------- */
+  figure {
+    margin: 4mm 0; padding: 4mm; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; break-inside: avoid;
+  }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { font-size: 8.3pt; color: var(--muted); margin-top: 2.5mm; text-align: center; }
+  figcaption b { color: var(--slate); }
+
+  svg text { font-family: "Segoe UI", sans-serif; }
+  .d-title { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+  .d-text  { font-size: 11px; fill: #334155; }
+  .d-small { font-size: 9.5px; fill: #64748b; }
+  .d-mono  { font-family: "Cascadia Code", Consolas, monospace; font-size: 10px; fill: #0f172a; }
+  .d-white { fill: #fff; font-size: 11px; font-weight: 600; }
+  .d-cap   { font-size: 8.5px; font-weight: 800; letter-spacing: .12em; }
+
+  /* ---------- Cards / grids ---------- */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 4mm 0; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; margin: 4mm 0; }
+  .card {
+    border: 1px solid var(--line); border-radius: 10px; padding: 3.5mm 4mm; background: #fff;
+    break-inside: avoid;
+  }
+  .card h4 { margin: 0 0 1.5mm; font-size: 10.5pt; color: var(--ink); }
+  .card ul { margin: 0; }
+  .card.bad  { background: #fef2f2; border-color: #fecaca; }
+  .card.bad h4 { color: #b91c1c; }
+  .card.good { background: #ecfdf5; border-color: #a7f3d0; }
+  .card.good h4 { color: #047857; }
+
+  .term { border-top: 3px solid var(--blue); }
+  .term .t { font-weight: 750; color: var(--ink); font-size: 10pt; }
+  .term .d { font-size: 8.9pt; margin-top: 1mm; }
+  .term .fe { font-size: 8.3pt; color: var(--muted); margin-top: 1.5mm; font-style: italic; }
+
+  /* ---------- Tables ---------- */
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9pt; break-inside: auto; }
+  th {
+    text-align: left; background: #0f172a; color: #fff; font-weight: 600; padding: 2.2mm 3mm;
+    font-size: 8.5pt;
+  }
+  th:first-child { border-top-left-radius: 6px; } th:last-child { border-top-right-radius: 6px; }
+  td { padding: 2.2mm 3mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .yes { color: var(--green); font-weight: 700; }
+  .no { color: var(--red); font-weight: 700; }
+
+  /* ---------- Code ---------- */
+  pre {
+    background: #0b1224; color: #e2e8f0; border-radius: 10px; padding: 4mm 5mm; margin: 3mm 0;
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 8.8pt; line-height: 1.6;
+    break-inside: avoid; white-space: pre; overflow: hidden;
+  }
+  pre .k { color: #93c5fd; } pre .s { color: #86efac; } pre .c { color: #64748b; font-style: italic; }
+  pre .m {
+    display: inline-block; width: 15px; height: 15px; border-radius: 50%; background: #f59e0b; color: #0b1224;
+    font: 700 8pt "Segoe UI", sans-serif; text-align: center; line-height: 15px; margin-left: 6px;
+    vertical-align: 1px;
+  }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 6mm; font-size: 8.8pt; margin: 2mm 0 0; }
+  .legend div { display: flex; gap: 2mm; align-items: baseline; }
+  .legend .m {
+    flex: 0 0 auto; width: 15px; height: 15px; border-radius: 50%; background: #f59e0b; color: #0b1224;
+    font: 700 8pt "Segoe UI", sans-serif; text-align: center; line-height: 15px;
+  }
+
+  /* ---------- Journey stepper ---------- */
+  .journey { margin: 4mm 0; }
+  .phase {
+    display: grid; grid-template-columns: 26mm 1fr; gap: 0; margin-bottom: 2.5mm;
+    break-inside: avoid;
+  }
+  .phase .tag {
+    border-radius: 8px 0 0 8px; color: #fff; font-weight: 800; font-size: 8pt; letter-spacing: .12em;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 2mm;
+  }
+  .phase .steps { border: 1px solid var(--line); border-left: none; border-radius: 0 8px 8px 0; }
+  .step {
+    display: grid; grid-template-columns: 8mm 1fr auto; gap: 2.5mm; align-items: start;
+    padding: 2.2mm 3mm; border-bottom: 1px solid var(--line);
+  }
+  .step:last-child { border-bottom: none; }
+  .step .n {
+    width: 6.5mm; height: 6.5mm; border-radius: 50%; color: #fff; font-weight: 700; font-size: 8.5pt;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step .ti { font-weight: 700; color: var(--ink); font-size: 9.5pt; }
+  .step .de { font-size: 8.8pt; }
+  .chip {
+    font-size: 7.5pt; font-weight: 700; color: var(--slate); background: #f1f5f9; border: 1px solid var(--line);
+    padding: 0.4mm 2mm; border-radius: 99px; white-space: nowrap; margin-top: 1mm;
+  }
+
+  /* ---------- Summary ---------- */
+  .takeaways {
+    background: linear-gradient(135deg, #0b1224, #1e3a8a); color: #e2e8f0; border-radius: 12px;
+    padding: 6mm 7mm; break-inside: avoid; margin: 4mm 0;
+  }
+  .takeaways h3 { color: #fff; margin: 0 0 3mm; font-size: 13pt; }
+  .takeaways ol { margin: 0; padding-left: 5mm; }
+  .takeaways li { margin-bottom: 2mm; }
+  .takeaways b { color: #93c5fd; }
+
+  .toc { counter-reset: none; margin: 3mm 0 6mm; }
+  .toc div {
+    display: flex; gap: 3mm; padding: 1.8mm 0; border-bottom: 1px dashed var(--line); font-size: 10pt;
+  }
+  .toc .n { color: var(--blue); font-weight: 800; width: 7mm; }
+  .toc .t { color: var(--ink); font-weight: 600; }
+  .toc .d { color: var(--muted); margin-left: auto; font-size: 8.8pt; }
+
+  .qa { counter-reset: q; }
+  .qa .q { break-inside: avoid; margin-bottom: 3mm; padding-left: 9mm; position: relative; }
+  .qa .q::before {
+    counter-increment: q; content: counter(q);
+    position: absolute; left: 0; top: 0; width: 6.5mm; height: 6.5mm; border-radius: 50%;
+    background: var(--blue); color: #fff; font-weight: 700; font-size: 8.5pt;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qa .q b { color: var(--ink); display: block; }
+  .qa .q span { font-size: 9pt; }
+  /* No programming ligatures: show >= and != literally */
+  code, pre, .mono, .d-mono { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+  .takeaways code { background: rgba(255,255,255,.12); border-color: transparent; color: #e2e8f0; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<div class="cover">
+  <span class="kicker">Module 0.2 · Foundations</span>
+  <h1>npm ci<br><span>Clean Installs</span></h1>
+  <div class="sub">The install command built for pipelines: exact versions, every machine, every time.</div>
+
+  <div class="art">
+    <svg viewBox="0 0 680 190" width="100%">
+      <defs>
+        <linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+        <marker id="ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#818cf8"/></marker>
+      </defs>
+      <g font-family="Segoe UI">
+        <rect x="20" y="45" width="190" height="100" rx="12" fill="#0b1224" stroke="url(#cg)" stroke-width="2"/>
+        <text x="40" y="75" fill="#93c5fd" font-size="13" font-weight="700" font-family="Cascadia Code, Consolas, monospace">package-lock.json</text>
+        <text x="40" y="100" fill="#cbd5e1" font-size="12" font-family="Cascadia Code, Consolas, monospace">react   19.3.1</text>
+        <text x="40" y="120" fill="#cbd5e1" font-size="12" font-family="Cascadia Code, Consolas, monospace">vite     8.4.0</text>
+        <text x="40" y="138" fill="#64748b" font-size="11">exact versions + checksums</text>
+
+        <path d="M212 95 C 280 95, 300 30, 380 30" fill="none" stroke="#818cf8" stroke-width="2" marker-end="url(#ca)"/>
+        <path d="M212 95 L 380 95" fill="none" stroke="#818cf8" stroke-width="2" marker-end="url(#ca)"/>
+        <path d="M212 95 C 280 95, 300 160, 380 160" fill="none" stroke="#818cf8" stroke-width="2" marker-end="url(#ca)"/>
+        <text x="262" y="88" fill="#a5b4fc" font-size="12" font-weight="700" font-family="Cascadia Code, Consolas, monospace">npm ci</text>
+
+        <g>
+          <rect x="385" y="10" width="275" height="40" rx="10" fill="rgba(59,130,246,.12)" stroke="#3b82f6"/>
+          <text x="400" y="35" fill="#e2e8f0" font-size="13" font-weight="600">Your laptop</text>
+          <text x="645" y="35" text-anchor="end" fill="#86efac" font-size="12" font-family="Cascadia Code, Consolas, monospace">react 19.3.1</text>
+        </g>
+        <g>
+          <rect x="385" y="75" width="275" height="40" rx="10" fill="rgba(129,140,248,.12)" stroke="#818cf8"/>
+          <text x="400" y="100" fill="#e2e8f0" font-size="13" font-weight="600">Jenkins agent</text>
+          <text x="645" y="100" text-anchor="end" fill="#86efac" font-size="12" font-family="Cascadia Code, Consolas, monospace">react 19.3.1</text>
+        </g>
+        <g>
+          <rect x="385" y="140" width="275" height="40" rx="10" fill="rgba(168,85,247,.12)" stroke="#a855f7"/>
+          <text x="400" y="165" fill="#e2e8f0" font-size="13" font-weight="600">Docker build</text>
+          <text x="645" y="165" text-anchor="end" fill="#86efac" font-size="12" font-family="Cascadia Code, Consolas, monospace">react 19.3.1</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="meta">
+    <div><b>Jenkins CI/CD Learning Plan</b>Foundations track</div>
+    <div><b>~10 min read</b>Try-it exercise included</div>
+    <div><b>Level</b>Beginner → Intermediate</div>
+  </div>
+</div>
+
+<!-- ======================= CONTENTS ======================= -->
+<section>
+  <h2>What's inside</h2>
+  <p class="lede">One command, one big idea: <b>reproducible builds</b>. Every install in your pipeline should produce exactly the same dependencies.</p>
+  <div class="toc">
+    <div><span class="n">01</span><span class="t">What is npm ci?</span><span class="d">package.json vs package-lock.json</span></div>
+    <div><span class="n">02</span><span class="t">How npm ci works</span><span class="d">step-by-step</span></div>
+    <div><span class="n">03</span><span class="t">npm install vs npm ci</span><span class="d">side-by-side</span></div>
+    <div><span class="n">04</span><span class="t">Practical example</span><span class="d">from this project, plus a try-it exercise</span></div>
+    <div><span class="n">05</span><span class="t">When to use each</span><span class="d">a simple rule</span></div>
+    <div><span class="n">06</span><span class="t">npm ci in Jenkins &amp; Docker</span><span class="d">real pipeline usage</span></div>
+    <div><span class="n">07</span><span class="t">Troubleshooting</span><span class="d">real error messages</span></div>
+    <div><span class="n">08</span><span class="t">Key takeaways &amp; self-check</span><span class="d">with answers</span></div>
+  </div>
+</section>
+
+<!-- ======================= 01 WHAT ======================= -->
+<section>
+  <h2><span class="num">01</span>What is npm ci?</h2>
+  <p class="lede"><code>npm ci</code> means <b>clean install</b>. It installs your dependencies <b>exactly</b> as recorded in <code>package-lock.json</code>, with no guessing and no updates.</p>
+
+  <p>To see why that matters, compare the two files involved. <code>package.json</code> says what you <b>accept</b>. <code>package-lock.json</code> records what you <b>actually got</b>.</p>
+
+  <figure>
+    <svg viewBox="0 0 660 200">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker></defs>
+      <rect x="4" y="10" width="236" height="180" rx="12" fill="#fffbeb" stroke="#fcd34d"/>
+      <text x="20" y="36" class="d-cap" style="fill:#b45309">PACKAGE.JSON</text>
+      <text x="20" y="56" class="d-small">what you ask for: a range</text>
+      <rect x="20" y="72" width="204" height="34" rx="6" fill="#fff" stroke="#fde68a"/>
+      <text x="32" y="94" class="d-mono" style="font-size:11px">"react": "^19.3.1"</text>
+      <text x="20" y="132" class="d-text">^ means any version</text>
+      <text x="20" y="150" class="d-mono">&gt;=19.3.1 and &lt;20.0.0</text>
+      <text x="20" y="176" class="d-small">19.3.1, 19.4.0, 19.9.9… all allowed</text>
+
+      <line x1="244" y1="100" x2="290" y2="100" stroke="#64748b" stroke-width="1.8" marker-end="url(#a1)"/>
+      <text x="267" y="90" text-anchor="middle" class="d-small" style="font-weight:700">resolve</text>
+
+      <rect x="294" y="10" width="362" height="180" rx="12" fill="#ecfdf5" stroke="#6ee7b7"/>
+      <text x="310" y="36" class="d-cap" style="fill:#047857">PACKAGE-LOCK.JSON</text>
+      <text x="310" y="56" class="d-small">what you got: exact and verifiable</text>
+      <rect x="310" y="68" width="330" height="96" rx="6" fill="#fff" stroke="#a7f3d0"/>
+      <text x="322" y="88" class="d-mono">"node_modules/react": {</text>
+      <text x="334" y="106" class="d-mono">"version": <tspan style="fill:#047857;font-weight:700">"19.3.1"</tspan>,</text>
+      <text x="334" y="124" class="d-mono">"resolved": "…/react-19.3.1.tgz",</text>
+      <text x="334" y="142" class="d-mono">"integrity": "sha512-QNhWdt7n…"</text>
+      <text x="322" y="158" class="d-mono">}</text>
+      <text x="310" y="180" class="d-small">every package in the tree, including dependencies of dependencies</text>
+    </svg>
+    <figcaption><b>Figure 1.</b> A real entry from this project. <code>npm ci</code> ignores the range and installs exactly 19.3.1.</figcaption>
+  </figure>
+
+  <div class="callout note">
+    <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Note</span>
+      <p>npm's docs call it "clean install", and <code>npm clean-install</code> is an alias for the same command. It was designed for <b>CI</b> environments (Jenkins, GitHub Actions, GitLab CI) and production builds.</p>
+    </div>
+  </div>
+
+  <div class="callout important">
+    <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Important</span>
+      <p><b>Always commit <code>package-lock.json</code>.</b> Without it in git, <code>npm ci</code> has nothing to install from, and every machine resolves its own versions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 02 HOW ======================= -->
+<section>
+  <h2><span class="num">02</span>How npm ci works</h2>
+  <p class="lede">Two safety checks, then a clean, exact install.</p>
+
+  <figure>
+    <svg viewBox="0 0 660 205">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+        <marker id="a2r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
+        <marker id="a2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
+      </defs>
+      <rect x="4" y="42" width="80" height="40" rx="20" fill="#0f172a"/>
+      <text x="44" y="67" text-anchor="middle" class="d-mono" style="fill:#fff;font-weight:700">npm ci</text>
+      <line x1="84" y1="62" x2="116" y2="62" stroke="#64748b" stroke-width="1.8" marker-end="url(#a2)"/>
+
+      <path d="M168 26 L218 62 L168 98 L118 62 Z" fill="#fff" stroke="#475569" stroke-width="1.5"/>
+      <text x="168" y="59" text-anchor="middle" class="d-small" style="fill:#0f172a;font-weight:700">lockfile</text>
+      <text x="168" y="72" text-anchor="middle" class="d-small" style="fill:#0f172a;font-weight:700">exists?</text>
+      <line x1="218" y1="62" x2="250" y2="62" stroke="#64748b" stroke-width="1.8" marker-end="url(#a2)"/>
+      <text x="234" y="55" text-anchor="middle" class="d-small" style="fill:#059669;font-weight:700">yes</text>
+
+      <path d="M302 26 L352 62 L302 98 L252 62 Z" fill="#fff" stroke="#475569" stroke-width="1.5"/>
+      <text x="302" y="59" text-anchor="middle" class="d-small" style="fill:#0f172a;font-weight:700">matches</text>
+      <text x="302" y="72" text-anchor="middle" class="d-small" style="fill:#0f172a;font-weight:700">package.json?</text>
+      <line x1="352" y1="62" x2="378" y2="62" stroke="#64748b" stroke-width="1.8" marker-end="url(#a2)"/>
+      <text x="365" y="55" text-anchor="middle" class="d-small" style="fill:#059669;font-weight:700">yes</text>
+
+      <rect x="380" y="40" width="118" height="44" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+      <text x="439" y="59" text-anchor="middle" class="d-title" style="font-size:11px">Delete</text>
+      <text x="439" y="75" text-anchor="middle" class="d-mono" style="font-size:9.5px">node_modules/</text>
+      <line x1="498" y1="62" x2="524" y2="62" stroke="#64748b" stroke-width="1.8" marker-end="url(#a2)"/>
+
+      <rect x="526" y="40" width="130" height="44" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="591" y="59" text-anchor="middle" class="d-title" style="font-size:11px">Install exact versions</text>
+      <text x="591" y="75" text-anchor="middle" class="d-small">verify sha512 checksums</text>
+      <line x1="591" y1="84" x2="591" y2="128" stroke="#059669" stroke-width="1.8" marker-end="url(#a2g)"/>
+
+      <rect x="526" y="130" width="130" height="50" rx="8" fill="#059669"/>
+      <text x="591" y="152" text-anchor="middle" class="d-white">Identical</text>
+      <text x="591" y="168" text-anchor="middle" class="d-white">node_modules</text>
+
+      <line x1="168" y1="98" x2="168" y2="128" stroke="#dc2626" stroke-width="1.8" marker-end="url(#a2r)"/>
+      <text x="176" y="117" class="d-small" style="fill:#dc2626;font-weight:700">no</text>
+      <rect x="110" y="130" width="116" height="50" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+      <text x="168" y="152" text-anchor="middle" class="d-title" style="font-size:11px;fill:#b91c1c">FAIL</text>
+      <text x="168" y="168" text-anchor="middle" class="d-small">no lockfile</text>
+
+      <line x1="302" y1="98" x2="302" y2="128" stroke="#dc2626" stroke-width="1.8" marker-end="url(#a2r)"/>
+      <text x="310" y="117" class="d-small" style="fill:#dc2626;font-weight:700">no</text>
+      <rect x="244" y="130" width="116" height="50" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+      <text x="302" y="152" text-anchor="middle" class="d-title" style="font-size:11px;fill:#b91c1c">FAIL</text>
+      <text x="302" y="168" text-anchor="middle" class="d-small">out of sync</text>
+    </svg>
+    <figcaption><b>Figure 2.</b> npm ci fails fast instead of guessing. It never writes to <code>package.json</code> or <code>package-lock.json</code>.</figcaption>
+  </figure>
+
+  <div class="journey">
+    <div class="phase">
+      <div class="tag" style="background:#2563eb">NPM CI</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#2563eb">1</div><div><div class="ti">Check the lockfile exists</div><div class="de">No <code>package-lock.json</code>? Stop with an error.</div></div><span class="chip">safety</span></div>
+        <div class="step"><div class="n" style="background:#2563eb">2</div><div><div class="ti">Check it matches package.json</div><div class="de">Out of sync? Stop with an error. It never "fixes" the lockfile for you.</div></div><span class="chip">safety</span></div>
+        <div class="step"><div class="n" style="background:#2563eb">3</div><div><div class="ti">Delete node_modules</div><div class="de">Start from zero, so nothing left over from earlier installs.</div></div><span class="chip">clean</span></div>
+        <div class="step"><div class="n" style="background:#2563eb">4</div><div><div class="ti">Install the exact locked versions</div><div class="de">Every package is checked against its <code>integrity</code> hash. A tampered or corrupted package fails.</div></div><span class="chip">exact</span></div>
+        <div class="step"><div class="n" style="background:#2563eb">5</div><div><div class="ti">Leave your files untouched</div><div class="de"><code>package.json</code> and <code>package-lock.json</code> are read-only to npm ci.</div></div><span class="chip">read-only</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 03 VS ======================= -->
+<section>
+  <h2><span class="num">03</span>npm install vs npm ci</h2>
+  <p class="lede">Both install dependencies. Only one guarantees the <b>same result everywhere</b>.</p>
+
+  <table>
+    <tr><th style="width:40%">Feature</th><th>npm install</th><th>npm ci</th></tr>
+    <tr><td>Installs dependencies</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Uses package-lock.json</td><td>Yes, as a guide</td><td class="yes">Yes, as the only source of truth</td></tr>
+    <tr><td>Requires package-lock.json</td><td>No, creates one</td><td class="yes">Yes</td></tr>
+    <tr><td>Exact locked versions</td><td class="no">Not always</td><td class="yes">Always</td></tr>
+    <tr><td>Deletes node_modules first</td><td>No</td><td class="yes">Yes</td></tr>
+    <tr><td>Can update package-lock.json</td><td class="no">Yes, quietly</td><td class="yes">Never</td></tr>
+    <tr><td>package.json and lockfile out of sync</td><td class="no">Updates the lockfile</td><td class="yes">Fails with an error</td></tr>
+    <tr><td>Add a single package (<code>npm i axios</code>)</td><td class="yes">Yes</td><td>No, whole project only</td></tr>
+    <tr><td>Speed on a fresh machine</td><td>Usually slower</td><td class="yes">Usually faster (no resolving)</td></tr>
+  </table>
+
+  <figure>
+    <svg viewBox="0 0 660 170">
+      <text x="8" y="22" class="d-cap" style="fill:#475569">SAME PACKAGE.JSON, THREE MONTHS APART</text>
+      <text x="200" y="48" text-anchor="middle" class="d-small" style="font-weight:700">January</text>
+      <text x="360" y="48" text-anchor="middle" class="d-small" style="font-weight:700">March</text>
+      <text x="520" y="48" text-anchor="middle" class="d-small" style="font-weight:700">June</text>
+
+      <text x="8" y="80" class="d-title" style="font-size:11.5px">npm install</text>
+      <text x="8" y="95" class="d-small">lockfile not committed</text>
+      <rect x="140" y="62" width="120" height="34" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="200" y="84" text-anchor="middle" class="d-mono">react 19.3.1</text>
+      <rect x="300" y="62" width="120" height="34" rx="8" fill="#fffbeb" stroke="#d97706"/><text x="360" y="84" text-anchor="middle" class="d-mono">react 19.4.0</text>
+      <rect x="460" y="62" width="120" height="34" rx="8" fill="#fef2f2" stroke="#dc2626"/><text x="520" y="84" text-anchor="middle" class="d-mono">react 19.5.2</text>
+      <text x="592" y="84" class="d-small" style="fill:#dc2626;font-weight:700">drift</text>
+
+      <text x="8" y="132" class="d-title" style="font-size:11.5px">npm ci</text>
+      <text x="8" y="147" class="d-small">lockfile committed</text>
+      <rect x="140" y="114" width="120" height="34" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="200" y="136" text-anchor="middle" class="d-mono">react 19.3.1</text>
+      <rect x="300" y="114" width="120" height="34" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="360" y="136" text-anchor="middle" class="d-mono">react 19.3.1</text>
+      <rect x="460" y="114" width="120" height="34" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="520" y="136" text-anchor="middle" class="d-mono">react 19.3.1</text>
+      <text x="592" y="136" class="d-small" style="fill:#059669;font-weight:700">stable</text>
+    </svg>
+    <figcaption><b>Figure 3.</b> Without a committed lockfile, the same code installs different dependencies over time. Later version numbers are illustrative.</figcaption>
+  </figure>
+
+  <div class="callout note">
+    <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Note</span>
+      <p><code>npm install</code> <i>does</i> respect a lockfile when it matches <code>package.json</code>. The danger is the cases where it doesn't: a missing lockfile, or one that's out of sync. There <code>npm install</code> quietly resolves new versions, while <code>npm ci</code> stops and tells you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 04 EXAMPLE ======================= -->
+<section>
+  <h2><span class="num">04</span>Practical example</h2>
+  <p class="lede">A real example from our Task Tracker project.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>package.json</h4>
+<pre style="margin:2mm 0 0">"dependencies": {
+  "react": <span class="s">"^19.3.1"</span>
+}</pre>
+    </div>
+    <div class="card">
+      <h4>package-lock.json</h4>
+<pre style="margin:2mm 0 0">"node_modules/react": {
+  "version": <span class="s">"19.3.1"</span>
+}</pre>
+    </div>
+  </div>
+
+  <p>When Jenkins runs <code>npm ci</code>, it installs <b>exactly React 19.3.1</b>, even if React 19.4 has been published since. The version only changes when a developer deliberately upgrades it with <code>npm install</code> and commits the new lockfile. That change then gets reviewed in a pull request like any other code.</p>
+
+  <h3>Try it: watch npm ci refuse a mismatch (2 minutes)</h3>
+  <ol>
+    <li>In <code>package.json</code>, change <code>"react": "^19.3.1"</code> to <code>"^18.0.0"</code>. Don't run install.</li>
+    <li>Run <code>npm ci</code>. You'll get this real output:</li>
+  </ol>
+<pre><span class="c">npm error code EUSAGE</span>
+npm error `npm ci` can only install packages when your package.json and
+npm error package-lock.json or npm-shrinkwrap.json are in sync. Please update
+npm error your lock file with `npm install` before continuing.
+npm error
+npm error Invalid: lock file's react@19.3.1 does not satisfy react@18.3.1</pre>
+  <ol start="3">
+    <li>Undo it with <code>git checkout package.json</code>. In task 1.5, Jenkins will catch exactly this mistake.</li>
+  </ol>
+
+  <div class="callout field">
+    <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#475569"/><path d="M4.5 8.5l2.2 2.2L11.5 5.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><span class="lbl">From the field</span>
+      <p>A common scenario: a developer upgrades a library and commits <code>package.json</code> but forgets <code>package-lock.json</code>. If CI runs <code>npm install</code>, the build passes on versions nobody reviewed. With <code>npm ci</code>, the build fails in seconds with a clear message, and the fix is a one-line commit.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 05 WHEN ======================= -->
+<section>
+  <h2><span class="num">05</span>When to use each</h2>
+  <p class="lede">Simple rule: <b>changing</b> dependencies? <code>npm install</code>. <b>Installing</b> them? <code>npm ci</code>.</p>
+
+  <div class="grid2">
+    <div class="card" style="border-top:3px solid #d97706">
+      <h4>Use npm install when…</h4>
+      <ul>
+        <li>Adding a new package (<code>npm i axios</code>)</li>
+        <li>Upgrading or removing dependencies</li>
+        <li>You need to update <code>package-lock.json</code></li>
+      </ul>
+      <p style="margin:2mm 0 0;font-size:8.8pt"><b>Then commit both files.</b></p>
+    </div>
+    <div class="card" style="border-top:3px solid #059669">
+      <h4>Use npm ci when…</h4>
+      <ul>
+        <li>Running Jenkins pipelines or GitHub Actions</li>
+        <li>Building Docker images</li>
+        <li>Deploying applications</li>
+        <li>After a fresh <code>git clone</code></li>
+        <li>"Something's weird in node_modules"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#059669"/><path d="M8 3.5a3 3 0 0 0-1.7 5.5v1.3h3.4V9A3 3 0 0 0 8 3.5zM6.6 11.4h2.8v1.1H6.6z" fill="#fff"/></svg>
+    <div><span class="lbl">Tip</span>
+      <p>Other package managers have the same idea under a different flag: <code>pnpm install --frozen-lockfile</code>, <code>yarn install --immutable</code> (Yarn 2+), and <code>yarn install --frozen-lockfile</code> (Yarn 1). Whatever the tool, CI should never be allowed to change the lockfile.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 06 JENKINS ======================= -->
+<section class="page-break">
+  <h2><span class="num">06</span>npm ci in Jenkins &amp; Docker</h2>
+  <p class="lede">Where you'll actually type it: the first stage of almost every Node.js pipeline.</p>
+
+  <h3>In a Jenkinsfile</h3>
+<pre><span class="k">pipeline</span> {
+  <span class="k">agent</span> { docker { image <span class="s">'node:22-alpine'</span> } }      <span class="m">1</span>
+  <span class="k">stages</span> {
+    <span class="k">stage</span>(<span class="s">'Install'</span>) { <span class="k">steps</span> { sh <span class="s">'npm ci'</span> } }          <span class="m">2</span>
+    <span class="k">stage</span>(<span class="s">'Lint'</span>)    { <span class="k">steps</span> { sh <span class="s">'npm run lint'</span> } }
+    <span class="k">stage</span>(<span class="s">'Test'</span>)    { <span class="k">steps</span> { sh <span class="s">'npm test'</span> } }
+    <span class="k">stage</span>(<span class="s">'Build'</span>)   { <span class="k">steps</span> { sh <span class="s">'npm run build'</span> } }    <span class="m">3</span>
+  }
+}</pre>
+  <div class="legend">
+    <div><span class="m">1</span><span>A fresh Node 22 container, matching our <code>.nvmrc</code></span></div>
+    <div><span class="m">2</span><span>Install <b>once</b>; later stages reuse the same <code>node_modules</code></span></div>
+    <div><span class="m">3</span><span>The build needs devDependencies (<code>vite</code>, <code>typescript</code>)</span></div>
+  </div>
+
+  <h3>In a Dockerfile</h3>
+<pre><span class="k">FROM</span> node:22-alpine <span class="k">AS</span> build
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> package.json package-lock.json ./     <span class="m">1</span>
+<span class="k">RUN</span>  npm ci                                  <span class="m">2</span>
+<span class="k">COPY</span> . .
+<span class="k">RUN</span>  npm run build</pre>
+  <div class="legend">
+    <div><span class="m">1</span><span>Copy <b>only</b> the package files first…</span></div>
+    <div><span class="m">2</span><span>…so Docker caches this layer and reruns <code>npm ci</code> only when dependencies change</span></div>
+  </div>
+
+  <div class="callout best">
+    <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#7c3aed"/><path d="M8 3.2l1.4 2.9 3.2.4-2.3 2.2.6 3.1L8 10.3l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z" fill="#fff"/></svg>
+    <div><span class="lbl">Best Practice</span>
+      <p>Pin the Node version in the pipeline (<code>node:22-alpine</code>) to match <code>.nvmrc</code>. Your laptop has npm 11.6 and the <code>node:22</code> image ships npm 10.9. Both read the same lockfile format (v3), so this is fine, but keep the major Node versions aligned to avoid surprises.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <svg class="ic" viewBox="0 0 16 16"><path d="M8 1.2L15.3 14.3H.7z" fill="#d97706"/><rect x="7.15" y="5.6" width="1.7" height="4.6" rx=".85" fill="#fff"/><circle cx="8" cy="12.1" r="1" fill="#fff"/></svg>
+    <div><span class="lbl">Warning</span>
+      <p>Don't use <code>npm ci --omit=dev</code> (or <code>NODE_ENV=production</code>) in a front-end <b>build</b> stage. Vite and TypeScript are devDependencies, so the build fails with <code>vite: not found</code>. Omitting dev dependencies is for Node <i>server</i> images that run without a build step.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 07 TROUBLESHOOTING ======================= -->
+<section class="page-break">
+  <h2><span class="num">07</span>Troubleshooting</h2>
+  <p class="lede">The npm ci errors you're most likely to meet in CI, and what they mean.</p>
+
+  <table>
+    <tr><th style="width:34%">Error / symptom</th><th style="width:31%">Cause</th><th>Fix</th></tr>
+    <tr><td><code>npm ci</code> can only install packages when your package.json and package-lock.json … are in sync</td><td><code>package.json</code> changed, but the updated lockfile wasn't committed</td><td>Run <code>npm install</code> locally and commit <b>both</b> files</td></tr>
+    <tr><td>The <code>npm ci</code> command can only install with an existing package-lock.json</td><td>Lockfile missing from git, often because it's in <code>.gitignore</code></td><td>Remove it from <code>.gitignore</code>, run <code>npm install</code>, commit the lockfile</td></tr>
+    <tr><td>Cannot find module <code>@rolldown/binding-linux-x64-musl</code> (or another native binding) on a Linux agent</td><td>Lockfile generated without other platforms' optional packages (a known npm bug, npm/cli#4828)</td><td>Delete <code>node_modules</code> <b>and</b> <code>package-lock.json</code>, run <code>npm install</code>, commit</td></tr>
+    <tr><td><code>vite: not found</code> during the build stage</td><td>Installed with <code>--omit=dev</code> or <code>NODE_ENV=production</code></td><td>Front-end builds need devDependencies, so drop the flag</td></tr>
+    <tr><td><code>EINTEGRITY</code> checksum error</td><td>A downloaded package doesn't match its lockfile hash (corrupt cache or tampered package)</td><td>Run <code>npm cache verify</code> and retry. If it persists, investigate; don't just delete the hash</td></tr>
+    <tr><td>Every CI install is slow</td><td>Nothing is cached between builds</td><td>Cache npm's download cache (<code>~/.npm</code>), <b>not</b> <code>node_modules</code> (task 4.5)</td></tr>
+  </table>
+
+  <div class="callout tip">
+    <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#059669"/><path d="M8 3.5a3 3 0 0 0-1.7 5.5v1.3h3.4V9A3 3 0 0 0 8 3.5zM6.6 11.4h2.8v1.1H6.6z" fill="#fff"/></svg>
+    <div><span class="lbl">Tip</span>
+      <p>Our lockfile already includes the Linux native packages (both <code>-gnu</code> for Debian-based images and <code>-musl</code> for Alpine) for Vite's bundler and oxlint. Developing on Windows while Jenkins builds on Linux will work out of the box.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <svg class="ic" viewBox="0 0 16 16"><path d="M8 1.2L15.3 14.3H.7z" fill="#d97706"/><rect x="7.15" y="5.6" width="1.7" height="4.6" rx=".85" fill="#fff"/><circle cx="8" cy="12.1" r="1" fill="#fff"/></svg>
+    <div><span class="lbl">Warning</span>
+      <p>Never edit <code>package-lock.json</code> by hand, and never "fix" a CI failure by switching to <code>npm install</code>. That hides the problem instead of solving it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 08 TAKEAWAYS ======================= -->
+<section class="page-break">
+  <h2><span class="num">08</span>Key takeaways &amp; self-check</h2>
+
+  <div class="takeaways">
+    <h3>Remember these five things</h3>
+    <ol>
+      <li><b>package.json</b> holds version <i>ranges</i>; <b>package-lock.json</b> holds the <i>exact</i> versions. Always commit the lockfile.</li>
+      <li><b>npm ci</b> installs exactly what the lockfile says, from a clean <code>node_modules</code>.</li>
+      <li>It <b>fails fast</b> when the lockfile is missing or out of sync, and never modifies either file.</li>
+      <li>Use <b>npm install</b> to change dependencies and <b>npm ci</b> everywhere else: Jenkins, Docker, deploys, fresh clones.</li>
+      <li>The payoff is <b>reproducible builds</b>: your laptop, Jenkins and production all run the same dependency code.</li>
+    </ol>
+  </div>
+
+  <h3>Check yourself</h3>
+  <div class="qa">
+    <div class="q"><b>package.json says "^19.3.1" and the lockfile says 19.3.1. React 19.4.0 is out. What does npm ci install?</b><span>Exactly 19.3.1. npm ci follows the lockfile, not the range.</span></div>
+    <div class="q"><b>A teammate changed package.json but forgot to commit the lockfile. What happens in Jenkins?</b><span>npm ci fails with the "in sync" error. That's the right outcome: the teammate runs npm install and commits the lockfile.</span></div>
+    <div class="q"><b>Why does npm ci delete node_modules first?</b><span>So nothing from earlier installs can leak in. Every build starts from an identical, clean state.</span></div>
+    <div class="q"><b>Why not use npm ci --omit=dev in our build stage?</b><span>Vite and TypeScript are devDependencies. Without them the front-end build can't run.</span></div>
+  </div>
+
+  <div class="callout note">
+    <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Up next: Task 0.3</span>
+      <p>Add local quality scripts (oxlint, Prettier, Vitest, type-check). These become the stages that run right after <code>npm ci</code> in your pipeline.</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

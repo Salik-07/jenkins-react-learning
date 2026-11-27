@@ -39,7 +39,7 @@ docs/guides/
 ```
 
 - `NN` = guide number in order (`01-cicd-fundamentals`, `02-…`). Cover kicker shows the plan module, e.g. "Module 0.1 · Foundations".
-- **Reuse the design system** from `docs/guides/source/01-cicd-fundamentals.html`: copy its `<style>` block and component markup. Don't restyle from scratch, so guides look like one series.
+- **Reuse the design system** from the **latest** guide in `docs/guides/source/` (currently `02-npm-ci.html`, which includes the no-ligature fix): copy its `<style>` block and component markup. Don't restyle from scratch, so guides look like one series.
 - Standard structure: **cover** (dark gradient, title, one-line subtitle, small SVG visual, meta row) → **"What's inside"** contents plus the callout legend → numbered sections (`<h2><span class="num">01</span>…`) → **Troubleshooting** table (where relevant) → **Key takeaways** box plus **Check yourself** questions with answers → **"Up next"** note pointing to the next plan task.
 - Page footer (via `@page` margin boxes) reads `<Guide title> · Module X.Y`. Update it for each guide.
 
@@ -65,6 +65,9 @@ Palette: blue `#2563eb` (CI), indigo `#4f46e5` (package), purple `#7c3aed` (CD/d
 - **Glyphs in SVG:** avoid arrows and emoji like `↑ ✔ ✘` inside SVG text, because they render poorly. Use words or drawn shapes. `→` is fine in HTML text.
 - **Diagram width:** content width is about 660 px, so design every SVG on `viewBox="0 0 660 …"`. Keep labels from overlapping lines and boxes. `text-anchor="end"` helps with labels left of a line.
 - Keep `print-color-adjust: exact` on `html` or backgrounds disappear.
+- **Code ligatures:** Cascadia Code merges `>=` into `≥` and `!=` into `≠`, which misleads readers. Keep `font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0` on `code, pre, .mono, .d-mono`.
+- **Stranded headings** are the most common layout defect. After each build, check the bottom of every page for an `h2` + lede with no content below it, and add `class="page-break"` to that section.
+- **Use real output:** for commands and error messages, run them (in the scratchpad) and paste the actual output instead of paraphrasing.
 
 ## 4. Build
 

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GitHub MCP Setup</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --text: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --soft: #f8fafc;
+    --blue: #2563eb;
+    --indigo: #4f46e5;
+    --purple: #7c3aed;
+    --green: #059669;
+    --amber: #d97706;
+    --red: #dc2626;
+    --slate: #475569;
+  }
+
+  @page {
+    size: A4;
+    margin: 16mm 17mm 18mm 17mm;
+    @bottom-left {
+      content: "GitHub MCP for Claude Code  ·  Quick Reference";
+      font: 500 8pt "Segoe UI", sans-serif;
+      color: #94a3b8;
+    }
+    @bottom-right {
+      content: counter(page);
+      font: 600 8pt "Segoe UI", sans-serif;
+      color: #94a3b8;
+    }
+  }
+  @page :first {
+    margin: 0;
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--text);
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    font-size: 9.8pt;
+    line-height: 1.55;
+  }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    width: 210mm; height: 296.5mm; overflow: hidden;
+    position: relative;
+    background: radial-gradient(ellipse at 85% 10%, #1e3a8a 0%, transparent 55%),
+                radial-gradient(ellipse at 0% 100%, #3b0764 0%, transparent 50%),
+                #0b1224;
+    color: #e2e8f0;
+    padding: 30mm 20mm 20mm;
+    break-after: page;
+  }
+  .cover .kicker {
+    display: inline-block; font-size: 8.5pt; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; color: #93c5fd;
+    border: 1px solid rgba(147,197,253,.4); border-radius: 99px; padding: 4px 12px;
+  }
+  .cover h1 {
+    font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    font-size: 44pt; line-height: 1.05; font-weight: 800; color: #fff;
+    margin: 14mm 0 5mm; letter-spacing: -.02em;
+  }
+  .cover h1 span { color: #60a5fa; }
+  .cover .sub { font-size: 14pt; color: #cbd5e1; max-width: 140mm; line-height: 1.45; }
+  .cover .art { margin: 20mm 0 0; }
+  .cover .meta {
+    position: absolute; left: 20mm; right: 20mm; bottom: 18mm;
+    display: flex; gap: 10mm; border-top: 1px solid rgba(148,163,184,.25); padding-top: 6mm;
+    font-size: 8.5pt; color: #94a3b8;
+  }
+  .cover .meta b { display: block; color: #e2e8f0; font-size: 10pt; font-weight: 600; }
+
+  /* ---------- Typography ---------- */
+  h2 {
+    font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    color: var(--ink); font-size: 19pt; font-weight: 750; letter-spacing: -.01em;
+    margin: 0 0 2mm; line-height: 1.2;
+    break-after: avoid;
+  }
+  h2 .num {
+    display: inline-block; min-width: 9mm; color: var(--blue); font-weight: 800;
+  }
+  .lede { font-size: 11pt; color: var(--slate); margin: 0 0 5mm; }
+  h3 {
+    color: var(--ink); font-size: 11.5pt; font-weight: 700; margin: 6mm 0 2mm;
+    break-after: avoid;
+  }
+  p { margin: 0 0 3mm; }
+  code, .mono { font-family: "Cascadia Code", "Cascadia Mono", Consolas, monospace; font-size: .9em; }
+  p code, li code, td code {
+    background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px; padding: 0 4px; color: #0f172a;
+  }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin: 0 0 1.2mm; }
+  strong { color: var(--ink); }
+
+  section { margin: 0 0 9mm; }
+  .page-break { break-before: page; }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    display: flex; gap: 3mm; align-items: flex-start;
+    border-radius: 8px; padding: 3mm 4mm; margin: 3.5mm 0;
+    border-left: 4px solid; break-inside: avoid;
+  }
+  .callout .ic { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; }
+  .callout .lbl {
+    font-weight: 800; font-size: 7.8pt; letter-spacing: .1em; text-transform: uppercase; display: block;
+    margin-bottom: .5mm;
+  }
+  .callout p:last-child { margin: 0; }
+  .note      { background: #eff6ff; border-color: var(--blue); }   .note .lbl { color: var(--blue); }
+  .important { background: #fef2f2; border-color: var(--red); }    .important .lbl { color: var(--red); }
+  .tip       { background: #ecfdf5; border-color: var(--green); }  .tip .lbl { color: var(--green); }
+  .best      { background: #f5f3ff; border-color: var(--purple); } .best .lbl { color: var(--purple); }
+  .warn      { background: #fffbeb; border-color: var(--amber); }  .warn .lbl { color: #b45309; }
+  .field     { background: #f8fafc; border-color: var(--slate); }  .field .lbl { color: var(--slate); }
+
+  /* ---------- Figures ---------- */
+  figure {
+    margin: 4mm 0; padding: 4mm; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; break-inside: avoid;
+  }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { font-size: 8.3pt; color: var(--muted); margin-top: 2.5mm; text-align: center; }
+  figcaption b { color: var(--slate); }
+
+  svg text { font-family: "Segoe UI", sans-serif; }
+  .d-title { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+  .d-text  { font-size: 11px; fill: #334155; }
+  .d-small { font-size: 9.5px; fill: #64748b; }
+  .d-mono  { font-family: "Cascadia Code", Consolas, monospace; font-size: 10px; fill: #0f172a; }
+  .d-white { fill: #fff; font-size: 11px; font-weight: 600; }
+  .d-cap   { font-size: 8.5px; font-weight: 800; letter-spacing: .12em; }
+
+  /* ---------- Cards / grids ---------- */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 4mm 0; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; margin: 4mm 0; }
+  .card {
+    border: 1px solid var(--line); border-radius: 10px; padding: 3.5mm 4mm; background: #fff;
+    break-inside: avoid;
+  }
+  .card h4 { margin: 0 0 1.5mm; font-size: 10.5pt; color: var(--ink); }
+  .card ul { margin: 0; }
+  .card.bad  { background: #fef2f2; border-color: #fecaca; }
+  .card.bad h4 { color: #b91c1c; }
+  .card.good { background: #ecfdf5; border-color: #a7f3d0; }
+  .card.good h4 { color: #047857; }
+
+  .term { border-top: 3px solid var(--blue); }
+  .term .t { font-weight: 750; color: var(--ink); font-size: 10pt; }
+  .term .d { font-size: 8.9pt; margin-top: 1mm; }
+  .term .fe { font-size: 8.3pt; color: var(--muted); margin-top: 1.5mm; font-style: italic; }
+
+  /* ---------- Tables ---------- */
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9pt; break-inside: auto; }
+  th {
+    text-align: left; background: #0f172a; color: #fff; font-weight: 600; padding: 2.2mm 3mm;
+    font-size: 8.5pt;
+  }
+  th:first-child { border-top-left-radius: 6px; } th:last-child { border-top-right-radius: 6px; }
+  td { padding: 2.2mm 3mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .yes { color: var(--green); font-weight: 700; }
+  .no { color: var(--red); font-weight: 700; }
+
+  /* ---------- Code ---------- */
+  pre {
+    background: #0b1224; color: #e2e8f0; border-radius: 10px; padding: 4mm 5mm; margin: 3mm 0;
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 8.8pt; line-height: 1.6;
+    break-inside: avoid; white-space: pre; overflow: hidden;
+  }
+  pre .k { color: #93c5fd; } pre .s { color: #86efac; } pre .c { color: #64748b; font-style: italic; }
+  pre .m {
+    display: inline-block; width: 15px; height: 15px; border-radius: 50%; background: #f59e0b; color: #0b1224;
+    font: 700 8pt "Segoe UI", sans-serif; text-align: center; line-height: 15px; margin-left: 6px;
+    vertical-align: 1px;
+  }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 6mm; font-size: 8.8pt; margin: 2mm 0 0; }
+  .legend div { display: flex; gap: 2mm; align-items: baseline; }
+  .legend .m {
+    flex: 0 0 auto; width: 15px; height: 15px; border-radius: 50%; background: #f59e0b; color: #0b1224;
+    font: 700 8pt "Segoe UI", sans-serif; text-align: center; line-height: 15px;
+  }
+
+  /* ---------- Journey stepper ---------- */
+  .journey { margin: 4mm 0; }
+  .phase {
+    display: grid; grid-template-columns: 26mm 1fr; gap: 0; margin-bottom: 2.5mm;
+    break-inside: avoid;
+  }
+  .phase .tag {
+    border-radius: 8px 0 0 8px; color: #fff; font-weight: 800; font-size: 8pt; letter-spacing: .12em;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 2mm;
+  }
+  .phase .steps { border: 1px solid var(--line); border-left: none; border-radius: 0 8px 8px 0; }
+  .step {
+    display: grid; grid-template-columns: 8mm 1fr auto; gap: 2.5mm; align-items: start;
+    padding: 2.2mm 3mm; border-bottom: 1px solid var(--line);
+  }
+  .step:last-child { border-bottom: none; }
+  .step .n {
+    width: 6.5mm; height: 6.5mm; border-radius: 50%; color: #fff; font-weight: 700; font-size: 8.5pt;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step .ti { font-weight: 700; color: var(--ink); font-size: 9.5pt; }
+  .step .de { font-size: 8.8pt; }
+  .chip {
+    font-size: 7.5pt; font-weight: 700; color: var(--slate); background: #f1f5f9; border: 1px solid var(--line);
+    padding: 0.4mm 2mm; border-radius: 99px; white-space: nowrap; margin-top: 1mm;
+  }
+
+  /* ---------- Summary ---------- */
+  .takeaways {
+    background: linear-gradient(135deg, #0b1224, #1e3a8a); color: #e2e8f0; border-radius: 12px;
+    padding: 6mm 7mm; break-inside: avoid; margin: 4mm 0;
+  }
+  .takeaways h3 { color: #fff; margin: 0 0 3mm; font-size: 13pt; }
+  .takeaways ol { margin: 0; padding-left: 5mm; }
+  .takeaways li { margin-bottom: 2mm; }
+  .takeaways b { color: #93c5fd; }
+
+  .toc { counter-reset: none; margin: 3mm 0 6mm; }
+  .toc div {
+    display: flex; gap: 3mm; padding: 1.8mm 0; border-bottom: 1px dashed var(--line); font-size: 10pt;
+  }
+  .toc .n { color: var(--blue); font-weight: 800; width: 7mm; }
+  .toc .t { color: var(--ink); font-weight: 600; }
+  .toc .d { color: var(--muted); margin-left: auto; font-size: 8.8pt; }
+
+  .qa { counter-reset: q; }
+  .qa .q { break-inside: avoid; margin-bottom: 3mm; padding-left: 9mm; position: relative; }
+  .qa .q::before {
+    counter-increment: q; content: counter(q);
+    position: absolute; left: 0; top: 0; width: 6.5mm; height: 6.5mm; border-radius: 50%;
+    background: var(--blue); color: #fff; font-weight: 700; font-size: 8.5pt;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qa .q b { color: var(--ink); display: block; }
+  .qa .q span { font-size: 9pt; }
+  /* No programming ligatures: show >= and != literally */
+  code, pre, .mono, .d-mono { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+  .takeaways code { background: rgba(255,255,255,.12); border-color: transparent; color: #e2e8f0; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<div class="cover">
+  <span class="kicker">Quick Reference · Tooling</span>
+  <h1>GitHub MCP<br><span>for Claude Code</span></h1>
+  <div class="sub">Connect Claude Code to your GitHub repos, issues and pull requests in four steps, safely.</div>
+
+  <div class="art">
+    <svg viewBox="0 0 680 150" width="100%">
+      <defs>
+        <marker id="ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#818cf8"/></marker>
+      </defs>
+      <g font-family="Segoe UI">
+        <rect x="10" y="40" width="170" height="70" rx="12" fill="#0b1224" stroke="#3b82f6" stroke-width="2"/>
+        <text x="95" y="70" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700">Claude Code</text>
+        <text x="95" y="92" text-anchor="middle" fill="#94a3b8" font-size="11">VS Code · terminal</text>
+
+        <line x1="182" y1="75" x2="252" y2="75" stroke="#818cf8" stroke-width="2" marker-end="url(#ca)"/>
+        <text x="217" y="66" text-anchor="middle" fill="#a5b4fc" font-size="10" font-weight="700">HTTPS</text>
+        <text x="217" y="94" text-anchor="middle" fill="#a5b4fc" font-size="10">+ token</text>
+
+        <rect x="255" y="40" width="190" height="70" rx="12" fill="#0b1224" stroke="#818cf8" stroke-width="2"/>
+        <text x="350" y="70" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700">GitHub MCP server</text>
+        <text x="350" y="92" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="Cascadia Code, Consolas, monospace">api.githubcopilot.com/mcp</text>
+
+        <line x1="447" y1="75" x2="512" y2="75" stroke="#818cf8" stroke-width="2" marker-end="url(#ca)"/>
+
+        <rect x="515" y="30" width="155" height="90" rx="12" fill="#a855f7"/>
+        <text x="592" y="62" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">GitHub</text>
+        <text x="592" y="83" text-anchor="middle" fill="#f3e8ff" font-size="11">repos · issues</text>
+        <text x="592" y="100" text-anchor="middle" fill="#f3e8ff" font-size="11">PRs · Actions</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="meta">
+    <div><b>Jenkins CI/CD Learning Plan</b>Tooling reference</div>
+    <div><b>~5 min read</b>Tested on Windows · Claude Code 2.1</div>
+    <div><b>Level</b>Beginner</div>
+  </div>
+</div>
+
+<!-- ======================= 01 WHAT ======================= -->
+<section>
+  <h2><span class="num">01</span>What it is, in one minute</h2>
+  <p class="lede"><b>MCP</b> (Model Context Protocol) is a standard way to plug tools into an AI assistant. The <b>GitHub MCP server</b> gives Claude Code tools for GitHub: list repos, read and create issues, open pull requests, check Actions runs.</p>
+
+  <div class="grid3">
+    <div class="card term"><div class="t">MCP server</div><div class="d">A service that exposes tools (e.g. "create issue") to Claude.</div><div class="fe">FE analogy: a REST API built for an AI client</div></div>
+    <div class="card term"><div class="t">Remote server</div><div class="d">Hosted by GitHub at <code>api.githubcopilot.com/mcp</code>. Nothing to install or run.</div><div class="fe">FE analogy: a hosted API vs. a local mock</div></div>
+    <div class="card term"><div class="t">Personal Access Token</div><div class="d">Proves to GitHub who you are and what Claude may touch.</div><div class="fe">FE analogy: an API key in an Authorization header</div></div>
+  </div>
+
+  <div class="callout note">
+    <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Note</span>
+      <p>The MCP token is only for Claude. <code>git push</code> still uses your own Git sign-in (Git Credential Manager), and Jenkins gets its own credential in task 1.3.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 02 SETUP ======================= -->
+<section>
+  <h2><span class="num">02</span>Setup in four steps</h2>
+  <p class="lede">Every command below was tested on Windows PowerShell 5.1 with Claude Code 2.1.332.</p>
+
+  <div class="journey">
+    <div class="phase">
+      <div class="tag" style="background:#475569">TOKEN</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#475569">1</div><div><div class="ti">Create a fine-grained token</div><div class="de"><code>github.com/settings/personal-access-tokens/new</code>. Name: <code>claude-code-mcp</code>, expiry: 90 days, access: <b>only select repositories</b>. Permissions: Contents, Pull requests, Issues: <b>Read and write</b>; Actions: Read-only. Copy it; GitHub shows it only once.</div></div><span class="chip">github.com</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#2563eb">CONNECT</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#2563eb">2</div><div><div class="ti">Add the server (normal PowerShell terminal)</div><div class="de"><code>Read-Host</code> keeps the token out of your shell history.</div></div><span class="chip">terminal</span></div>
+      </div>
+    </div>
+  </div>
+<pre>$pat = Read-Host <span class="s">"Paste your GitHub token"</span>
+claude mcp add --transport http github https://api.githubcopilot.com/mcp <span class="k">`</span>
+  --header <span class="s">"Authorization: Bearer $pat"</span> --scope user
+Remove-Variable pat</pre>
+
+  <div class="journey">
+    <div class="phase">
+      <div class="tag" style="background:#059669">CHECK</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#059669">3</div><div><div class="ti">Verify the connection</div><div class="de">Run <code>claude mcp get github</code> and look for <b>Status: ✓ Connected</b>. Reload VS Code (<b>Developer: Reload Window</b>), then type <code>/mcp</code> in Claude Code.</div></div><span class="chip">terminal</span></div>
+        <div class="step"><div class="n" style="background:#059669">4</div><div><div class="ti">Try it</div><div class="de">Ask Claude: <i>"list my GitHub repositories"</i> or <i>"show open issues in task-tracker"</i>.</div></div><span class="chip">Claude Code</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <svg class="ic" viewBox="0 0 16 16"><path d="M8 1.2L15.3 14.3H.7z" fill="#d97706"/><rect x="7.15" y="5.6" width="1.7" height="4.6" rx=".85" fill="#fff"/><circle cx="8" cy="12.1" r="1" fill="#fff"/></svg>
+    <div><span class="lbl">Warning</span>
+      <p>GitHub's guide recommends <code>claude mcp add-json</code>, but on Windows PowerShell 5.1 it fails with <code>Invalid configuration: not a JSON object</code>, because PowerShell strips the quotes inside the JSON. Use the <code>--header</code> form above.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 03 SCOPES ======================= -->
+<section>
+  <h2><span class="num">03</span>Where the config lives: scopes</h2>
+  <p class="lede">The <code>--scope</code> flag decides who sees the server, and where your token ends up.</p>
+
+  <table>
+    <tr><th style="width:15%">Scope</th><th style="width:33%">Stored in</th><th style="width:25%">Available</th><th>Safe for a token?</th></tr>
+    <tr><td><code>local</code> (default)</td><td><code>~/.claude.json</code>, this project only</td><td>You, this project</td><td class="yes">Yes</td></tr>
+    <tr><td><code>user</code></td><td><code>~/.claude.json</code></td><td>You, all projects</td><td class="yes">Yes (recommended)</td></tr>
+    <tr><td><code>project</code></td><td><code>.mcp.json</code> in the repo</td><td>Everyone who clones it</td><td class="no">No: it gets committed</td></tr>
+  </table>
+
+  <div class="callout note">
+    <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Note: where is ~/.claude.json?</span>
+      <p><code>~</code> means your home folder. On Windows the file is <code>C:\Users\&lt;User&gt;\.claude.json</code>, where <code>&lt;User&gt;</code> is your Windows username. It sits <b>next to</b> the <code>.claude\</code> folder, not inside it. On macOS it's <code>/Users/&lt;User&gt;/.claude.json</code>, and on Linux <code>/home/&lt;User&gt;/.claude.json</code>. It holds your token in <b>plain text</b>, so never share, upload or commit this file.</p>
+    </div>
+  </div>
+
+  <h3>Sharing a project <code>.mcp.json</code> safely</h3>
+  <p>If a team (or a friend's setup) uses a project-level <code>.mcp.json</code>, never put the token itself in the file. Reference an <b>environment variable</b>; Claude Code expands <code>${VAR}</code> when it loads the file:</p>
+<pre>{
+  <span class="s">"mcpServers"</span>: {
+    <span class="s">"github"</span>: {
+      <span class="s">"type"</span>: <span class="s">"http"</span>,
+      <span class="s">"url"</span>: <span class="s">"https://api.githubcopilot.com/mcp"</span>,
+      <span class="s">"headers"</span>: { <span class="s">"Authorization"</span>: <span class="s">"Bearer ${GITHUB_PAT}"</span> }
+    }
+  }
+}</pre>
+  <p>Each person then sets <code>GITHUB_PAT</code> on their own machine. On Windows, this keeps the token out of shell history; restart VS Code afterwards:</p>
+<pre>[Environment]::SetEnvironmentVariable(<span class="s">"GITHUB_PAT"</span>, (Read-Host <span class="s">"Token"</span>), <span class="s">"User"</span>)</pre>
+
+  <div class="callout important">
+    <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Important</span>
+      <p>If a token ever lands in a commit, a chat message or a screenshot, treat it as leaked: <b>revoke it on GitHub immediately</b> and create a new one. Deleting the commit isn't enough, because git history and forks keep it.</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- ======================= 04 TROUBLESHOOTING ======================= -->
+<section>
+  <h2><span class="num">04</span>Troubleshooting</h2>
+
+  <table>
+    <tr><th style="width:36%">Error / symptom</th><th style="width:30%">Cause</th><th>Fix</th></tr>
+    <tr><td><code>Invalid configuration: not a JSON object</code></td><td>Windows PowerShell 5.1 mangled the JSON in <code>add-json</code></td><td>Use the <code>--header</code> command from step 2</td></tr>
+    <tr><td><code>HTTP 400 … Authorization header is badly formatted</code></td><td>The token is a placeholder, truncated, or has extra spaces</td><td>Re-copy the full token and re-add</td></tr>
+    <tr><td>401 / authentication failed</td><td>Token expired, revoked, or mistyped</td><td>Create a new token, then remove and re-add</td></tr>
+    <tr><td>Connected, but a repo is "not found"</td><td>Fine-grained token doesn't include that repo</td><td>Edit the token's repository access on GitHub</td></tr>
+    <tr><td>Can read but can't create issues or PRs</td><td>Permission set to Read-only</td><td>Set Issues / Pull requests to Read and write</td></tr>
+    <tr><td><code>github</code> missing from <code>/mcp</code></td><td>Claude Code started before you added it</td><td>Reload the VS Code window</td></tr>
+  </table>
+
+  <h3>Command cheat sheet</h3>
+<pre>claude mcp list                     <span class="c"># all servers + status</span>
+claude mcp get github               <span class="c"># details for one server</span>
+claude mcp remove github -s user    <span class="c"># remove (e.g. before re-adding a new token)</span></pre>
+
+  <div class="takeaways">
+    <h3>Remember</h3>
+    <ol>
+      <li><b>Remote server</b> + <b>fine-grained token</b> in an Authorization header. Nothing to install.</li>
+      <li>Use <b>--scope user</b>; never put a raw token in a project <code>.mcp.json</code>. Use <code>${GITHUB_PAT}</code> instead.</li>
+      <li><b>One token per tool</b> (Claude, Jenkins, laptop), least privilege, 90-day expiry. Revoke one without breaking the others, and revoke anything that leaks.</li>
+      <li>When the token expires: <b>remove, then re-add</b> with a new one.</li>
+    </ol>
+  </div>
+</section>
+
+</body>
+</html>
