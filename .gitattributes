@@ -1,0 +1,14 @@
+# Store and check out text files with LF endings on every OS.
+# CI agents and Docker containers are Linux; CRLF breaks shell scripts there.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never touch
+*.pdf binary
+*.png binary
+*.jpg binary
+*.ico binary
