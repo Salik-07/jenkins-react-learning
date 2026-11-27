@@ -21,5 +21,5 @@ The user is an experienced front-end engineer and new to Jenkins. The pipeline i
 ## Decisions
 
 - GitHub repo is **private**, so Jenkins needs credentials to check it out.
-- Jenkins runs in Docker on Windows (Docker Desktop, Linux engine).
+- Jenkins runs in Docker on Windows (Docker Desktop, Linux engine): `docker-compose.yml` (project `jenkins`) + `jenkins/Dockerfile` (pinned `jenkins/jenkins:2.580.3-lts-jdk21` + Docker CLI). UI at http://localhost:8080 (bound to 127.0.0.1). State in the named volume `jenkins_jenkins_home`; the Docker socket is mounted, and `group_add: ['0']` gives the `jenkins` user socket access.
 - Deploy targets: local Docker staging (`:8081`) and production (`:8082`) first, Netlify later.

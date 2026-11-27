@@ -12,7 +12,7 @@ Vite · React · TypeScript · oxlint · localStorage (no backend)
 Requires Node 22 (see `.nvmrc`).
 
 ```bash
-npm ci          # install exact versions from package-lock.json
+npm ci                # install exact versions from package-lock.json
 npm run dev           # start dev server at http://localhost:5173
 npm run lint          # oxlint; warnings fail too (--deny-warnings)
 npm run typecheck     # TypeScript type-check only, no output files
@@ -21,6 +21,16 @@ npm run format:check  # fail if any file isn't Prettier-formatted (CI uses this)
 npm test              # run all tests once (CI uses this)
 npm run test:watch    # re-run tests on save while developing
 npm run build         # type-check + production build into dist/
+```
+
+## Jenkins (local, in Docker)
+
+Requires Docker Desktop.
+
+```bash
+docker compose up -d --build   # build the image and start Jenkins at http://localhost:8080
+docker compose logs -f jenkins # follow the Jenkins log
+docker compose down            # stop it (jobs, plugins and users are kept in the volume)
 ```
 
 ## Docs

@@ -1,0 +1,26 @@
+# Local Jenkins controller.  Start: docker compose up -d --build   Stop: docker compose down
+name: jenkins
+
+services:
+  jenkins:
+    build: ./jenkins
+    image: local/jenkins:2.580.3
+    container_name: jenkins
+    restart: unless-stopped # come back after a Docker Desktop restart
+    ports:
+      - '127.0.0.1:8080:8080' # web UI, only reachable from this machine
+      - '127.0.0.1:50000:50000' # port for inbound agents (used in a later phase)
+    volumes:
+      # All Jenkins state (jobs, plugins, users, build history) lives here.
+      # A named volume survives 'docker compose down' and image rebuilds.
+      - jenkins_home:/var/jenkins_home
+      # Lets the Docker CLI inside Jenkins use Docker Desktop's engine.
+      # Security cost: this is root-level access to the host's Docker (revisited in Phase 7).
+      - /var/run/docker.sock:/var/run/docker.sock
+    # Docker Desktop's socket is owned by root:root (mode 660). Add the 'jenkins' user to
+    # group 0 so it can use the socket, instead of running the whole container as root.
+    group_add:
+      - '0'
+
+volumes:
+  jenkins_home:
