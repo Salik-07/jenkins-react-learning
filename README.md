@@ -13,9 +13,14 @@ Requires Node 22 (see `.nvmrc`).
 
 ```bash
 npm ci          # install exact versions from package-lock.json
-npm run dev     # start dev server at http://localhost:5173
-npm run lint    # lint
-npm run build   # type-check + production build into dist/
+npm run dev           # start dev server at http://localhost:5173
+npm run lint          # oxlint; warnings fail too (--deny-warnings)
+npm run typecheck     # TypeScript type-check only, no output files
+npm run format        # rewrite files with Prettier
+npm run format:check  # fail if any file isn't Prettier-formatted (CI uses this)
+npm test              # run all tests once (CI uses this)
+npm run test:watch    # re-run tests on save while developing
+npm run build         # type-check + production build into dist/
 ```
 
 ## Docs

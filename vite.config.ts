@@ -1,7 +1,11 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
-// https://vite.dev/config/
+// https://vite.dev/config/  ·  https://vitest.dev/config/
 export default defineConfig({
   plugins: [react()],
+  test: {
+    environment: 'jsdom', // fake browser DOM, so components can render in Node
+    setupFiles: ['./src/test/setup.ts'],
+  },
 })

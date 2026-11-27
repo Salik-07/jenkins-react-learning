@@ -4,12 +4,12 @@ A hands-on path from "what is a pipeline?" to a production-grade Jenkins setup, 
 
 **Decisions so far**
 
-| Topic | Choice |
-|---|---|
-| Jenkins | Runs in Docker on this machine (Docker Desktop, Linux engine) |
-| Source control | **Private** GitHub repo, so Jenkins must authenticate from day one |
+| Topic          | Choice                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| Jenkins        | Runs in Docker on this machine (Docker Desktop, Linux engine)                                |
+| Source control | **Private** GitHub repo, so Jenkins must authenticate from day one                           |
 | Deploy targets | Local Docker containers (staging + production) first, then **Netlify** for a real public URL |
-| App stack | Vite + React + TypeScript, ESLint, Prettier, Vitest + React Testing Library, Playwright |
+| App stack      | Vite + React + TypeScript, oxlint, Prettier, Vitest + React Testing Library, Playwright      |
 
 ---
 
@@ -39,20 +39,20 @@ Each task lists: **Goal**, **Concepts**, and **Done when** (something you can ob
 
 ## Phase 0: Foundations & Setup
 
-*Get the app, the repo, and Jenkins running before writing any pipeline.*
+_Get the app, the repo, and Jenkins running before writing any pipeline._
 
-- [ ] **0.1 CI/CD mental model** (explanation only, no code)
+- [x] ~~**0.1 CI/CD mental model** (explanation only, no code)~~
   - Concepts: CI vs Continuous Delivery vs Continuous Deployment; pipeline / stage / step; build artifact; controller vs agent; "build once, deploy many"; why pipelines live in code.
   - Done when: you can describe the path from `git push` to production in your own words.
 
-- [ ] **0.2 Scaffold the app and push it to a private GitHub repo**
+- [x] ~~**0.2 Scaffold the app and push it to a private GitHub repo**~~
   - Vite + React + TS To-Do app (minimal UI), `git init`, `.gitignore`, first commit, push.
   - Concepts: `package-lock.json` and reproducible installs; why `node_modules` is never committed.
   - Done when: the repo exists on GitHub and `npm run dev` works locally.
 
-- [ ] **0.3 Local quality scripts**
-  - Add ESLint, Prettier, Vitest + RTL, plus `lint`, `format:check`, `test`, `build` scripts.
-  - Concepts: *"If it doesn't run in a terminal, it can't run in CI."* Each pipeline stage is just one of these scripts.
+- [x] ~~**0.3 Local quality scripts**~~
+  - Configure **oxlint** (already in the Vite template; a fast, Rust-based linter compatible with ESLint's rules), add Prettier and Vitest + RTL, plus `lint`, `typecheck`, `format:check`, `test`, `build` scripts.
+  - Concepts: _"If it doesn't run in a terminal, it can't run in CI."_ Each pipeline stage is just one of these scripts.
   - Done when: all four scripts pass locally, and fail when you break something.
 
 - [ ] **0.4 Run Jenkins in Docker**
@@ -64,7 +64,7 @@ Each task lists: **Goal**, **Concepts**, and **Done when** (something you can ob
 
 ## Phase 1: Your First Pipelines
 
-*Learn the Jenkins basics: jobs, Jenkinsfile syntax, console output.*
+_Learn the Jenkins basics: jobs, Jenkinsfile syntax, console output._
 
 - [ ] **1.1 A Freestyle job (once, for context)**
   - A click-configured job that runs a shell command.
@@ -98,7 +98,7 @@ Each task lists: **Goal**, **Concepts**, and **Done when** (something you can ob
 
 ## Phase 2: Triggers & GitHub Integration
 
-*Make Jenkins react to `git push` automatically.*
+_Make Jenkins react to `git push` automatically._
 
 - [ ] **2.1 SCM polling** (`pollSCM`)
   - Concepts: how polling works and why it's wasteful at scale.
@@ -127,7 +127,7 @@ Each task lists: **Goal**, **Concepts**, and **Done when** (something you can ob
 
 ## Phase 3: Testing & Quality Reporting
 
-*Turn raw test output into dashboards, trends and quality gates.*
+_Turn raw test output into dashboards, trends and quality gates._
 
 - [ ] **3.1 JUnit test reports**
   - Vitest JUnit reporter plus the `junit` step.
@@ -139,7 +139,7 @@ Each task lists: **Goal**, **Concepts**, and **Done when** (something you can ob
   - Done when: deleting a test drops coverage and blocks the build.
 
 - [ ] **3.3 Lint reports** (Warnings Next Generation)
-  - ESLint in checkstyle format, with warnings shown per file and line in Jenkins.
+  - oxlint output in checkstyle format (`oxlint --format checkstyle`), with warnings shown per file and line in Jenkins.
 
 - [ ] **3.4 Parallel stages**
   - Lint, unit tests and type-check run in parallel.
@@ -156,7 +156,7 @@ Each task lists: **Goal**, **Concepts**, and **Done when** (something you can ob
 
 ## Phase 4: Environment Variables, Parameters, Credentials, Artifacts
 
-*Cover the topics that real pipelines most often get wrong.*
+_Cover the topics that real pipelines most often get wrong._
 
 - [ ] **4.1 Environment variables**
   - Built-ins (`BUILD_NUMBER`, `GIT_COMMIT`, `BRANCH_NAME`, `BUILD_URL`), the `environment {}` block, and passing them into Vite via `VITE_*` to power the build-info footer and `version.json`.
@@ -184,7 +184,7 @@ Each task lists: **Goal**, **Concepts**, and **Done when** (something you can ob
 
 ## Phase 5: Containerize & Deploy (Local Staging / Production)
 
-*Build once, deploy many: real continuous delivery on your machine.*
+_Build once, deploy many: real continuous delivery on your machine._
 
 - [ ] **5.1 Dockerize the app**
   - A multi-stage `Dockerfile` (Node build stage, then nginx runtime), `.dockerignore`, and an SPA-friendly nginx config.
@@ -197,7 +197,7 @@ Each task lists: **Goal**, **Concepts**, and **Done when** (something you can ob
 - [ ] **5.3 Runtime configuration: one image, any environment**
   - Move env-specific config (title, banner, flags) out of the bundle into an `env-config.js` written when the container starts.
   - Concepts: **build-time vs runtime config**; the "build once, deploy many" principle. This is one of the most important lessons.
-  - Done when: the *same* image shows "STAGING" on one port and production config on another.
+  - Done when: the _same_ image shows "STAGING" on one port and production config on another.
 
 - [ ] **5.4 Auto-deploy to staging + smoke test**
   - Every green `main` build deploys to the staging container (`localhost:8081`), then `curl`s `/version.json` and checks the commit SHA.
@@ -215,7 +215,7 @@ Each task lists: **Goal**, **Concepts**, and **Done when** (something you can ob
 
 ## Phase 6: Cloud Deployment (Netlify)
 
-*Deploy to the real internet, as many front-end teams do.*
+_Deploy to the real internet, as many front-end teams do._
 
 - [ ] **6.1 Deploy to Netlify from Jenkins**
   - The Netlify auth token and site ID as Jenkins credentials, with `netlify-cli` deploys from the pipeline.
@@ -229,7 +229,7 @@ Each task lists: **Goal**, **Concepts**, and **Done when** (something you can ob
 
 ## Phase 7: Advanced Jenkins & Production Hardening
 
-*The parts that separate a working pipeline from a well-run CI platform.*
+_The parts that separate a working pipeline from a well-run CI platform._
 
 - [ ] **7.1 Notifications**
   - Slack/Discord webhook or email on failure, on recovery ("back to green"), and on production deploy.
@@ -263,10 +263,10 @@ Each task lists: **Goal**, **Concepts**, and **Done when** (something you can ob
 
 ## Local ports cheat-sheet
 
-| Service | URL |
-|---|---|
-| Jenkins | http://localhost:8080 |
-| Local Docker registry | localhost:5000 |
-| Staging | http://localhost:8081 |
-| Production | http://localhost:8082 |
-| Vite dev server | http://localhost:5173 |
+| Service               | URL                   |
+| --------------------- | --------------------- |
+| Jenkins               | http://localhost:8080 |
+| Local Docker registry | localhost:5000        |
+| Staging               | http://localhost:8081 |
+| Production            | http://localhost:8082 |
+| Vite dev server       | http://localhost:5173 |
