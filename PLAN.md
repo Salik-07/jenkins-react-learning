@@ -42,18 +42,18 @@ Each task lists: **Goal**, **Concepts**, and **Done when** (something you can ob
 _Get the app, the repo, and Jenkins running before writing any pipeline._
 
 - [x] ~~**0.1 CI/CD mental model** (explanation only, no code)~~
-  - Concepts: CI vs Continuous Delivery vs Continuous Deployment; pipeline / stage / step; build artifact; controller vs agent; "build once, deploy many"; why pipelines live in code.
-  - Done when: you can describe the path from `git push` to production in your own words.
+  - ~~Concepts: CI vs Continuous Delivery vs Continuous Deployment; pipeline / stage / step; build artifact; controller vs agent; "build once, deploy many"; why pipelines live in code.~~
+  - ~~Done when: you can describe the path from `git push` to production in your own words.~~
 
 - [x] ~~**0.2 Scaffold the app and push it to a private GitHub repo**~~
-  - Vite + React + TS To-Do app (minimal UI), `git init`, `.gitignore`, first commit, push.
-  - Concepts: `package-lock.json` and reproducible installs; why `node_modules` is never committed.
-  - Done when: the repo exists on GitHub and `npm run dev` works locally.
+  - ~~Vite + React + TS To-Do app (minimal UI), `git init`, `.gitignore`, first commit, push.~~
+  - ~~Concepts: `package-lock.json` and reproducible installs; why `node_modules` is never committed.~~
+  - ~~Done when: the repo exists on GitHub and `npm run dev` works locally.~~
 
 - [x] ~~**0.3 Local quality scripts**~~
-  - Configure **oxlint** (already in the Vite template; a fast, Rust-based linter compatible with ESLint's rules), add Prettier and Vitest + RTL, plus `lint`, `typecheck`, `format:check`, `test`, `build` scripts.
-  - Concepts: _"If it doesn't run in a terminal, it can't run in CI."_ Each pipeline stage is just one of these scripts.
-  - Done when: all four scripts pass locally, and fail when you break something.
+  - ~~Configure **oxlint** (already in the Vite template; a fast, Rust-based linter compatible with ESLint's rules), add Prettier and Vitest + RTL, plus `lint`, `typecheck`, `format:check`, `test`, `build` scripts.~~
+  - ~~Concepts: _"If it doesn't run in a terminal, it can't run in CI."_ Each pipeline stage is just one of these scripts.~~
+  - ~~Done when: all four scripts pass locally, and fail when you break something.~~
 
 - [ ] **0.4 Run Jenkins in Docker**
   - `docker-compose.yml` with a custom Jenkins image (Docker CLI included), a persistent `jenkins_home` volume, unlock, install plugins, create an admin user.

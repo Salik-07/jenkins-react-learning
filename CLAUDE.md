@@ -6,7 +6,7 @@ The user is an experienced front-end engineer and new to Jenkins. The pipeline i
 ## How we work
 
 - Follow [PLAN.md](PLAN.md). Implement **one task at a time**, explain what changed and **why** (with real-world context), then stop and wait for the user's review. Never batch tasks.
-- When the user says to move to the next task (e.g. "start task X.Y"), the previous task counts as completed and reviewed: mark it done in PLAN.md **before** starting the new one, by ticking the box and striking through the title line, e.g. `- [x] ~~**0.1 CI/CD mental model** (explanation only, no code)~~`. Leave the sub-bullets as they are.
+- When the user says to move to the next task (e.g. "start task X.Y"), the previous task counts as completed and reviewed: mark it done in PLAN.md **before** starting the new one, by ticking the box and striking through the title line **and every sub-bullet**, e.g. `- [x] ~~**0.1 CI/CD mental model** (explanation only, no code)~~` followed by `  - ~~Concepts: ...~~`.
 - Keep front-end changes minimal. Only add app features a CI/CD lesson needs.
 - PDF concept guides: use the `learning-guide-pdf` skill (`.claude/skills/learning-guide-pdf/`).
 
