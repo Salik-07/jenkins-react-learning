@@ -42,6 +42,7 @@ docs/guides/
 - **Reuse the design system** from the **latest** guide in `docs/guides/source/` (currently `04-jenkins-in-docker.html`, which includes the no-ligature and no-wrap-code fixes): copy its `<style>` block and component markup. Don't restyle from scratch, so guides look like one series.
 - Standard structure: **cover** (dark gradient, title, one-line subtitle, small SVG visual, meta row) → **"What's inside"** contents plus the callout legend → numbered sections (`<h2><span class="num">01</span>…`) → **Troubleshooting** table (where relevant) → **Key takeaways** box plus **Check yourself** questions with answers → **"Up next"** note pointing to the next plan task.
 - Page footer (via `@page` margin boxes) reads `<Guide title> · Module X.Y`. Update it for each guide.
+- **Running learning notes:** `05-jenkins-notes` records what we did and discussed in each hands-on task. When the user asks to add a task's notes, append a new numbered section to it before "Key takeaways" (renumber takeaways, update contents, add one takeaway, update "Up next"). Keep it lean: only what was actually done or discussed, no troubleshooting or self-check sections.
 
 ### Components available (class names in the 01 guide)
 | Need | Markup |

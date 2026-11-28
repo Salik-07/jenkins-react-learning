@@ -55,10 +55,10 @@ _Get the app, the repo, and Jenkins running before writing any pipeline._
   - ~~Concepts: _"If it doesn't run in a terminal, it can't run in CI."_ Each pipeline stage is just one of these scripts.~~
   - ~~Done when: all four scripts pass locally, and fail when you break something.~~
 
-- [ ] **0.4 Run Jenkins in Docker**
-  - `docker-compose.yml` with a custom Jenkins image (Docker CLI included), a persistent `jenkins_home` volume, unlock, install plugins, create an admin user.
-  - Concepts: Jenkins architecture (controller, executors, plugins, `JENKINS_HOME`); why we persist the volume; Docker socket mounting (and its security cost, revisited in Phase 7).
-  - Done when: Jenkins is at `http://localhost:8080` and survives `docker compose down && up`.
+- [x] ~~**0.4 Run Jenkins in Docker**~~
+  - ~~`docker-compose.yml` with a custom Jenkins image (Docker CLI included), a persistent `jenkins_home` volume, unlock, install plugins, create an admin user.~~
+  - ~~Concepts: Jenkins architecture (controller, executors, plugins, `JENKINS_HOME`); why we persist the volume; Docker socket mounting (and its security cost, revisited in Phase 7).~~
+  - ~~Done when: Jenkins is at `http://localhost:8080` and survives `docker compose down && up`.~~
 
 ---
 
@@ -66,15 +66,15 @@ _Get the app, the repo, and Jenkins running before writing any pipeline._
 
 _Learn the Jenkins basics: jobs, Jenkinsfile syntax, console output._
 
-- [ ] **1.1 A Freestyle job (once, for context)**
-  - A click-configured job that runs a shell command.
-  - Concepts: what "Freestyle" is, and why the industry moved to Pipeline-as-Code.
-  - Done when: you've run it and seen its console output.
+- [x] ~~**1.1 A Freestyle job (once, for context)**~~
+  - ~~A click-configured job that runs a shell command.~~
+  - ~~Concepts: what "Freestyle" is, and why the industry moved to Pipeline-as-Code.~~
+  - ~~Done when: you've run it and seen its console output.~~
 
-- [ ] **1.2 Inline Declarative Pipeline**
-  - A Pipeline job with the script pasted into the UI: `pipeline`, `agent`, `stages`, `stage`, `steps`, `echo`, `sh`.
-  - Concepts: Declarative syntax structure; workspaces; build numbers; Stage View.
-  - Done when: a 3-stage "hello" pipeline runs green.
+- [x] ~~**1.2 Inline Declarative Pipeline**~~
+  - ~~A Pipeline job with the script pasted into the UI: `pipeline`, `agent`, `stages`, `stage`, `steps`, `echo`, `sh`.~~
+  - ~~Concepts: Declarative syntax structure; workspaces; build numbers; Pipeline Graph View (the modern replacement for Stage View).~~
+  - ~~Done when: a 3-stage "hello" pipeline runs green.~~
 
 - [ ] **1.3 Pipeline from SCM: `Jenkinsfile` in the repo**
   - Store a GitHub fine-grained Personal Access Token as a Jenkins credential and point the job at the private repo.
