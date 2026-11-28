@@ -301,7 +301,7 @@
 
   <div class="meta">
     <div><b>Jenkins CI/CD Learning Plan</b>Learning notes</div>
-    <div><b>Covers</b>Tasks 0.4 (part 2) to 1.2</div>
+    <div><b>Covers</b>Tasks 0.4 (part 2) to 1.3</div>
     <div><b>Level</b>Beginner</div>
   </div>
 </div>
@@ -317,7 +317,8 @@
     <div><span class="n">05</span><span class="t">Your first Freestyle job</span><span class="d">task 1.1</span></div>
     <div><span class="n">06</span><span class="t">Freestyle vs Pipeline-as-Code</span><span class="d">why the industry moved</span></div>
     <div><span class="n">07</span><span class="t">Inline Declarative Pipeline</span><span class="d">task 1.2</span></div>
-    <div><span class="n">08</span><span class="t">Key takeaways</span><span class="d"></span></div>
+    <div><span class="n">08</span><span class="t">Pipeline from SCM</span><span class="d">task 1.3</span></div>
+    <div><span class="n">09</span><span class="t">Key takeaways</span><span class="d"></span></div>
   </div>
 </section>
 
@@ -674,9 +675,133 @@ Finished: SUCCESS<span class="m">7</span></pre>
   </div>
 </section>
 
-<!-- ======================= 08 TAKEAWAYS ======================= -->
+<!-- ======================= 08 PIPELINE FROM SCM ======================= -->
 <section>
-  <h2><span class="num">08</span>Key takeaways</h2>
+  <h2><span class="num">08</span>Pipeline from SCM</h2>
+  <p class="lede">Task 1.3: the pipeline code moves out of the Jenkins UI into a <code>Jenkinsfile</code> in the repo. Because the repo is private, Jenkins needs a credential to read it.</p>
+
+  <h3>What is SCM?</h3>
+  <p><b>SCM = Source Control Management</b> (version control): the system that stores your code and its history. Here that's <b>Git</b>, hosted on <b>GitHub</b>. Jenkins says "SCM" because it supports several systems; read it as <b>"your Git repo"</b>.</p>
+  <table>
+    <tr><th style="width:40%">In Jenkins</th><th>Means</th></tr>
+    <tr><td><b>Pipeline script from SCM</b></td><td>Read the pipeline from a file in the repo (the <code>Jenkinsfile</code>)</td></tr>
+    <tr><td><b>Declarative: Checkout SCM</b></td><td>Clone the repo into the workspace</td></tr>
+    <tr><td><code>checkout scm</code> (in a Jenkinsfile)</td><td>Check out the same repo and commit this build came from</td></tr>
+    <tr><td><code>pollSCM</code> (task 2.1)</td><td>Check the repo on a schedule for new commits</td></tr>
+  </table>
+  <p style="font-size:9pt">The Freestyle job in task 1.1 had <code>&lt;scm class="hudson.scm.NullSCM"/&gt;</code>: no repo connected.</p>
+
+  <h3>Setup in three parts</h3>
+  <div class="journey">
+    <div class="phase">
+      <div class="tag" style="background:#475569">A · GITHUB</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#475569">1</div><div><div class="ti">Create a fine-grained token for Jenkins</div><div class="de">Name <code>jenkins-checkout</code>, 90 days, only the <code>jenkins-react-learning</code> repo, <b>Contents: Read-only</b>. A new token, not the Claude MCP one: one token per tool. Read-only means a leaked token can't change your code.</div></div><span class="chip">github.com</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#d97706">B · CREDENTIAL</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#d97706">2</div><div><div class="ti">Store it in Jenkins</div><div class="de"><b>Manage Jenkins → Credentials → System → Global → Add Credentials.</b> Kind <b>Username with password</b>; username = your GitHub username; password = the token; <b>ID <code>github-pat</code></b>.</div></div><span class="chip">Jenkins</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#2563eb">C · JOB</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#2563eb">3</div><div><div class="ti">Pipeline job <code>task-tracker</code></div><div class="de">Definition <b>Pipeline script from SCM</b> → SCM <b>Git</b> → URL <code>https://github.com/&lt;User&gt;/jenkins-react-learning.git</code> → Credentials <code>github-pat</code> → Branch <code>*/main</code> → Script Path <code>Jenkinsfile</code>.</div></div><span class="chip">Jenkins</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Note</span>
+      <p>The <b>ID</b> is how jobs and Jenkinsfiles refer to a credential, so the secret never appears in job config. GitHub accepts a token in place of a password for HTTPS Git, which is why <b>Username with password</b> fits.</p>
+    </div>
+  </div>
+
+  <h3>The Jenkinsfile in the repo</h3>
+<pre style="font-size:8.3pt;white-space:pre-wrap"><span class="k">pipeline</span> {
+    <span class="k">agent</span> any
+    <span class="k">stages</span> {
+        <span class="k">stage</span>(<span class="s">'Checkout info'</span>) {
+            <span class="k">steps</span> {
+                <span class="c">// Jenkins has already cloned the repo into the workspace ("Declarative: Checkout SCM").</span>
+                sh <span class="s">'git log -1 --oneline'</span>
+                sh <span class="s">'ls -la'</span>
+            }
+        }
+        <span class="k">stage</span>(<span class="s">'Hello'</span>) {
+            <span class="k">steps</span> {
+                echo <span class="s">"Building commit ${env.GIT_COMMIT} from ${env.GIT_BRANCH}"</span>
+            }
+        }
+    }
+}</pre>
+
+  <h3>Declarative: Checkout SCM</h3>
+  <p>Before any of your stages run, Jenkins <b>adds one stage of its own that clones the repo</b>. You never write it, but it's the first box in the stage graph. That's why <code>git log</code> and <code>ls -la</code> work in the first stage.</p>
+  <figure>
+    <svg viewBox="0 0 660 112">
+      <defs><marker id="s8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+      <rect x="6" y="18" width="200" height="62" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <text x="106" y="42" text-anchor="middle" class="d-title" style="font-size:11.5px">Declarative: Checkout SCM</text>
+      <text x="106" y="62" text-anchor="middle" class="d-small">added by Jenkins: clones the repo</text>
+      <line x1="208" y1="49" x2="246" y2="49" stroke="#475569" stroke-width="1.8" marker-end="url(#s8)"/>
+      <rect x="248" y="18" width="190" height="62" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+      <text x="343" y="42" text-anchor="middle" class="d-title" style="font-size:11.5px">Checkout info</text>
+      <text x="343" y="62" text-anchor="middle" class="d-small">your stage: git log, ls -la</text>
+      <line x1="440" y1="49" x2="478" y2="49" stroke="#475569" stroke-width="1.8" marker-end="url(#s8)"/>
+      <rect x="480" y="18" width="174" height="62" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+      <text x="567" y="42" text-anchor="middle" class="d-title" style="font-size:11.5px">Hello</text>
+      <text x="567" y="62" text-anchor="middle" class="d-small">your stage: echo</text>
+      <text x="106" y="100" text-anchor="middle" class="d-cap" style="fill:#475569">AUTOMATIC</text>
+      <text x="460" y="100" text-anchor="middle" class="d-cap" style="fill:#7c3aed">WRITTEN IN YOUR JENKINSFILE</text>
+    </svg>
+    <figcaption><b>Figure 3.</b> The real order of a build. FE analogy: a CI service runs <code>git clone</code> before your npm scripts.</figcaption>
+  </figure>
+
+  <div style="break-inside:avoid">
+  <h3>The build, explained</h3>
+<pre style="font-size:7.9pt">Obtained Jenkinsfile from git https://github.com/&lt;User&gt;/jenkins-react-learning.git<span class="m">1</span>
+using credential github-pat<span class="m">2</span>
+using GIT_ASKPASS to set credentials GitHub fine-grained PAT, read-only checkout
+ &gt; git fetch --tags --force --progress -- https://github.com/&lt;User&gt;/…<span class="m">3</span>
+Checking out Revision b20b4a63870c… (refs/remotes/origin/main)<span class="m">4</span>
++ git log -1 --oneline
+b20b4a6 docs: add Jenkins learning notes (tasks 0.4-1.2)
++ ls -la<span class="m">5</span>
+… .gitignore  Jenkinsfile  package.json  package-lock.json  src  …  (no node_modules, no dist)
+Building commit b20b4a63870c1a4bf4246b42ccd2adf27f76bbaa from origin/main<span class="m">6</span>
+Finished: SUCCESS</pre>
+  <div class="legend">
+    <div><span class="m">1</span><span>Jenkins reads the pipeline from Git first; the job only knows <i>where</i> it is</span></div>
+    <div><span class="m">2</span><span>Credential used by ID; the token goes to Git through <code>GIT_ASKPASS</code>, never in the URL or log</span></div>
+    <div><span class="m">3</span><span>Declarative: Checkout SCM clones the repo into the workspace</span></div>
+    <div><span class="m">4</span><span>An <b>exact commit (SHA)</b>, not just "main": every build records what it built</span></div>
+    <div><span class="m">5</span><span>Only what's in Git: CI sees committed files only (why the lockfile is committed)</span></div>
+    <div><span class="m">6</span><span>The checkout sets <code>GIT_COMMIT</code> and <code>GIT_BRANCH</code></span></div>
+  </div>
+  </div>
+
+  <h3>The token stayed secret</h3>
+  <table>
+    <tr><th style="width:30%">Where</th><th>Token text found?</th></tr>
+    <tr><td>Build log</td><td class="yes">No</td></tr>
+    <tr><td>Job <code>config.xml</code></td><td class="yes">No: only <code>&lt;credentialsId&gt;github-pat&lt;/credentialsId&gt;</code></td></tr>
+    <tr><td><code>credentials.xml</code></td><td class="yes">No: stored as an encrypted blob (<code>{AQAA…</code>), using the keys in <code>secrets/</code></td></tr>
+  </table>
+
+  <h3>Inline (1.2) vs from SCM (1.3)</h3>
+  <table>
+    <tr><th style="width:26%"></th><th>1.2 inline</th><th>1.3 from SCM</th></tr>
+    <tr><td>Pipeline code lives in</td><td>Jenkins UI (<code>config.xml</code>)</td><td><code>Jenkinsfile</code> in Git: reviewed, versioned, survives losing Jenkins</td></tr>
+    <tr><td>To change the pipeline</td><td>Edit in the browser</td><td>Commit and push</td></tr>
+    <tr><td>Workspace</td><td>Empty folder</td><td>A fresh clone of the repo</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 09 TAKEAWAYS ======================= -->
+<section class="page-break">
+  <h2><span class="num">09</span>Key takeaways</h2>
   <div class="takeaways">
     <h3>Remember</h3>
     <ol>
@@ -686,11 +811,12 @@ Finished: SUCCESS<span class="m">7</span></pre>
       <li><b>Jenkins decides pass/fail only from exit codes.</b> <code>sh -xe</code> stops at the first failing command.</li>
       <li><b>Freestyle jobs are XML in <code>JENKINS_HOME</code>, not in Git.</b> That's why the industry moved to Pipeline-as-Code.</li>
       <li><b>Declarative skeleton:</b> <code>pipeline</code> → <code>agent</code> (where) → <code>stages</code> → <code>stage</code> → <code>steps</code> (what). Workspaces are reused between builds; a build that overlaps another gets its own <code>@2</code> folder.</li>
+      <li><b>Pipeline from SCM:</b> the <code>Jenkinsfile</code> lives in Git and the credential is used by ID. Jenkins adds <b>Declarative: Checkout SCM</b> and builds an exact commit SHA.</li>
     </ol>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
-    <div><span class="lbl">Up next: task 1.3</span>
-      <p>Pipeline from SCM: the <code>Jenkinsfile</code> moves into the private repo, and Jenkins checks it out with a GitHub token stored as a credential.</p>
+    <div><span class="lbl">Up next: task 1.4</span>
+      <p>Build inside a <code>node:22-alpine</code> Docker agent, so Node.js never has to be installed on Jenkins.</p>
     </div>
   </div>
 </section>

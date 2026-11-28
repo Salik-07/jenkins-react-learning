@@ -76,10 +76,10 @@ _Learn the Jenkins basics: jobs, Jenkinsfile syntax, console output._
   - ~~Concepts: Declarative syntax structure; workspaces; build numbers; Pipeline Graph View (the modern replacement for Stage View).~~
   - ~~Done when: a 3-stage "hello" pipeline runs green.~~
 
-- [ ] **1.3 Pipeline from SCM: `Jenkinsfile` in the repo**
-  - Store a GitHub fine-grained Personal Access Token as a Jenkins credential and point the job at the private repo.
-  - Concepts: Pipeline-as-Code; credential types and IDs; how Jenkins checks out code.
-  - Done when: the job checks out your private repo and runs the repo's `Jenkinsfile`.
+- [x] ~~**1.3 Pipeline from SCM: `Jenkinsfile` in the repo**~~
+  - ~~Store a GitHub fine-grained Personal Access Token as a Jenkins credential and point the job at the private repo.~~
+  - ~~Concepts: Pipeline-as-Code; credential types and IDs; how Jenkins checks out code.~~
+  - ~~Done when: the job checks out your private repo and runs the repo's `Jenkinsfile`.~~
 
 - [ ] **1.4 Build inside a Docker agent**
   - `agent { docker { image 'node:22-alpine' } }`, so Node never has to be installed on Jenkins.
