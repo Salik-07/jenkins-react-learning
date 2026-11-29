@@ -86,9 +86,9 @@ _Learn the Jenkins basics: jobs, Jenkinsfile syntax, console output._
   - ~~Concepts: ephemeral, reproducible build environments; pinning tool versions; agent vs controller.~~
   - ~~Done when: `node -v` in the pipeline prints the container's Node version.~~
 
-- [ ] **1.5 The core CI stages: Install, Lint, Test, Build**
-  - Concepts: `npm ci` vs `npm install`; fail-fast behaviour; exit codes decide pass/fail.
-  - Done when: a lint error you introduce on purpose turns the build red at the right stage.
+- [x] ~~**1.5 The core CI stages: Install, Lint, Test, Build**~~
+  - ~~Concepts: `npm ci` vs `npm install`; fail-fast behaviour; exit codes decide pass/fail.~~
+  - ~~Done when: a lint error you introduce on purpose turns the build red at the right stage.~~
 
 - [ ] **1.6 Debugging & navigating builds**
   - Console output, Pipeline Graph View, **Replay**, **Restart from stage**, build history, the workspace browser.
