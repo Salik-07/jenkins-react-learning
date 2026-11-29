@@ -8,6 +8,7 @@ function App() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    debugger
     add(title)
     setTitle('')
   }
