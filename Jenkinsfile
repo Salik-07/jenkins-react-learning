@@ -29,7 +29,7 @@ pipeline {
         }
         stage('Test') {
             steps {
-                sh 'npm run tset'
+                sh 'npm test'
             }
         }
         stage('Build') {
