@@ -945,6 +945,31 @@ sh: 1: node: not found</pre>
     </div>
   </div>
 
+  <h3>Is the workspace shared automatically?</h3>
+  <p><b>Yes.</b> We never wrote a mount or a path. The Jenkinsfile only says <code>agent { docker { image '…' } }</code>; the <b>Docker Pipeline plugin</b> adds the sharing itself. Build #2's log shows it:</p>
+<pre style="font-size:7.9pt;white-space:pre-wrap">Jenkins seems to be running inside container c0f59a50e472…<span class="m">1</span>
+$ docker run -t -d -u 1000:1000
+    -w /var/jenkins_home/workspace/task-tracker<span class="m">2</span>
+    --volumes-from c0f59a50e472…<span class="m">3</span>
+    … node:22.23.5-alpine3.24 cat</pre>
+  <div class="legend">
+    <div><span class="m">1</span><span>The plugin notices Jenkins itself runs in a container</span></div>
+    <div><span class="m">2</span><span>Every <code>sh</code> starts in the workspace, so plain <code>ls</code> showed the repo</span></div>
+    <div><span class="m">3</span><span>"Give this container the same volumes as Jenkins", including <code>jenkins_home</code> with the workspace</span></div>
+  </div>
+  <p style="margin-top:4mm">The plugin does the sharing, but it only works because of our task 0.4 setup:</p>
+  <table>
+    <tr><th style="width:34%">Our choice (<code>docker-compose.yml</code>)</th><th>Why it matters here</th></tr>
+    <tr><td><code>jenkins_home</code> is a <b>named volume</b></td><td><code>--volumes-from</code> shares <i>volumes</i> only. A plain folder inside the Jenkins container would show up empty.</td></tr>
+    <tr><td><code>docker.sock</code> is <b>mounted</b></td><td>Without it, Jenkins can't ask Docker to start the container at all.</td></tr>
+    <tr><td><code>group_add: ['0']</code></td><td>Lets the <code>jenkins</code> user use that socket.</td></tr>
+  </table>
+  <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Note</span>
+      <p>If Jenkins were installed directly on a machine (not in a container), the plugin would use <code>-v &lt;workspace&gt;:&lt;workspace&gt;</code> instead. Same idea, different flag, picked automatically.</p>
+    </div>
+  </div>
+
   <h3>Why an exact version?</h3>
   <figure>
     <svg viewBox="0 0 660 108">
@@ -973,6 +998,17 @@ sh: 1: node: not found</pre>
     <tr><td><code>node@sha256:1314fb…</code></td><td>Never: a digest is the exact bytes</td><td>Strictest teams</td></tr>
   </table>
   <p style="font-size:9pt">Today <code>node:22-alpine</code> and our pinned tag are the same image (ID <code>8049382e2048</code>). The difference is next month: the floating tag moves, ours doesn't, so a build that passes today still passes later. FE analogy: <code>package-lock.json</code>, but for the build machine.</p>
+
+  <h3>Image and container: quick answers</h3>
+  <table>
+    <tr><th style="width:36%">Question</th><th>Answer</th></tr>
+    <tr><td>Is Node downloaded or installed on every build?</td><td><b>No.</b> The image downloads <b>once</b> and is cached; each build starts a new container from it in about 1 s. Nothing is installed: Node is already inside the image.</td></tr>
+    <tr><td>Was the image already on this machine?</td><td><b>Yes.</b> First used as <code>node:22-alpine</code> (27 Nov); the pinned tag was added while preparing task 1.4. Build #2's <code>docker inspect</code> found it, so nothing was pulled.</td></tr>
+    <tr><td>Is the container removed after the build?</td><td><b>Yes.</b> <code>docker stop</code> + <code>docker rm</code>; a new one is created at the next build start.</td></tr>
+    <tr><td>Where is the image stored?</td><td>Docker's cache inside the Linux VM (<code>/var/lib/docker/overlay2</code>), on the virtual disk <code>%LOCALAPPDATA%\Docker\wsl\disk\docker_data.vhdx</code>. One engine, one cache: Jenkins and your terminal share it.</td></tr>
+    <tr><td>Image ID?</td><td>Local ID <code>8049382e2048</code>; registry digest <code>node@sha256:1314fb…</code> (the same on every machine).</td></tr>
+  </table>
+  <p style="font-size:9pt">The full picture of image vs container is in guide 06 (Pipeline Flow).</p>
 
   <h3>Agent vs controller, in our setup</h3>
   <table>
