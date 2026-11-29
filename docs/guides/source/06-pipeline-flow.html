@@ -305,7 +305,7 @@
 
   <div class="meta">
     <div><b>Jenkins CI/CD Learning Plan</b>Living document</div>
-    <div><b>Pipeline as of</b>Task 1.5 · build #5</div>
+    <div><b>Pipeline as of</b>Task 1.6 · build #9</div>
     <div><b>Level</b>Beginner</div>
   </div>
 </div>
@@ -321,12 +321,13 @@
     <div><span class="n">05</span><span class="t">The real build log, annotated</span><span class="d">build #5</span></div>
     <div><span class="n">06</span><span class="t">Where everything lives</span><span class="d">and what survives</span></div>
     <div><span class="n">07</span><span class="t">The Jenkinsfile today</span><span class="d">the recipe</span></div>
-    <div><span class="n">08</span><span class="t">How the pipeline grows</span><span class="d">done and coming next</span></div>
-    <div><span class="n">09</span><span class="t">Key takeaways</span><span class="d"></span></div>
+    <div><span class="n">08</span><span class="t">When a build fails</span><span class="d">Replay, Restart from stage</span></div>
+    <div><span class="n">09</span><span class="t">How the pipeline grows</span><span class="d">done and coming next</span></div>
+    <div><span class="n">10</span><span class="t">Key takeaways</span><span class="d"></span></div>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">How to use this document</span>
-      <p>This is the <b>map</b> of our pipeline. The task-by-task notes (guide 05) record how we got here; this one shows the flow as it works <b>today</b>. When a task changes the pipeline, this document is updated and section 08 records the change.</p>
+      <p>This is the <b>map</b> of our pipeline. The task-by-task notes (guide 05) record how we got here; this one shows the flow as it works <b>today</b>. When a task changes the pipeline, this document is updated and section 09 records the change.</p>
     </div>
   </div>
 </section>
@@ -710,7 +711,12 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td>Node image</td><td>Docker's cache (<code>/var/lib/docker</code>)</td><td>Until deleted; shared by all builds</td></tr>
     <tr><td>Node container</td><td>Docker Engine, only during the build</td><td class="no">Removed every build</td></tr>
   </table>
-  <p style="font-size:9pt">All Jenkins paths are inside <code>/var/jenkins_home</code>, the <code>jenkins_jenkins_home</code> volume.</p>
+  <p style="font-size:9pt">All Jenkins paths are inside <code>/var/jenkins_home</code>, the <code>jenkins_jenkins_home</code> volume. To browse the workspace in Jenkins: open a build → <b>Workspaces</b> (or the <b>⋮</b> menu) → <code>/var/jenkins_home/workspace/task-tracker on built-in</code>. Pipeline jobs have no Workspace link on the job page; only Freestyle jobs do.</p>
+  <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Note</span>
+      <p>There's <b>one</b> workspace for the job, shared by every build. Opening "Workspaces" from build #5 shows the files <b>as they are now</b>, left by the latest build, not a snapshot of build #5. After build #6 fails at Test, <code>dist/</code> will still be there from build #5. To keep each build's own <code>dist/</code>, you need artifacts (task 4.4).</p>
+    </div>
+  </div>
 
 <!-- ======================= 07 JENKINSFILE ======================= -->
   <div style="break-inside:avoid">
@@ -746,9 +752,60 @@ Finished: SUCCESS<span class="m">10</span></pre>
   </div>
 </section>
 
-<!-- ======================= 08 HOW IT GROWS ======================= -->
+<!-- ======================= 08 WHEN A BUILD FAILS ======================= -->
 <section>
-  <h2><span class="num">08</span>How the pipeline grows</h2>
+  <h2><span class="num">08</span>When a build fails</h2>
+  <p class="lede">Task 1.6 didn't change the pipeline; it added the tools to debug it. A planted typo (<code>npm run tset</code>) made build #6 fail at Test.</p>
+  <figure>
+    <svg viewBox="0 0 660 176">
+      <defs><marker id="r8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+      <rect x="8" y="14" width="118" height="52" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.7"/><text x="67.0" y="36" text-anchor="middle" class="d-title" style="font-size:11.5px">Build #6 red</text><text x="67.0" y="53" text-anchor="middle" class="d-small">Test: Missing script</text>
+      <line x1="128" y1="40" x2="150" y2="40" stroke="#475569" stroke-width="1.8" marker-end="url(#r8)"/>
+      <rect x="154" y="14" width="160" height="52" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/><text x="234.0" y="36" text-anchor="middle" class="d-title" style="font-size:11.5px">Find the error</text><text x="234.0" y="53" text-anchor="middle" class="d-small">Console Output · Stages view</text>
+      <line x1="316" y1="40" x2="338" y2="40" stroke="#475569" stroke-width="1.8" marker-end="url(#r8)"/>
+      <rect x="342" y="14" width="150" height="52" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.7"/><text x="417.0" y="36" text-anchor="middle" class="d-title" style="font-size:11.5px">Try the fix</text><text x="417.0" y="53" text-anchor="middle" class="d-small">Replay: edit script, rerun</text>
+      <line x1="494" y1="40" x2="516" y2="40" stroke="#475569" stroke-width="1.8" marker-end="url(#r8)"/>
+      <rect x="520" y="14" width="132" height="52" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7" stroke-dasharray="5 3"/><text x="586.0" y="36" text-anchor="middle" class="d-title" style="font-size:11.5px">Build #7 green</text><text x="586.0" y="53" text-anchor="middle" class="d-small">nothing committed yet</text>
+      <line x1="586" y1="68" x2="586" y2="102" stroke="#475569" stroke-width="1.8" marker-end="url(#r8)"/>
+      <rect x="520" y="106" width="132" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="586.0" y="128" text-anchor="middle" class="d-title" style="font-size:11.5px">Make it permanent</text><text x="586.0" y="145" text-anchor="middle" class="d-small">commit + push the fix</text>
+      <line x1="518" y1="132" x2="496" y2="132" stroke="#475569" stroke-width="1.8" marker-end="url(#r8)"/>
+      <rect x="342" y="106" width="150" height="52" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="417.0" y="128" text-anchor="middle" class="d-title" style="font-size:11.5px">Build #9 green</text><text x="417.0" y="145" text-anchor="middle" class="d-small">pipeline from Git again</text>
+      <text x="170" y="128" text-anchor="middle" class="d-title" style="font-size:13px;fill:#2563eb">Replay = try.</text>
+      <text x="170" y="148" text-anchor="middle" class="d-title" style="font-size:13px;fill:#7c3aed">Git = keep.</text>
+    </svg>
+    <figcaption><b>Figure 5.</b> Debugging a red build in task 1.6. The dashed box is temporary: without the commit, the next build from Git fails again.</figcaption>
+  </figure>
+  <table style="break-inside:avoid">
+    <tr><th style="width:22%">Tool</th><th style="width:30%">Where</th><th>Use it to</th></tr>
+    <tr><td><b>Console Output</b></td><td>Build → Console Output</td><td>Read the full log; find the first <code>error</code> and read upward</td></tr>
+    <tr><td><b>Pipeline Graph View</b></td><td>Build → Stages, click a stage</td><td>See only that stage's log</td></tr>
+    <tr><td><b>Replay</b></td><td>Build → Replay</td><td>Edit the Jenkinsfile <b>for one run</b> and rerun. Nothing is committed</td></tr>
+    <tr><td><b>Restart from stage</b></td><td>Build → Restart from Stage</td><td>Rerun from one stage; earlier stages are skipped</td></tr>
+    <tr><td><b>Build history</b></td><td>Job page</td><td>Compare builds: result, trigger, duration, changes</td></tr>
+    <tr><td><b>Workspace browser</b></td><td>Build → Workspaces</td><td>See the files the builds left (section 06)</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:10%">Build</th><th style="width:44%">Where the pipeline came from</th><th>Result</th></tr>
+    <tr><td>#6</td><td>Git, commit <code>2cfee19</code> with the typo</td><td class="no">Red at Test: <code>Missing script: "tset"</code></td></tr>
+    <tr><td>#7</td><td><b>Replayed #6</b>, typo fixed in the editor</td><td class="yes">Green, no commit</td></tr>
+    <tr><td>#8</td><td><b>Restarted from build #7, stage Test</b></td><td class="yes">Green; Install, Lint, Type-check skipped</td></tr>
+    <tr><td>#9</td><td>Git, commit <code>6eaf86a</code> with the fix</td><td class="yes">Green: the fix is permanent</td></tr>
+  </table>
+  <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Note</span>
+      <p>Replay changes only the <b>pipeline script</b>, for one run. Build #7 still checked out commit <code>2cfee19</code>, and its log has no <code>Obtained Jenkinsfile from git</code> line: the script came from the Replay editor. Restart from stage reuses the earlier build&#39;s script, Replay edits included.</p>
+    </div>
+  </div>
+  <div class="callout important"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Important</span>
+      <p>Build #8 skipped Install, yet Test passed only because <code>node_modules</code> was still in the shared workspace from build #7. On a fresh agent or a cleaned workspace it would fail. The reliable way to carry files between stages is <code>stash</code> with <code>preserveStashes</code> (task 4.4).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 09 HOW IT GROWS ======================= -->
+<section>
+  <h2><span class="num">09</span>How the pipeline grows</h2>
   <p class="lede">Each task adds one piece to the flow. This table is updated whenever the pipeline changes.</p>
   <table>
     <tr><th style="width:9%">Task</th><th style="width:30%">Change</th><th>What it added to the flow</th></tr>
@@ -757,6 +814,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td>1.3</td><td>Pipeline from SCM</td><td>Jenkinsfile in Git, token as credential, <b>Checkout SCM</b>, exact SHA</td></tr>
     <tr><td>1.4</td><td>Docker agent</td><td>Pinned Node container: <b>up at start, removed at end</b>. Node never on Jenkins</td></tr>
     <tr><td>1.5</td><td>Core CI stages</td><td>Install (<code>npm ci</code>), Lint, Type-check, Test, Build; <b>fail fast</b> on the first non-zero exit</td></tr>
+    <tr><td>1.6</td><td>Debugging tools</td><td>Replay, Restart from stage, workspace browser. The pipeline itself didn't change</td></tr>
   </table>
   <h3>Coming next</h3>
   <table>
@@ -769,9 +827,9 @@ Finished: SUCCESS<span class="m">10</span></pre>
   </table>
 </section>
 
-<!-- ======================= 09 TAKEAWAYS ======================= -->
-<section>
-  <h2><span class="num">09</span>Key takeaways</h2>
+<!-- ======================= 10 TAKEAWAYS ======================= -->
+<section class="page-break">
+  <h2><span class="num">10</span>Key takeaways</h2>
   <div class="takeaways">
     <h3>Remember</h3>
     <ol>
@@ -782,11 +840,12 @@ Finished: SUCCESS<span class="m">10</span></pre>
       <li><b>Jenkins talks to Node only through Docker:</b> <code>docker run</code> to start, <code>docker exec</code> per <code>sh</code> step, <code>docker rm</code> to finish.</li>
       <li><b>Five stages in order:</b> Install → Lint → Type-check → Test → Build. The first non-zero exit fails that stage and skips the rest (fail fast).</li>
       <li><b>Exit codes decide the result.</b> Every command 0 → SUCCESS. Even a lint warning must exit non-zero.</li>
+      <li><b>Replay to try a fix, Git to keep it.</b> Restart from stage skips earlier stages and relies on what the shared workspace still holds.</li>
     </ol>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
-    <div><span class="lbl">Up next: task 1.6</span>
-      <p>Debugging and navigating builds (Replay, Restart from stage). It uses this pipeline without changing it; the next update here comes with task 2.1, the automatic trigger.</p>
+    <div><span class="lbl">Up next: task 2.1</span>
+      <p>SCM polling (<code>pollSCM</code>): Jenkins checks GitHub on a schedule and starts a build when it finds a new commit. Section 02's trigger step changes from "you click Build Now" to automatic.</p>
     </div>
   </div>
 </section>
