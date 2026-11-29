@@ -301,7 +301,7 @@
 
   <div class="meta">
     <div><b>Jenkins CI/CD Learning Plan</b>Learning notes</div>
-    <div><b>Covers</b>Tasks 0.4 (part 2) to 1.4</div>
+    <div><b>Covers</b>Tasks 0.4 (part 2) to 1.5</div>
     <div><b>Level</b>Beginner</div>
   </div>
 </div>
@@ -319,7 +319,8 @@
     <div><span class="n">07</span><span class="t">Inline Declarative Pipeline</span><span class="d">task 1.2</span></div>
     <div><span class="n">08</span><span class="t">Pipeline from SCM</span><span class="d">task 1.3</span></div>
     <div><span class="n">09</span><span class="t">Build inside a Docker agent</span><span class="d">task 1.4</span></div>
-    <div><span class="n">10</span><span class="t">Key takeaways</span><span class="d"></span></div>
+    <div><span class="n">10</span><span class="t">The core CI stages</span><span class="d">task 1.5</span></div>
+    <div><span class="n">11</span><span class="t">Key takeaways</span><span class="d"></span></div>
   </div>
 </section>
 
@@ -1029,9 +1030,129 @@ $ docker run -t -d -u 1000:1000
   </div>
 </section>
 
-<!-- ======================= 10 TAKEAWAYS ======================= -->
+<!-- ======================= 10 CI STAGES ======================= -->
 <section class="page-break">
-  <h2><span class="num">10</span>Key takeaways</h2>
+  <h2><span class="num">10</span>The core CI stages</h2>
+  <p class="lede">Task 1.5: the demo stages became real checks. Five stages run in order inside the Node container, and the first failure stops the line.</p>
+
+  <h3>The five stages</h3>
+  <table>
+    <tr><th style="width:15%">Stage</th><th style="width:38%">Commands</th><th>Catches</th></tr>
+    <tr><td><b>Install</b></td><td><code>node -v &amp;&amp; npm -v</code>, <code>npm ci</code></td><td>Lockfile out of sync with <code>package.json</code></td></tr>
+    <tr><td><b>Lint</b></td><td><code>npm run lint</code>, <code>npm run format:check</code></td><td>Code problems (oxlint), unformatted files (Prettier)</td></tr>
+    <tr><td><b>Type-check</b></td><td><code>npm run typecheck</code> (<code>tsc -b</code>)</td><td>TypeScript errors</td></tr>
+    <tr><td><b>Test</b></td><td><code>npm test</code> (<code>vitest run</code>)</td><td>Broken behaviour: the 8 tests</td></tr>
+    <tr><td><b>Build</b></td><td><code>npm run build</code></td><td>Anything that stops a production bundle</td></tr>
+  </table>
+  <p style="font-size:9pt">Type-check is a fifth stage beyond the plan's four: the script exists for CI (task 0.3), and task 3.4 runs Lint, Type-check and Test in parallel. Before pushing, all commands were run once in the same image on a clean copy of the repo: all passed.</p>
+
+  <h3><code>npm ci</code>, not <code>npm install</code></h3>
+  <div class="grid2">
+    <div class="card bad"><h4>npm install</h4><ul>
+      <li>May resolve newer versions inside <code>^</code> ranges</li>
+      <li>Can rewrite <code>package-lock.json</code></li>
+      <li>Builds on whatever <code>node_modules</code> is already there</li>
+    </ul></div>
+    <div class="card good"><h4>npm ci (what CI uses)</h4><ul>
+      <li>Installs <b>exactly</b> the lockfile versions</li>
+      <li><b>Fails</b> if <code>package.json</code> and the lockfile disagree</li>
+      <li>Deletes <code>node_modules</code> first: a clean install every time</li>
+    </ul></div>
+  </div>
+  <p style="font-size:9pt">The cost: every build downloads all 114 packages (1 min in build #3, 21 to 24 s in builds #4 and #5). Caching comes in task 4.5.</p>
+
+  <h3>Fail fast: three builds</h3>
+  <figure>
+    <svg viewBox="0 0 660 176">
+      <text x="10" y="40" class="d-title" style="font-size:11.5px">Build #5</text>
+      <text x="10" y="55" class="d-small">clean code</text>
+      <line x1="150" y1="42" x2="525" y2="42" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="150" cy="42" r="11" fill="#059669"/><path d="M145 42 L148.5 46 L155.5 38" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="150" y="69" text-anchor="middle" class="d-small" style="fill:#0f172a;font-weight:600">Checkout</text>
+      <circle cx="225" cy="42" r="11" fill="#059669"/><path d="M220 42 L223.5 46 L230.5 38" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="225" y="69" text-anchor="middle" class="d-small" style="fill:#0f172a;font-weight:600">Install</text>
+      <circle cx="300" cy="42" r="11" fill="#059669"/><path d="M295 42 L298.5 46 L305.5 38" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="300" y="69" text-anchor="middle" class="d-small" style="fill:#0f172a;font-weight:600">Lint</text>
+      <circle cx="375" cy="42" r="11" fill="#059669"/><path d="M370 42 L373.5 46 L380.5 38" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="375" y="69" text-anchor="middle" class="d-small" style="fill:#0f172a;font-weight:600">Type-check</text>
+      <circle cx="450" cy="42" r="11" fill="#059669"/><path d="M445 42 L448.5 46 L455.5 38" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="450" y="69" text-anchor="middle" class="d-small" style="fill:#0f172a;font-weight:600">Test</text>
+      <circle cx="525" cy="42" r="11" fill="#059669"/><path d="M520 42 L523.5 46 L530.5 38" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="525" y="69" text-anchor="middle" class="d-small" style="fill:#0f172a;font-weight:600">Build</text>
+      <rect x="566" y="29" width="88" height="26" rx="13" fill="#059669"/>
+      <text x="610" y="46" text-anchor="middle" class="d-white" style="font-size:10.5px;font-weight:800">SUCCESS</text>
+      <line x1="10" y1="92" x2="650" y2="92" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="10" y="122" class="d-title" style="font-size:11.5px">Build #4</text>
+      <text x="10" y="137" class="d-small">with debugger</text>
+      <line x1="150" y1="124" x2="300" y2="124" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="300" y1="124" x2="525" y2="124" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="150" cy="124" r="11" fill="#059669"/><path d="M145 124 L148.5 128 L155.5 120" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="150" y="151" text-anchor="middle" class="d-small" style="fill:#0f172a;font-weight:600">Checkout</text>
+      <circle cx="225" cy="124" r="11" fill="#059669"/><path d="M220 124 L223.5 128 L230.5 120" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="225" y="151" text-anchor="middle" class="d-small" style="fill:#0f172a;font-weight:600">Install</text>
+      <circle cx="300" cy="124" r="11" fill="#dc2626"/><path d="M296 120 L304 128 M304 120 L296 128" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="300" y="151" text-anchor="middle" class="d-small" style="fill:#dc2626;font-weight:600">Lint</text>
+      <text x="300" y="164" text-anchor="middle" class="d-small" style="font-size:8.5px;fill:#dc2626">exit code 1</text>
+      <circle cx="375" cy="124" r="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M370 120 L374 124 L370 128 M375 120 L379 124 L375 128" stroke="#94a3b8" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="375" y="151" text-anchor="middle" class="d-small" style="fill:#94a3b8;font-weight:600">Type-check</text>
+      <text x="375" y="164" text-anchor="middle" class="d-small" style="font-size:8.5px">skipped</text>
+      <circle cx="450" cy="124" r="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M445 120 L449 124 L445 128 M450 120 L454 124 L450 128" stroke="#94a3b8" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="450" y="151" text-anchor="middle" class="d-small" style="fill:#94a3b8;font-weight:600">Test</text>
+      <text x="450" y="164" text-anchor="middle" class="d-small" style="font-size:8.5px">skipped</text>
+      <circle cx="525" cy="124" r="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M520 120 L524 124 L520 128 M525 120 L529 124 L525 128" stroke="#94a3b8" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="525" y="151" text-anchor="middle" class="d-small" style="fill:#94a3b8;font-weight:600">Build</text>
+      <text x="525" y="164" text-anchor="middle" class="d-small" style="font-size:8.5px">skipped</text>
+      <rect x="566" y="111" width="88" height="26" rx="13" fill="#dc2626"/>
+      <text x="610" y="128" text-anchor="middle" class="d-white" style="font-size:10.5px;font-weight:800">FAILURE</text>
+    </svg>
+    <figcaption><b>Figure 7.</b> Stages run left to right. The first command that exits non-zero fails its stage, and every later stage is skipped.</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:10%">Build</th><th style="width:38%">Commit</th><th>Result</th></tr>
+    <tr><td>#3</td><td><code>21fbdb2</code> add the five stages</td><td class="yes">All 5 green</td></tr>
+    <tr><td>#4</td><td><code>af9087a</code> add <code>debugger</code> on purpose</td><td class="no">Red at Lint, the other 3 skipped</td></tr>
+    <tr><td>#5</td><td><code>8b1b5e4</code> revert it</td><td class="yes">All 5 green again</td></tr>
+  </table>
+
+  <div style="break-inside:avoid">
+  <h3>Build #4, the red part</h3>
+<pre style="font-size:7.9pt;white-space:pre-wrap">+ npm run lint
+  eslint(no-debugger): `debugger` statement is not allowed
+    [src/App.tsx:11:5]
+Found 1 warning and 0 errors.<span class="m">1</span>
+Stage "Type-check" skipped due to earlier failure(s)<span class="m">2</span>
+Stage "Test" skipped due to earlier failure(s)
+Stage "Build" skipped due to earlier failure(s)
+$ docker rm -f --volumes f5c4d0d098ec…<span class="m">3</span>
+ERROR: script returned exit code 1
+Finished: FAILURE</pre>
+  <div class="legend">
+    <div><span class="m">1</span><span>Only a <b>warning</b>, but <code>--deny-warnings</code> makes oxlint exit 1</span></div>
+    <div><span class="m">2</span><span>Never executed: no <code>+ npm run typecheck</code> line</span></div>
+    <div><span class="m">3</span><span>The container is removed even when the build fails</span></div>
+  </div>
+  </div>
+
+  <div class="callout important"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Important</span>
+      <p>Without <code>--deny-warnings</code> (task 0.3), oxlint exits 0 on a warning and build #4 would have been <b>green</b>. Jenkins only sees exit codes.</p>
+    </div>
+  </div>
+  <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Why did Type-check look red in the graph?</span>
+      <p>The log says it was skipped, and nothing ran. Pipeline Graph View can color the first stage after a failure red, especially on a page opened while the build was running. <b>The console log is the source of truth.</b></p>
+    </div>
+  </div>
+  <div class="callout tip"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#059669"/><path d="M8 3.5a3 3 0 0 0-1.7 5.5v1.3h3.4V9A3 3 0 0 0 8 3.5zM6.6 11.4h2.8v1.1H6.6z" fill="#fff"/></svg>
+    <div><span class="lbl">Tip: undo with git revert</span>
+      <p><code>git revert af9087a</code> adds a new commit that cancels the bad one. Nothing is rewritten, so it is safe on a shared branch like <code>main</code>, and history keeps the experiment.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 11 TAKEAWAYS ======================= -->
+<section class="page-break">
+  <h2><span class="num">11</span>Key takeaways</h2>
   <div class="takeaways">
     <h3>Remember</h3>
     <ol>
@@ -1043,11 +1164,12 @@ $ docker run -t -d -u 1000:1000
       <li><b>Declarative skeleton:</b> <code>pipeline</code> → <code>agent</code> (where) → <code>stages</code> → <code>stage</code> → <code>steps</code> (what). Workspaces are reused between builds; a build that overlaps another gets its own <code>@2</code> folder.</li>
       <li><b>Pipeline from SCM:</b> the <code>Jenkinsfile</code> lives in Git and the credential is used by ID. Jenkins adds <b>Declarative: Checkout SCM</b> and builds an exact commit SHA.</li>
       <li><b>Docker agent:</b> Node lives in a pinned, throwaway image, not on Jenkins. Jenkins starts it through <code>docker.sock</code>, shares the workspace through the volume and runs each <code>sh</code> inside it.</li>
+      <li><b>Core CI stages:</b> Install (<code>npm ci</code>) → Lint → Type-check → Test → Build, in order. The first non-zero exit fails that stage and skips the rest; warnings must fail too.</li>
     </ol>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
-    <div><span class="lbl">Up next: task 1.5</span>
-      <p>The core CI stages: Install, Lint, Test and Build with <code>npm ci</code> inside this container. A lint error must turn the build red at the right stage.</p>
+    <div><span class="lbl">Up next: task 1.6</span>
+      <p>Debugging and navigating builds: console output, Pipeline Graph View, <b>Replay</b> and <b>Restart from stage</b>. Done when a failed build is fixed with Replay, without pushing a commit.</p>
     </div>
   </div>
 </section>
