@@ -301,7 +301,7 @@
 
   <div class="meta">
     <div><b>Jenkins CI/CD Learning Plan</b>Learning notes</div>
-    <div><b>Covers</b>Tasks 0.4 (part 2) to 1.3</div>
+    <div><b>Covers</b>Tasks 0.4 (part 2) to 1.4</div>
     <div><b>Level</b>Beginner</div>
   </div>
 </div>
@@ -318,7 +318,8 @@
     <div><span class="n">06</span><span class="t">Freestyle vs Pipeline-as-Code</span><span class="d">why the industry moved</span></div>
     <div><span class="n">07</span><span class="t">Inline Declarative Pipeline</span><span class="d">task 1.2</span></div>
     <div><span class="n">08</span><span class="t">Pipeline from SCM</span><span class="d">task 1.3</span></div>
-    <div><span class="n">09</span><span class="t">Key takeaways</span><span class="d"></span></div>
+    <div><span class="n">09</span><span class="t">Build inside a Docker agent</span><span class="d">task 1.4</span></div>
+    <div><span class="n">10</span><span class="t">Key takeaways</span><span class="d"></span></div>
   </div>
 </section>
 
@@ -799,9 +800,202 @@ Finished: SUCCESS</pre>
   </table>
 </section>
 
-<!-- ======================= 09 TAKEAWAYS ======================= -->
+<!-- ======================= 09 DOCKER AGENT ======================= -->
 <section class="page-break">
-  <h2><span class="num">09</span>Key takeaways</h2>
+  <h2><span class="num">09</span>Build inside a Docker agent</h2>
+  <p class="lede">Task 1.4: every stage now runs inside a throwaway <code>node</code> container. Jenkins itself never gets Node installed.</p>
+
+  <h3>Why do we need Node at all?</h3>
+  <p>Jenkins is a Java program. It doesn't build anything itself; it <b>runs commands and reads their exit codes</b>. Every tool our app needs is a Node.js program: <code>npm ci</code>, <code>oxlint</code>, <code>tsc</code>, <code>prettier</code>, <code>vitest</code>, <code>vite build</code>. So something must provide Node, and the Jenkins container doesn't have it:</p>
+<pre>&gt; docker exec jenkins node -v
+sh: 1: node: not found</pre>
+
+  <h3>Why a separate container instead of installing Node on Jenkins?</h3>
+  <div class="grid2">
+    <div class="card bad"><h4>Install Node on Jenkins</h4><ul>
+      <li>One Node version for <b>every</b> project on that Jenkins</li>
+      <li>Upgrading Node for one app can break the others</li>
+      <li>Leftovers (global packages, caches) leak between builds</li>
+      <li>The server slowly becomes a hand-made "snowflake" nobody can rebuild</li>
+    </ul></div>
+    <div class="card good"><h4>Docker agent (what we did)</h4><ul>
+      <li>Each project picks its own version <b>in its Jenkinsfile</b></li>
+      <li>A clean container every build, deleted afterwards</li>
+      <li>Changing Node is a commit: reviewed and easy to undo</li>
+      <li>Same image on your laptop and in CI</li>
+    </ul></div>
+  </div>
+  <figure>
+    <svg viewBox="0 0 660 215">
+      <defs><marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+      <text x="115" y="50" text-anchor="middle" class="d-cap" style="fill:#4f46e5">CONTROLLER</text>
+      <rect x="20" y="60" width="190" height="110" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6"/>
+      <text x="115" y="100" text-anchor="middle" class="d-title">Jenkins</text>
+      <text x="115" y="122" text-anchor="middle" class="d-small">Java only</text>
+      <text x="115" y="138" text-anchor="middle" class="d-small">no Node, no Python</text>
+      <text x="485" y="16" text-anchor="middle" class="d-cap" style="fill:#059669">THROWAWAY BUILD CONTAINERS</text>
+      <line x1="212" y1="115" x2="328" y2="51" stroke="#475569" stroke-width="1.6" marker-end="url(#a9)"/>
+      <line x1="212" y1="115" x2="328" y2="113" stroke="#475569" stroke-width="1.6" marker-end="url(#a9)"/>
+      <line x1="212" y1="115" x2="328" y2="175" stroke="#475569" stroke-width="1.6" marker-end="url(#a9)"/>
+      <rect x="330" y="26" width="310" height="50" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+      <text x="485" y="47" text-anchor="middle" class="d-mono" style="font-weight:700">node:22.23.5-alpine3.24</text>
+      <text x="485" y="65" text-anchor="middle" class="d-small">task-tracker (this repo)</text>
+      <rect x="330" y="88" width="310" height="50" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="485" y="109" text-anchor="middle" class="d-mono">node:18-alpine</text>
+      <text x="485" y="127" text-anchor="middle" class="d-small">an older app, not upgraded yet</text>
+      <rect x="330" y="150" width="310" height="50" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="485" y="171" text-anchor="middle" class="d-mono">python:3.12-slim</text>
+      <text x="485" y="189" text-anchor="middle" class="d-small">a backend API</text>
+    </svg>
+    <figcaption><b>Figure 4.</b> One Jenkins, many toolboxes: each pipeline brings its own environment. The grey projects are illustrative.</figcaption>
+  </figure>
+
+  <div style="break-inside:avoid">
+  <h3>How Jenkins talks to the Node container</h3>
+  <figure>
+    <svg viewBox="0 0 660 330">
+      <defs>
+        <marker id="b9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+        <marker id="c9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
+      </defs>
+      <rect x="6" y="6" width="648" height="318" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6 4"/>
+      <text x="22" y="26" class="d-cap" style="fill:#64748b">DOCKER DESKTOP · LINUX VM</text>
+
+      <rect x="230" y="36" width="200" height="54" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+      <text x="330" y="58" text-anchor="middle" class="d-title">Docker Engine</text>
+      <text x="330" y="76" text-anchor="middle" class="d-small">creates, runs, removes containers</text>
+
+      <rect x="24" y="130" width="220" height="100" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+      <text x="134" y="153" text-anchor="middle" class="d-title">Jenkins container</text>
+      <text x="134" y="171" text-anchor="middle" class="d-small">controller + executor</text>
+      <text x="134" y="191" text-anchor="middle" class="d-mono" style="font-size:9.5px">/var/run/docker.sock</text>
+      <text x="134" y="211" text-anchor="middle" class="d-small">no Node installed</text>
+
+      <rect x="416" y="130" width="220" height="100" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+      <text x="526" y="153" text-anchor="middle" class="d-mono" style="font-weight:700">node:22.23.5-alpine3.24</text>
+      <text x="526" y="171" text-anchor="middle" class="d-small">throwaway build container</text>
+      <text x="526" y="191" text-anchor="middle" class="d-small">node + npm, no git</text>
+      <text x="526" y="211" text-anchor="middle" class="d-small">runs as user ID 1000, like Jenkins</text>
+
+      <path d="M134 128 L134 63 L226 63" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#b9)"/>
+      <circle cx="150" cy="98" r="8" fill="#2563eb"/><text x="150" y="101.5" text-anchor="middle" style="fill:#fff;font-size:10px;font-weight:800">1</text>
+      <text x="163" y="102" class="d-text">docker run</text>
+      <text x="163" y="116" class="d-small">over docker.sock</text>
+
+      <path d="M432 63 L526 63 L526 126" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#b9)"/>
+      <circle cx="447" cy="104" r="8" fill="#2563eb"/><text x="447" y="107.5" text-anchor="middle" style="fill:#fff;font-size:10px;font-weight:800">2</text>
+      <text x="514" y="104" text-anchor="end" class="d-text">starts it</text>
+      <text x="514" y="118" text-anchor="end" class="d-small">as a sibling</text>
+
+      <line x1="246" y1="180" x2="412" y2="180" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#c9)"/>
+      <circle cx="262" cy="166" r="8" fill="#7c3aed"/><text x="262" y="169.5" text-anchor="middle" style="fill:#fff;font-size:10px;font-weight:800">4</text>
+      <text x="275" y="170" class="d-text">docker exec: each sh step</text>
+      <text x="330" y="197" text-anchor="middle" class="d-small">output streams back to the log</text>
+
+      <line x1="134" y1="232" x2="262" y2="268" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <line x1="526" y1="232" x2="398" y2="268" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <circle cx="222" cy="248" r="8" fill="#059669"/><text x="222" y="251.5" text-anchor="middle" style="fill:#fff;font-size:10px;font-weight:800">3</text>
+      <text x="236" y="252" class="d-text">same volume, same path, in both</text>
+
+      <rect x="240" y="266" width="180" height="42" fill="#ecfdf5" stroke="none"/>
+      <ellipse cx="330" cy="308" rx="90" ry="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+      <rect x="240" y="266" width="180" height="42" fill="#ecfdf5" stroke="none"/>
+      <line x1="240" y1="266" x2="240" y2="308" stroke="#059669" stroke-width="1.6"/>
+      <line x1="420" y1="266" x2="420" y2="308" stroke="#059669" stroke-width="1.6"/>
+      <ellipse cx="330" cy="266" rx="90" ry="10" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+      <text x="330" y="291" text-anchor="middle" class="d-text" style="font-weight:700">jenkins_home volume</text>
+      <text x="330" y="305" text-anchor="middle" class="d-mono" style="font-size:9px">workspace/task-tracker</text>
+    </svg>
+    <figcaption><b>Figure 6.</b> Jenkins never talks to Node directly. It asks the Docker Engine (through the socket from task 0.4) to start the container, then runs commands inside it.</figcaption>
+  </figure>
+  <div class="legend">
+    <div><span class="m">1</span><span>Jenkins sends <code>docker run</code> to the Engine through the mounted socket</span></div>
+    <div><span class="m">2</span><span>The Engine starts the Node container <b>next to</b> Jenkins, not inside it</span></div>
+    <div><span class="m">3</span><span><code>--volumes-from</code> gives it Jenkins' volume, so the cloned repo is at the same path</span></div>
+    <div><span class="m">4</span><span>Every <code>sh</code> runs via <code>docker exec</code>; its exit code still decides pass/fail</span></div>
+  </div>
+  </div>
+
+  <h3>One build, step by step</h3>
+  <div class="journey">
+    <div class="phase">
+      <div class="tag" style="background:#475569">A · ON JENKINS</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#475569">1</div><div><div class="ti">Declarative: Checkout SCM</div><div class="de">Jenkins clones the repo into the workspace with <b>its own</b> <code>git</code>. The Node image has no <code>git</code> and doesn't need it (that's why <code>git log</code> left the Jenkinsfile).</div></div><span class="chip">Jenkins</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#2563eb">B · START</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#2563eb">2</div><div><div class="ti">Get the image</div><div class="de"><code>docker inspect</code> checks if it's on the machine; if not, it's pulled from Docker Hub once and cached.</div></div><span class="chip">Engine</span></div>
+        <div class="step"><div class="n" style="background:#2563eb">3</div><div><div class="ti">Start the container</div><div class="de"><code>docker run -d -t -u 1000:1000 -w &lt;workspace&gt; --volumes-from &lt;jenkins&gt; … cat</code>. Runs in the background, as Jenkins' user ID (so files it writes stay Jenkins-owned), starting in the workspace. <code>cat</code> just waits, keeping it alive.</div></div><span class="chip">Engine</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#059669">C · RUN</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#059669">4</div><div><div class="ti">Each <code>sh</code> step runs inside it</div><div class="de"><code>node -v</code> → <code>v22.23.5</code>, from the container, not from Jenkins.</div></div><span class="chip">container</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#7c3aed">D · CLEAN UP</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#7c3aed">5</div><div><div class="ti">Stop and remove</div><div class="de"><code>docker stop</code> + <code>docker rm</code>. The container is gone; the workspace stays in the volume.</div></div><span class="chip">Engine</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Why an exact version?</h3>
+  <figure>
+    <svg viewBox="0 0 660 108">
+      <rect x="40" y="14" width="120" height="44" rx="9" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6"/>
+      <text x="100" y="42" text-anchor="middle" class="d-mono" style="font-size:15px;font-weight:700">node</text>
+      <text x="182" y="44" text-anchor="middle" class="d-mono" style="font-size:18px;font-weight:700">:</text>
+      <rect x="204" y="14" width="170" height="44" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+      <text x="289" y="42" text-anchor="middle" class="d-mono" style="font-size:15px;font-weight:700">22.23.5</text>
+      <text x="396" y="44" text-anchor="middle" class="d-mono" style="font-size:18px;font-weight:700">-</text>
+      <rect x="418" y="14" width="200" height="44" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+      <text x="518" y="42" text-anchor="middle" class="d-mono" style="font-size:15px;font-weight:700">alpine3.24</text>
+      <text x="100" y="80" text-anchor="middle" class="d-text">image name</text>
+      <text x="100" y="96" text-anchor="middle" class="d-small">official, on Docker Hub</text>
+      <text x="289" y="80" text-anchor="middle" class="d-text">exact Node version</text>
+      <text x="289" y="96" text-anchor="middle" class="d-small">npm 10.9.9 comes with it</text>
+      <text x="518" y="80" text-anchor="middle" class="d-text">base OS: Alpine Linux 3.24</text>
+      <text x="518" y="96" text-anchor="middle" class="d-small">a tiny Linux, so the image is small</text>
+    </svg>
+    <figcaption><b>Figure 5.</b> Reading an image tag.</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:32%">Tag</th><th>Changes when…</th><th style="width:24%">In CI</th></tr>
+    <tr><td><code>node:latest</code></td><td>Any new Node release, even a new major version</td><td class="no">Never</td></tr>
+    <tr><td><code>node:22-alpine</code></td><td>Every Node 22 release and Alpine update</td><td>Fine for learning</td></tr>
+    <tr><td><code>node:22.23.5-alpine3.24</code></td><td>Rarely: only rebuilt for OS security patches</td><td class="yes">What we use</td></tr>
+    <tr><td><code>node@sha256:1314fb…</code></td><td>Never: a digest is the exact bytes</td><td>Strictest teams</td></tr>
+  </table>
+  <p style="font-size:9pt">Today <code>node:22-alpine</code> and our pinned tag are the same image (ID <code>8049382e2048</code>). The difference is next month: the floating tag moves, ours doesn't, so a build that passes today still passes later. FE analogy: <code>package-lock.json</code>, but for the build machine.</p>
+
+  <h3>Agent vs controller, in our setup</h3>
+  <table>
+    <tr><th style="width:22%">Piece</th><th style="width:34%">Here</th><th>Its job</th></tr>
+    <tr><td><b>Controller</b></td><td>The <code>jenkins</code> container</td><td>UI, scheduling, config, logs, credentials</td></tr>
+    <tr><td><b>Executor</b></td><td>1 of the 2 slots on the built-in node</td><td>Runs this pipeline</td></tr>
+    <tr><td><b>Build container</b></td><td><code>node:22.23.5-alpine3.24</code></td><td>Gives the steps their tools (Node, npm)</td></tr>
+  </table>
+  <div class="callout field"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#475569"/><path d="M4.5 8.5l2.2 2.2L11.5 5.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><span class="lbl">From the field</span>
+      <p>A typical production setup: the controller runs <b>0 builds</b> and separate agent machines do the work, each still using Docker images for tools (task 7.4).</p>
+    </div>
+  </div>
+  <div class="callout tip"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#059669"/><path d="M8 3.5a3 3 0 0 0-1.7 5.5v1.3h3.4V9A3 3 0 0 0 8 3.5zM6.6 11.4h2.8v1.1H6.6z" fill="#fff"/></svg>
+    <div><span class="lbl">Tip</span>
+      <p>Reproduce CI on your laptop with the same image: <code>docker run --rm node:22.23.5-alpine3.24 node -v</code> → <code>v22.23.5</code>. Your local Node is 22.20.0; small patch gaps like this are normal, and the pinned image is what CI trusts.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 10 TAKEAWAYS ======================= -->
+<section class="page-break">
+  <h2><span class="num">10</span>Key takeaways</h2>
   <div class="takeaways">
     <h3>Remember</h3>
     <ol>
@@ -812,11 +1006,12 @@ Finished: SUCCESS</pre>
       <li><b>Freestyle jobs are XML in <code>JENKINS_HOME</code>, not in Git.</b> That's why the industry moved to Pipeline-as-Code.</li>
       <li><b>Declarative skeleton:</b> <code>pipeline</code> → <code>agent</code> (where) → <code>stages</code> → <code>stage</code> → <code>steps</code> (what). Workspaces are reused between builds; a build that overlaps another gets its own <code>@2</code> folder.</li>
       <li><b>Pipeline from SCM:</b> the <code>Jenkinsfile</code> lives in Git and the credential is used by ID. Jenkins adds <b>Declarative: Checkout SCM</b> and builds an exact commit SHA.</li>
+      <li><b>Docker agent:</b> Node lives in a pinned, throwaway image, not on Jenkins. Jenkins starts it through <code>docker.sock</code>, shares the workspace through the volume and runs each <code>sh</code> inside it.</li>
     </ol>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
-    <div><span class="lbl">Up next: task 1.4</span>
-      <p>Build inside a <code>node:22-alpine</code> Docker agent, so Node.js never has to be installed on Jenkins.</p>
+    <div><span class="lbl">Up next: task 1.5</span>
+      <p>The core CI stages: Install, Lint, Test and Build with <code>npm ci</code> inside this container. A lint error must turn the build red at the right stage.</p>
     </div>
   </div>
 </section>

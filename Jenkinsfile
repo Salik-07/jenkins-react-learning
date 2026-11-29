@@ -1,13 +1,19 @@
 // Pipeline-as-Code: Jenkins reads this file from the repo on every build.
 pipeline {
-    agent any
+    // Every stage runs inside a throwaway Node.js container, not on the Jenkins controller.
+    // Exact version pinned: every build gets the same Node, npm and Alpine (needs the Docker Pipeline plugin).
+    agent {
+        docker { image 'node:22.23.5-alpine3.24' }
+    }
 
     stages {
-        stage('Checkout info') {
+        stage('Environment') {
             steps {
-                // Jenkins has already cloned the repo into the workspace ("Declarative: Checkout SCM").
-                sh 'git log -1 --oneline'
-                sh 'ls -la'
+                sh 'node -v'
+                sh 'npm -v'
+                sh 'cat /etc/alpine-release'
+                // The workspace (the cloned repo) is shared into the container.
+                sh 'ls'
             }
         }
         stage('Hello') {
