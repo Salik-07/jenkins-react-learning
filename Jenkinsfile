@@ -6,19 +6,35 @@ pipeline {
         docker { image 'node:22.23.5-alpine3.24' }
     }
 
+    // Stages run in order. The first command that exits non-zero fails its stage,
+    // and every stage after it is skipped (fail fast).
     stages {
-        stage('Environment') {
+        stage('Install') {
             steps {
-                sh 'node -v'
-                sh 'npm -v'
-                sh 'cat /etc/alpine-release'
-                // The workspace (the cloned repo) is shared into the container.
-                sh 'ls'
+                sh 'node -v && npm -v'
+                // Exact versions from package-lock.json, starting from an empty node_modules.
+                sh 'npm ci'
             }
         }
-        stage('Hello') {
+        stage('Lint') {
             steps {
-                echo "Building commit ${env.GIT_COMMIT} from ${env.GIT_BRANCH}"
+                sh 'npm run lint'
+                sh 'npm run format:check'
+            }
+        }
+        stage('Type-check') {
+            steps {
+                sh 'npm run typecheck'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'npm test'
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'npm run build'
             }
         }
     }

@@ -81,10 +81,10 @@ _Learn the Jenkins basics: jobs, Jenkinsfile syntax, console output._
   - ~~Concepts: Pipeline-as-Code; credential types and IDs; how Jenkins checks out code.~~
   - ~~Done when: the job checks out your private repo and runs the repo's `Jenkinsfile`.~~
 
-- [ ] **1.4 Build inside a Docker agent**
-  - `agent { docker { image 'node:22-alpine' } }`, so Node never has to be installed on Jenkins.
-  - Concepts: ephemeral, reproducible build environments; pinning tool versions; agent vs controller.
-  - Done when: `node -v` in the pipeline prints the container's Node version.
+- [x] ~~**1.4 Build inside a Docker agent**~~
+  - ~~`agent { docker { image 'node:22-alpine' } }`, so Node never has to be installed on Jenkins.~~
+  - ~~Concepts: ephemeral, reproducible build environments; pinning tool versions; agent vs controller.~~
+  - ~~Done when: `node -v` in the pipeline prints the container's Node version.~~
 
 - [ ] **1.5 The core CI stages: Install, Lint, Test, Build**
   - Concepts: `npm ci` vs `npm install`; fail-fast behaviour; exit codes decide pass/fail.
