@@ -43,6 +43,7 @@ docs/guides/
 - Standard structure: **cover** (dark gradient, title, one-line subtitle, small SVG visual, meta row) → **"What's inside"** contents plus the callout legend → numbered sections (`<h2><span class="num">01</span>…`) → **Troubleshooting** table (where relevant) → **Key takeaways** box plus **Check yourself** questions with answers → **"Up next"** note pointing to the next plan task.
 - Page footer (via `@page` margin boxes) reads `<Guide title> · Module X.Y`. Update it for each guide.
 - **Running learning notes:** `05-jenkins-notes` records what we did and discussed in each hands-on task. When the user asks to add a task's notes, append a new numbered section to it before "Key takeaways" (renumber takeaways, update contents, add one takeaway, update "Up next"). Keep it lean: only what was actually done or discussed, no troubleshooting or self-check sections.
+- **Living pipeline map:** `06-pipeline-flow` shows the pipeline flow as it works **today** (big picture, step by step, container lifecycle, image vs container, real annotated log, where things live, current Jenkinsfile). After every task that changes the pipeline: update the affected sections in place (not a new section per task), use the newest real build log, update "Pipeline as of" on the cover, move the task from "Coming next" to the done table in section 08, and update "Up next".
 
 ### Components available (class names in the 01 guide)
 | Need | Markup |
