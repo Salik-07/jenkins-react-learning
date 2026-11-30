@@ -104,10 +104,10 @@ _Make Jenkins react to `git push` automatically._
   - ~~Concepts: how polling works and why it's wasteful at scale.~~
   - ~~Done when: a push triggers a build within the polling interval.~~
 
-- [ ] **2.2 GitHub webhooks through a tunnel**
-  - Jenkins is on `localhost`, so we relay GitHub webhooks with a **smee.io** client container (outbound-only, so Jenkins is never exposed to the internet).
-  - Concepts: webhooks vs polling; payloads; why public Jenkins instances get attacked.
-  - Done when: pushing a commit starts a build within seconds.
+- [x] ~~**2.2 GitHub webhooks through a tunnel**~~
+  - ~~Jenkins is on `localhost`, so we relay GitHub webhooks with a **smee.io** client container (outbound-only, so Jenkins is never exposed to the internet).~~
+  - ~~Concepts: webhooks vs polling; payloads; why public Jenkins instances get attacked.~~
+  - ~~Done when: pushing a commit starts a build within seconds.~~
 
 - [ ] **2.3 Multibranch Pipeline**
   - Jenkins discovers every branch and builds it from its own `Jenkinsfile`.

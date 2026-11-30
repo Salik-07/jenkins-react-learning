@@ -1,4 +1,5 @@
 // Pipeline-as-Code: Jenkins reads this file from the repo on every build.
+// It runs as a Multibranch Pipeline: every branch gets its own job, built from its own copy of this file.
 pipeline {
     // Every stage runs inside a throwaway Node.js container, not on the Jenkins controller.
     // Exact version pinned: every build gets the same Node, npm and Alpine (needs the Docker Pipeline plugin).
@@ -6,18 +7,16 @@ pipeline {
         docker { image 'node:22.23.5-alpine3.24' }
     }
 
-    // Automatic trigger: GitHub sends a webhook on every push (relayed by the smee container),
-    // and Jenkins checks the repo once and builds if there's a new commit. No more polling.
-    // Jenkins registers triggers when it runs this file, so the change applies after one build.
-    triggers {
-        githubPush()
-    }
+    // No 'triggers' block: in a Multibranch Pipeline the branch source (GitHub) receives the
+    // webhook and builds the branch that changed. A githubPush() here would start a second build.
 
     // Stages run in order. The first command that exits non-zero fails its stage,
     // and every stage after it is skipped (fail fast).
     stages {
         stage('Install') {
             steps {
+                // BRANCH_NAME is set by the Multibranch Pipeline (e.g. 'main', 'feature/login').
+                echo "Building branch ${env.BRANCH_NAME}"
                 sh 'node -v && npm -v'
                 // Exact versions from package-lock.json, starting from an empty node_modules.
                 sh 'npm ci'
@@ -42,6 +41,16 @@ pipeline {
         stage('Build') {
             steps {
                 sh 'npm run build'
+            }
+        }
+        // Every branch runs the checks above; only main goes further.
+        // On other branches this stage shows as skipped. The real deploy replaces the echo in task 5.4.
+        stage('Deploy') {
+            when {
+                branch 'main'
+            }
+            steps {
+                echo 'main only: this is where staging deploys will run (task 5.4).'
             }
         }
     }
