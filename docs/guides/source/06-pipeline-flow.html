@@ -305,7 +305,7 @@
 
   <div class="meta">
     <div><b>Jenkins CI/CD Learning Plan</b>Living document</div>
-    <div><b>Pipeline as of</b>Task 2.3 · Multibranch</div>
+    <div><b>Pipeline as of</b>Task 2.4 · PR checks</div>
     <div><b>Level</b>Beginner</div>
   </div>
 </div>
@@ -319,20 +319,21 @@
     <div><span class="n">03</span><span class="t">Webhooks through smee</span><span class="d">what smee is, every file, every hop</span></div>
     <div><span class="n">04</span><span class="t">Example: Stripe + Node.js</span><span class="d">the same relay idea, outside Jenkins</span></div>
     <div><span class="n">05</span><span class="t">Multibranch Pipeline</span><span class="d">one job per branch, main-only stages</span></div>
-    <div><span class="n">06</span><span class="t">One build, step by step</span><span class="d">push to result</span></div>
-    <div><span class="n">07</span><span class="t">The container lifecycle</span><span class="d">up at start, removed at end</span></div>
-    <div><span class="n">08</span><span class="t">Image vs container</span><span class="d">downloaded once, run every build</span></div>
-    <div><span class="n">09</span><span class="t">The real build log, annotated</span><span class="d">a branch build</span></div>
-    <div><span class="n">10</span><span class="t">Where everything lives</span><span class="d">and what survives</span></div>
-    <div><span class="n">11</span><span class="t">The Jenkinsfile today</span><span class="d">and the two versions before it</span></div>
-    <div><span class="n">12</span><span class="t">When a build fails</span><span class="d">Replay, Restart from stage</span></div>
-    <div><span class="n">13</span><span class="t">The plugins behind it</span><span class="d">what each one does and why</span></div>
-    <div><span class="n">14</span><span class="t">How the pipeline grows</span><span class="d">done and coming next</span></div>
-    <div><span class="n">15</span><span class="t">Key takeaways</span><span class="d"></span></div>
+    <div><span class="n">06</span><span class="t">Pull requests + status checks</span><span class="d">GitHub App, ruleset, step-by-step setup</span></div>
+    <div><span class="n">07</span><span class="t">One build, step by step</span><span class="d">push to result</span></div>
+    <div><span class="n">08</span><span class="t">The container lifecycle</span><span class="d">up at start, removed at end</span></div>
+    <div><span class="n">09</span><span class="t">Image vs container</span><span class="d">downloaded once, run every build</span></div>
+    <div><span class="n">10</span><span class="t">The real build log, annotated</span><span class="d">a branch build</span></div>
+    <div><span class="n">11</span><span class="t">Where everything lives</span><span class="d">and what survives</span></div>
+    <div><span class="n">12</span><span class="t">The Jenkinsfile today</span><span class="d">and the two versions before it</span></div>
+    <div><span class="n">13</span><span class="t">When a build fails</span><span class="d">Replay, Restart from stage</span></div>
+    <div><span class="n">14</span><span class="t">The plugins behind it</span><span class="d">what each one does and why</span></div>
+    <div><span class="n">15</span><span class="t">How the pipeline grows</span><span class="d">done and coming next</span></div>
+    <div><span class="n">16</span><span class="t">Key takeaways</span><span class="d"></span></div>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">How to use this document</span>
-      <p>This is the <b>map</b> of our pipeline. The task-by-task notes (guide 05) record how we got here; this one shows the flow as it works <b>today</b>. When a task changes the pipeline, this document is updated and section 14 records the change.</p>
+      <p>This is the <b>map</b> of our pipeline. The task-by-task notes (guide 05) record how we got here; this one shows the flow as it works <b>today</b>. When a task changes the pipeline, this document is updated and section 15 records the change.</p>
     </div>
   </div>
 </section>
@@ -344,7 +345,7 @@
   <table>
     <tr><th style="width:24%">Part</th><th>Its job in the flow</th></tr>
     <tr><td><b>Your laptop</b></td><td>Where code changes; <code>git push</code> sends them to GitHub. That&#39;s all: the webhook starts the build. <b>Build Now</b> is optional.</td></tr>
-    <tr><td><b>GitHub</b></td><td>Holds the code <b>and the pipeline</b> (a <code>Jenkinsfile</code> on every branch). Private, so Jenkins needs a token. Sends a <b>webhook</b> on every push.</td></tr>
+    <tr><td><b>GitHub</b></td><td>Holds the code <b>and the pipeline</b> (a <code>Jenkinsfile</code> on every branch). Public since task 2.4. Sends a <b>webhook</b> on every push and pull request, shows Jenkins&#39; result on each PR, and its <b>ruleset</b> protects <code>main</code>.</td></tr>
     <tr><td><b>smee.io + smee container</b></td><td>The relay: smee.io receives the webhook, the smee container (connected out to it) passes it to Jenkins (section 03).</td></tr>
     <tr><td><b>Jenkins container</b></td><td>The controller: reads the Jenkinsfile, clones the repo, drives every step, decides pass/fail, keeps the log. Since task 2.3 it runs a <b>Multibranch Pipeline</b>: one job per branch.</td></tr>
     <tr><td><b>Docker Engine</b></td><td>Starts and removes containers when Jenkins asks through <code>docker.sock</code>.</td></tr>
@@ -353,7 +354,7 @@
   </table>
   <figure>
 <svg viewBox="0 0 660 424"><defs><marker id="m1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="m1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="m1p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker><marker id="m1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker></defs><rect x="6" y="122" width="648" height="296" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6 4"/><text x="640" y="410" text-anchor="end" class="d-cap" style="fill:#64748b">DOCKER DESKTOP · LINUX VM</text><rect x="10" y="20" width="150" height="60" rx="10" fill="#fff" stroke="#475569" stroke-width="1.6"/><text x="85.0" y="46.0" text-anchor="middle" class="d-title" style="">Your laptop</text><text x="85.0" y="62.0" text-anchor="middle" class="d-small" style="">edit · commit · push</text><rect x="230" y="20" width="170" height="60" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/><text x="315.0" y="46.0" text-anchor="middle" class="d-title" style="">GitHub (private)</text><text x="315.0" y="62.0" text-anchor="middle" class="d-small" style="">main + feature/* branches</text><rect x="476" y="20" width="170" height="60" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="561.0" y="46.0" text-anchor="middle" class="d-title" style="">smee.io channel</text><text x="561.0" y="62.0" text-anchor="middle" class="d-small" style="">public webhook relay</text><line x1="162" y1="50" x2="226" y2="50" stroke="#475569" stroke-width="1.8" marker-end="url(#m1g)"/><text x="194" y="42" text-anchor="middle" class="d-text" style="">git push</text><line x1="402" y1="50" x2="472" y2="50" stroke="#d97706" stroke-width="1.8" marker-end="url(#m1a)"/><text x="437" y="42" text-anchor="middle" class="d-text" style="">webhook</text><line x1="560" y1="82" x2="560" y2="136" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#m1p)"/><text x="568" y="100" text-anchor="start" class="d-small" style="fill:#0f172a">events, down the</text><text x="568" y="112" text-anchor="start" class="d-small" style="">line it opened</text><rect x="476" y="140" width="170" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/><text x="561.0" y="162.0" text-anchor="middle" class="d-title" style="">smee container</text><text x="561.0" y="178.0" text-anchor="middle" class="d-mono" style="font-size:9.5px">smee-client 5.0.0</text><rect x="24" y="150" width="200" height="100" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/><text x="124.0" y="180.0" text-anchor="middle" class="d-title" style="">Jenkins container</text><text x="124.0" y="196.0" text-anchor="middle" class="d-mono" style="font-size:9px;font-weight:700">task-tracker-multibranch</text><text x="124.0" y="212.0" text-anchor="middle" class="d-mono" style="font-size:9.5px">/github-webhook/</text><text x="124.0" y="228.0" text-anchor="middle" class="d-small" style="">one job per branch</text><line x1="474" y1="168" x2="228" y2="176" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#m1p)"/><text x="350" y="160" text-anchor="middle" class="d-mono" style="font-size:9px">POST /github-webhook/</text><text x="350" y="190" text-anchor="middle" class="d-small" style="">on the Compose network</text><line x1="60" y1="82" x2="60" y2="146" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#m1g)"/><text x="68" y="104" text-anchor="start" class="d-text" style="">Build Now</text><text x="68" y="116" text-anchor="start" class="d-small" style="">optional</text><line x1="290" y1="82" x2="194" y2="146" stroke="#d97706" stroke-width="1.8" marker-end="url(#m1a)"/><text x="282" y="100" text-anchor="start" class="d-text" style="">API + Jenkinsfile + clone</text><text x="282" y="112" text-anchor="start" class="d-small" style="">per branch · credential github-pat</text><rect x="476" y="236" width="170" height="48" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/><text x="561.0" y="256.0" text-anchor="middle" class="d-title" style="">Docker Engine</text><text x="561.0" y="272.0" text-anchor="middle" class="d-small" style="">runs all containers</text><line x1="226" y1="212" x2="472" y2="256" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m1b)"/><text x="350" y="222" text-anchor="middle" class="d-text" style="">docker run via docker.sock</text><line x1="561" y1="286" x2="561" y2="316" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m1b)"/><text x="569" y="305" text-anchor="start" class="d-small" style="">starts</text><rect x="430" y="320" width="216" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/><text x="538.0" y="345.0" text-anchor="middle" class="d-mono" style="font-weight:700">node:22.23.5-alpine3.24</text><text x="538.0" y="361.0" text-anchor="middle" class="d-small" style="">throwaway build container</text><text x="538.0" y="377.0" text-anchor="middle" class="d-small" style="">removed when the build ends</text><line x1="226" y1="240" x2="426" y2="346" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#m1p)"/><text x="336" y="284" text-anchor="start" class="d-text" style="">docker exec: each sh step</text><line x1="124" y1="252" x2="252" y2="374" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/><line x1="430" y1="380" x2="412" y2="380" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/><rect x="248" y="362" width="164" height="36" fill="#ecfdf5"/><ellipse cx="330" cy="398" rx="82" ry="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/><rect x="248" y="362" width="164" height="36" fill="#ecfdf5"/><line x1="248" y1="362" x2="248" y2="398" stroke="#059669" stroke-width="1.6"/><line x1="412" y1="362" x2="412" y2="398" stroke="#059669" stroke-width="1.6"/><ellipse cx="330" cy="362" rx="82" ry="9" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/><text x="330" y="384" text-anchor="middle" class="d-text" style="font-weight:700">jenkins_home volume</text><text x="330" y="396" text-anchor="middle" class="d-mono" style="font-size:9px">a workspace per branch</text></svg>
-<figcaption><b>Figure 1.</b> The whole system today (task 2.3). Same parts as in task 2.2; what changed is inside Jenkins: a <b>Multibranch Pipeline</b> with one job per branch, each with its own workspace. The webhook goes to the branch source, which builds the branch that changed (section 05).</figcaption>
+<figcaption><b>Figure 1.</b> The whole system today (task 2.3). Same parts as in task 2.2; what changed is inside Jenkins: a <b>Multibranch Pipeline</b> with one job per branch, each with its own workspace. The webhook goes to the branch source, which builds the branch that changed (section 05). Since task 2.4 Jenkins also builds <b>pull requests</b>, signs in with a <b>GitHub App</b> instead of <code>github-pat</code>, and sends each result back to GitHub (section 06).</figcaption>
 </figure>
   <h3>Before: one job for main, with a webhook (task 2.2)</h3>
   <figure>
@@ -437,7 +438,16 @@
 <section class="page-break">
   <h2><span class="num">02</span>What starts a build</h2>
   <p class="lede">Nobody clicks Build Now. GitHub tells Jenkins on every push (a <b>webhook</b>, relayed by smee, section 03). Since task 2.3 the event goes to the Multibranch Pipeline&#39;s <b>branch source</b>, which builds the branch that changed, and creates a job first if the branch is new. Below it: the webhook to one job (task 2.2) and polling (task 2.1), kept for comparison.</p>
-  <h3>Now: the branch source gets the webhook (task 2.3)</h3>
+  <h3>Now also: pull request events (task 2.4)</h3>
+  <table>
+    <tr><th style="width:26%">On GitHub</th><th style="width:42%">Multibranch Pipeline Events log (real)</th><th>What Jenkins does</th></tr>
+    <tr><td>PR opened</td><td><code>Pull request #1 opened</code></td><td>Creates job <code>PR-1</code> and builds it</td></tr>
+    <tr><td>New commit on the PR branch</td><td><code>Pull request #1 updated … UPDATED event</code></td><td>Builds <code>PR-1</code> again</td></tr>
+    <tr><td>PR merged</td><td><code>Push event to branch main … UPDATED event</code></td><td>Builds <code>main</code> (the merge is a push)</td></tr>
+    <tr><td>PR closed</td><td><code>Pull request #1 closed … REMOVED event</code></td><td>The <code>PR-1</code> job goes on the next scan</td></tr>
+    <tr><td>Branch deleted</td><td><code>Push event to branch feature/pr-check-demo … REMOVED event</code></td><td>Nothing to build</td></tr>
+  </table>
+  <h3>Branch events: the branch source gets the webhook (task 2.3)</h3>
   <figure>
 <svg viewBox="0 0 660 214"><defs><marker id="w3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
 <rect x="4" y="20" width="108" height="48" rx="10" fill="#fff" stroke="#475569" stroke-width="1.7"/><text x="58" y="40" text-anchor="middle" class="d-title" style="font-size:11.5px">git push</text><text x="58" y="56" text-anchor="middle" class="d-small">18:36:50</text>
@@ -560,7 +570,7 @@ Changes found<span class="m">4</span></pre>
 </section>
 
 <!-- ======================= 03 WEBHOOKS ======================= -->
-<section class="page-break">
+<section>
   <h2><span class="num">03</span>Webhooks through smee (task 2.2)</h2>
   <p class="lede">Polling means Jenkins asks GitHub every 2 minutes. A <b>webhook</b> turns it around: GitHub tells Jenkins the moment you push. This section shows every piece we added for that. It&#39;s been the live trigger since build #13 (status at the end).</p>
 
@@ -607,7 +617,7 @@ Changes found<span class="m">4</span></pre>
     <tr><td>3</td><td>smee.io → smee container</td><td>The container opened a long-lived connection to the channel when it started (it&#39;s a <code>text/event-stream</code>). smee.io sends the event down it</td></tr>
     <tr><td>4</td><td>smee container → Jenkins</td><td>Re-sends the same headers and JSON as a POST to <code>http://jenkins:8080/github-webhook/</code> on the Docker network</td></tr>
     <tr><td>5</td><td>Jenkins</td><td>The GitHub plugin finds jobs for this repo with <code>githubPush()</code>, runs one <code>git ls-remote</code>, sees a new commit, clones it</td></tr>
-    <tr><td>6</td><td>Jenkins → Node container</td><td>The usual build (sections 06 to 09)</td></tr>
+    <tr><td>6</td><td>Jenkins → Node container</td><td>The usual build (sections 07 to 10)</td></tr>
   </table>
 
 
@@ -1029,7 +1039,7 @@ echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
     <span class="k">when</span> { branch <span class="s">'main'</span> }
     ...
 }</pre>
-      <p style="font-size:8.8pt;margin:2mm 0 0">The branch source starts builds. The full file is in section 11.</p>
+      <p style="font-size:8.8pt;margin:2mm 0 0">The branch source starts builds. The full file is in section 12.</p>
     </div>
   </div>
   <div class="callout important"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
@@ -1055,7 +1065,7 @@ echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
   <p style="font-size:9pt">On disk the branch job is <code>jobs/task-tracker-multibranch/branches/feature-multibranch-demo.moa5to</code>: a <code>/</code> can&#39;t be part of a folder name, so Jenkins makes a safe one. The UI always shows the real branch name.</p>
   <div class="callout warn"><svg class="ic" viewBox="0 0 16 16"><path d="M8 1.2L15.3 14.3H.7z" fill="#d97706"/><rect x="7.15" y="5.6" width="1.7" height="4.6" rx=".85" fill="#fff"/><circle cx="8" cy="12.1" r="1" fill="#fff"/></svg>
     <div><span class="lbl">Warning: expected until task 2.4</span>
-      <p>Both builds log <code>Could not update commit status … Resource not accessible by personal access token … 403</code>. The GitHub source tries to show each result on the commit in GitHub, and our read-only token isn&#39;t allowed to. The build carries on. Task 2.4 switches to a <b>GitHub App</b> that may write commit statuses.</p>
+      <p>Both builds log <code>Could not update commit status … Resource not accessible by personal access token … 403</code>. The GitHub source tries to show each result on the commit in GitHub, and our read-only token isn&#39;t allowed to. The build carries on. Task 2.4 switches to a <b>GitHub App</b> that may write commit statuses. <b>Done:</b> see section 06.</p>
     </div>
   </div>
   <div class="callout best"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#7c3aed"/><path d="M8 3.2l1.4 2.9 3.2.4-2.3 2.2.6 3.1L8 10.3l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z" fill="#fff"/></svg>
@@ -1089,15 +1099,304 @@ echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
   </div>
 </section>
 
-<!-- ======================= 06 STEP BY STEP ======================= -->
-<section>
-  <h2><span class="num">06</span>One build, step by step</h2>
+<!-- ======================= 06 PULL REQUESTS ======================= -->
+<section class="page-break">
+  <h2><span class="num">06</span>Pull requests + status checks (task 2.4)</h2>
+  <p class="lede">After task 2.3 every branch was built, but nothing stopped red code from being merged into <code>main</code>. Task 2.4 closes that gap: Jenkins builds every <b>pull request</b>, sends the result back to GitHub, and a <b>ruleset</b> blocks the merge until it&#39;s green. Nothing changed in the Jenkinsfile; it&#39;s all Jenkins and GitHub settings.</p>
+  <figure>
+<svg viewBox="0 0 660 270"><defs><marker id="lp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="lr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker></defs><rect x="10" y="20" width="190" height="58" rx="10" fill="#fff" stroke="#475569" stroke-width="1.7"/><text x="105" y="46" text-anchor="middle" class="d-title" style="font-size:11.5px">1 · You open a PR</text><text x="105" y="61" text-anchor="middle" class="d-small">feature branch → main</text><rect x="235" y="20" width="190" height="58" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="330" y="46" text-anchor="middle" class="d-title" style="font-size:11.5px">2 · GitHub sends an event</text><text x="330" y="61" text-anchor="middle" class="d-small">pull_request, via smee</text><rect x="460" y="20" width="190" height="58" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="555" y="46" text-anchor="middle" class="d-title" style="font-size:11.5px">3 · Jenkins: job PR-1</text><text x="555" y="61" text-anchor="middle" class="d-small">branch source (section 05)</text><rect x="460" y="190" width="190" height="58" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="555" y="216" text-anchor="middle" class="d-title" style="font-size:11.5px">4 · Build PR + main</text><text x="555" y="231" text-anchor="middle" class="d-small">merged, then Install … Build</text><rect x="235" y="190" width="190" height="58" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="330" y="216" text-anchor="middle" class="d-title" style="font-size:11.5px">5 · Status back to the PR</text><text x="330" y="231" text-anchor="middle" class="d-small">GitHub App writes pr-merge</text><rect x="10" y="190" width="190" height="58" rx="10" fill="#0f172a" stroke="#0f172a" stroke-width="1.7"/><text x="105" y="216" text-anchor="middle" class="d-title" style="font-size:11.5px"><tspan style="fill:#fff">6 · Ruleset decides</tspan></text><text x="105" y="231" text-anchor="middle" class="d-small"><tspan style="fill:#cbd5e1">green: Merge unlocked</tspan></text><line x1="202" y1="49" x2="231" y2="49" stroke="#475569" stroke-width="1.8" marker-end="url(#lp)"/><line x1="427" y1="49" x2="456" y2="49" stroke="#475569" stroke-width="1.8" marker-end="url(#lp)"/><line x1="555" y1="80" x2="555" y2="186" stroke="#475569" stroke-width="1.8" marker-end="url(#lp)"/><line x1="458" y1="219" x2="429" y2="219" stroke="#475569" stroke-width="1.8" marker-end="url(#lp)"/><line x1="233" y1="219" x2="204" y2="219" stroke="#475569" stroke-width="1.8" marker-end="url(#lp)"/><path d="M105 188 L105 140 L330 140 L330 82" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#lr)"/><text x="113" y="132" class="d-small" style="fill:#b91c1c;font-weight:700">red: push a fix → &quot;PR updated&quot; event → build again</text><text x="563" y="128" class="d-small">only if the branch</text><text x="563" y="141" class="d-small">has a Jenkinsfile</text></svg>
+<figcaption><b>Figure 17.</b> The loop task 2.4 adds. Steps 1 to 5 run for every new commit on the PR; step 6 is GitHub&#39;s decision. A red result sends you back round the loop with a fix.</figcaption>
+</figure>
+
+  <div class="grid3">
+    <div class="card term"><div class="t">Pull request (PR)</div><div class="d">A request to merge one branch into another, with a page for review and checks.</div><div class="fe">FE: the same PR you open every day</div></div>
+    <div class="card term"><div class="t">PR job <code>PR-1</code></div><div class="d">One job per open PR, created and removed by the branch source. <code>BRANCH_NAME</code> is <code>PR-1</code>.</div><div class="fe">FE: a preview deploy per PR</div></div>
+    <div class="card term"><div class="t">Merge build</div><div class="d">Jenkins builds the PR <b>merged with the current <code>main</code></b>, in a temporary commit.</div><div class="fe">FE: testing the result, not just your diff</div></div>
+    <div class="card term"><div class="t">Commit status</div><div class="d">A small label on a commit: a <b>context</b> (name), a state and a link. Ours: <code>continuous-integration/jenkins/pr-merge</code>.</div><div class="fe">FE: the green tick next to a commit</div></div>
+    <div class="card term"><div class="t">GitHub App</div><div class="d">An identity for a program, not a person. Installed on chosen repos, with chosen permissions.</div><div class="fe">FE: like a Netlify or Vercel bot on your repo</div></div>
+    <div class="card term"><div class="t">Installation token</div><div class="d">A token the App gets on demand: valid <b>1 hour</b>, only for its repos and permissions.</div><div class="fe">FE: a short-lived access token, not a password</div></div>
+    <div class="card term"><div class="t">Ruleset</div><div class="d">Rules GitHub enforces on branches: who can push, what must pass before a merge.</div><div class="fe">FE: a lint rule, but for the repo</div></div>
+    <div class="card term"><div class="t">Required check</div><div class="d">A status context that must be <b>success</b> before the Merge button works.</div><div class="fe">FE: a test that blocks the deploy</div></div>
+    <div class="card term"><div class="t">Bypass list</div><div class="d">Who may ignore the ruleset. Each bypass is logged.</div><div class="fe">FE: an <code>eslint-disable</code>, but audited</div></div>
+  </div>
+
+  <h3>First: why the repo became public</h3>
+  <p>On <b>GitHub Free</b>, rulesets and branch protection are only <b>enforced on public repos</b>; private repos need Pro, Team or Enterprise. You can create the rule on a private Free repo, but GitHub won&#39;t apply it. Before switching, we scanned all 29 commits: no tokens, no private keys, no smee channel ID, no <code>.env</code>. Fork PRs are never built (step 6), so a public repo doesn&#39;t let strangers run code on your Jenkins.</p>
+
+  <h3>Why a GitHub App instead of the PAT</h3>
+  <table>
+    <tr><th style="width:22%"></th><th style="width:38%">Personal access token (until 2.3)</th><th>GitHub App (since 2.4)</th></tr>
+    <tr><td>Belongs to</td><td>You. If you leave the team, CI breaks</td><td class="yes">The App. People can come and go</td></tr>
+    <tr><td>Lifetime</td><td>Weeks or months, until it expires or is revoked</td><td class="yes">Each token: 1 hour, created on demand</td></tr>
+    <tr><td>Access</td><td>Everything the token was given</td><td class="yes">Only the installed repo, only 3 permissions</td></tr>
+    <tr><td>Commit statuses</td><td class="no">Ours couldn&#39;t (the 403 in task 2.3)</td><td class="yes">Writes them as <code>jenkins-task-tracker-ci[bot]</code></td></tr>
+    <tr><td>If it leaks</td><td>Valid until someone notices</td><td>A token dies within the hour; the key can be revoked on the App page</td></tr>
+  </table>
+  <figure>
+<svg viewBox="0 0 660 208"><defs><marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker><marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="tc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker></defs><rect x="8" y="16" width="176" height="176" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="96" y="42" text-anchor="middle" class="d-title">Jenkins</text><text x="96" y="62" text-anchor="middle" class="d-small">credential github-app</text><rect x="24" y="76" width="144" height="54" rx="8" fill="#fff" stroke="#94a3b8"/><text x="96" y="97" text-anchor="middle" class="d-mono" style="font-size:9.5px">App ID</text><text x="96" y="116" text-anchor="middle" class="d-mono" style="font-size:9.5px">+ private key (encrypted)</text><text x="96" y="160" text-anchor="middle" class="d-small">never leaves Jenkins</text><rect x="476" y="16" width="176" height="176" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="564" y="42" text-anchor="middle" class="d-title">GitHub</text><text x="564" y="62" text-anchor="middle" class="d-small">your GitHub App</text><rect x="492" y="76" width="144" height="54" rx="8" fill="#fff" stroke="#94a3b8"/><text x="564" y="97" text-anchor="middle" class="d-small">installed on 1 repo</text><text x="564" y="116" text-anchor="middle" class="d-small">3 permissions + metadata</text><text x="564" y="160" text-anchor="middle" class="d-small">knows the public key</text><line x1="186" y1="58" x2="472" y2="58" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#ta)"/><circle cx="214" cy="44" r="8" fill="#7c3aed"/><text x="214" y="47.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800">1</text><text x="228" y="48" class="d-text" style="font-weight:700;fill:#0f172a">a JWT, signed with the private key</text><text x="228" y="72" class="d-small">proves &quot;I am the App&quot; · valid at most 10 min</text><line x1="472" y1="108" x2="186" y2="108" stroke="#059669" stroke-width="1.8" marker-end="url(#tb)"/><circle cx="214" cy="94" r="8" fill="#059669"/><text x="214" y="97.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800">2</text><text x="228" y="98" class="d-text" style="font-weight:700;fill:#0f172a">an installation token</text><text x="228" y="122" class="d-small">valid 1 hour · only this repo · only these permissions</text><line x1="186" y1="158" x2="472" y2="158" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#tc)"/><circle cx="214" cy="144" r="8" fill="#4f46e5"/><text x="214" y="147.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800">3</text><text x="228" y="148" class="d-text" style="font-weight:700;fill:#0f172a">API calls, git clone, POST status</text><text x="228" y="172" class="d-small">each one with that token</text></svg>
+<figcaption><b>Figure 18.</b> How Jenkins signs in as the App. The private key stays in Jenkins and only signs a short proof (1). Every API call and clone uses a token that expires within the hour (2, 3).</figcaption>
+</figure>
+
+  <div class="callout important"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Important</span>
+      <p>The App&#39;s <b>private key</b> is its password. It goes into Jenkins and nowhere else: never into chat, Git, a ticket or a screenshot. If it ever leaks, open the App page, generate a new key and delete the old one.</p>
+    </div>
+  </div>
+
+  <h3>Why Jenkins builds the PR merged with main</h3>
+  <p>Your branch can pass on its own and still break <code>main</code>: someone else merged a change in the meantime. So Jenkins doesn&#39;t build your branch as it is. It merges the current <code>main</code> into it, in a temporary commit that never leaves Jenkins, and builds that: the code <code>main</code> will contain after the merge.</p>
+  <figure>
+<svg viewBox="0 0 660 236"><text x="8" y="54" class="d-mono" style="font-weight:700">main</text><text x="8" y="184" class="d-mono" style="font-size:9.5px;font-weight:700">feature/pr-check-demo</text><line x1="60" y1="50" x2="640" y2="50" stroke="#475569" stroke-width="2.4"/><path d="M150 50 C 190 50, 200 180, 240 180 L 520 180 C 570 180, 590 80, 600 50" fill="none" stroke="#4f46e5" stroke-width="2.4"/><line x1="150" y1="50" x2="310" y2="112" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="240" y1="180" x2="310" y2="112" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="150" y1="50" x2="450" y2="112" stroke="#059669" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="380" y1="180" x2="450" y2="112" stroke="#059669" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="150" cy="50" r="9" fill="#fff" stroke="#475569" stroke-width="2.2"/><circle cx="500" cy="50" r="9" fill="#fff" stroke="#475569" stroke-width="2.2"/><circle cx="600" cy="50" r="9" fill="#e2e8f0" stroke="#475569" stroke-width="2.2"/><circle cx="240" cy="180" r="9" fill="#fff" stroke="#4f46e5" stroke-width="2.2"/><circle cx="380" cy="180" r="9" fill="#fff" stroke="#4f46e5" stroke-width="2.2"/><circle cx="310" cy="112" r="9" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="3 2"/><circle cx="450" cy="112" r="9" fill="#ecfdf5" stroke="#059669" stroke-width="2.2" stroke-dasharray="3 2"/><text x="150" y="32" text-anchor="middle" class="d-mono" style="font-size:9.5px">c071f3a</text><text x="500" y="32" text-anchor="middle" class="d-mono" style="font-size:9.5px">b628cb8</text><text x="500" y="20" text-anchor="middle" class="d-small" style="font-size:8.5px">notes commit</text><text x="600" y="32" text-anchor="middle" class="d-mono" style="font-size:9.5px;font-weight:700">cc81546</text><text x="600" y="20" text-anchor="middle" class="d-small" style="font-size:8.5px">your merge</text><text x="240" y="206" text-anchor="middle" class="d-mono" style="font-size:9.5px">77ca26b</text><text x="240" y="219" text-anchor="middle" class="d-small" style="font-size:8.5px">README, * bullets</text><text x="380" y="206" text-anchor="middle" class="d-mono" style="font-size:9.5px">297b95b</text><text x="380" y="219" text-anchor="middle" class="d-small" style="font-size:8.5px">the fix</text><text x="324" y="116" class="d-mono" style="font-size:9.5px;fill:#b91c1c">70247ca</text><text x="324" y="129" class="d-small" style="font-size:8.5px;fill:#b91c1c">PR-1 #1: red</text><text x="464" y="116" class="d-mono" style="font-size:9.5px;fill:#047857">fdcfa01</text><text x="464" y="129" class="d-small" style="font-size:8.5px;fill:#047857">PR-1 #2: green</text><circle cx="16" cy="222" r="6" fill="#fff" stroke="#475569" stroke-width="1.8" stroke-dasharray="3 2"/><text x="28" y="226" class="d-small" style="font-size:8.5px">dashed: temporary merge commit, built by Jenkins, never pushed</text></svg>
+<figcaption><b>Figure 19.</b> Real commits from PR #1. Jenkins built neither branch commit on its own: it built a temporary merge with <code>main</code> each time (dashed). Your merge, <code>cc81546</code>, is the real one.</figcaption>
+</figure>
+
+<pre style="font-size:7.4pt;white-space:pre-wrap">Changes detected: PR-1 (77ca26b…+c071f3a… (70247ca…) → 297b95b…+c071f3a… (fdcfa01…))<span class="m">1</span>
+Merging remotes/origin/main commit c071f3a… into PR head commit 297b95b…<span class="m">2</span></pre>
+  <div class="legend">
+    <div><span class="m">1</span><span>From the scan log: a PR&#39;s revision is <b>head + target</b>, with the merge commit in brackets. If either moves, it&#39;s a new revision</span></div>
+    <div><span class="m">2</span><span>From the build log of <code>PR-1 #2</code>: the merge happens in the workspace, before the stages</span></div>
+  </div>
+  <table>
+    <tr><th style="width:36%">PR discovery strategy</th><th style="width:34%">Builds</th><th>Status context</th></tr>
+    <tr><td><b>Merging the PR with the current target branch revision</b> (ours)</td><td>PR + <code>main</code>, merged</td><td><code>…/pr-merge</code></td></tr>
+    <tr><td>The current pull request revision</td><td>Only the PR branch as it is</td><td><code>…/pr-head</code></td></tr>
+    <tr><td>Both</td><td>Both, two builds per change</td><td>both</td></tr>
+  </table>
+  <p style="font-size:9pt">Branch builds report a third context, <code>continuous-integration/jenkins/branch</code>: <code>main #6</code> posted it on <code>cc81546</code>.</p>
+
+  <h3>Branches and PRs: who gets a job</h3>
+  <table>
+    <tr><th style="width:34%">Branch on GitHub</th><th style="width:22%">Open PR?</th><th>Job in Jenkins</th></tr>
+    <tr><td><code>main</code></td><td>no</td><td><code>main</code> (branch job, Deploy runs)</td></tr>
+    <tr><td><code>feature/multibranch-demo</code></td><td>no</td><td>its branch job, as in task 2.3</td></tr>
+    <tr><td><code>feature/pr-check-demo</code></td><td><b>yes, PR #1</b></td><td><b>only <code>PR-1</code></b>; no branch job (&quot;exclude branches that are also filed as PRs&quot;)</td></tr>
+  </table>
+  <div class="callout warn"><svg class="ic" viewBox="0 0 16 16"><path d="M8 1.2L15.3 14.3H.7z" fill="#d97706"/><rect x="7.15" y="5.6" width="1.7" height="4.6" rx=".85" fill="#fff"/><circle cx="8" cy="12.1" r="1" fill="#fff"/></svg>
+    <div><span class="lbl">Warning: PRs from forks</span>
+      <p>On a public repo anyone can fork and open a PR. If Jenkins built fork PRs, a stranger&#39;s code would run on your Jenkins, next to your credentials. That&#39;s a classic CI attack, so we didn&#39;t add <b>Discover pull requests from forks</b>. Teams that need it limit it to trusted users and run those builds on isolated agents.</p>
+    </div>
+  </div>
+
+  <h3>The status on GitHub</h3>
+  <p>Jenkins (as the App) posts a status <b>three times</b> per build. Real history of the two PR commits, from GitHub&#39;s API (local time):</p>
+  <table>
+    <tr><th style="width:14%">Time</th><th style="width:16%">Commit</th><th style="width:14%">State</th><th>Description</th></tr>
+    <tr><td>22:59:39</td><td><code>77ca26b</code></td><td>pending</td><td>This commit is scheduled to be built</td></tr>
+    <tr><td>23:00:52</td><td><code>77ca26b</code></td><td>pending</td><td>This commit is being built</td></tr>
+    <tr><td>23:02:10</td><td><code>77ca26b</code></td><td class="no">error</td><td>This commit cannot be built</td></tr>
+    <tr><td>23:21:04</td><td><code>297b95b</code></td><td>pending</td><td>This commit is scheduled to be built</td></tr>
+    <tr><td>23:21:15</td><td><code>297b95b</code></td><td>pending</td><td>This commit is being built</td></tr>
+    <tr><td>23:22:29</td><td><code>297b95b</code></td><td class="yes">success</td><td>This commit looks good</td></tr>
+  </table>
+  <p style="font-size:9pt">Each status is set on the PR&#39;s <b>head</b> commit, even though Jenkins built the merge. Its <b>Details</b> link points to <code>http://localhost:8080/job/task-tracker-multibranch/job/PR-1/…</code>, so it only opens on your PC. A shared Jenkins would have a real address in <b>Manage Jenkins → System → Jenkins URL</b>.</p>
+
+  <h3>The ruleset, explained</h3>
+  <figure>
+<svg viewBox="0 0 660 268"><defs><marker id="rg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs><rect x="6" y="8" width="232" height="252" rx="12" fill="#0f172a"/><text x="20" y="32" class="d-title" style="fill:#fff">Ruleset protect-main</text><text x="20" y="54" class="d-cap" style="fill:#93c5fd">TARGET</text><text x="20" y="69" class="d-small" style="fill:#e2e8f0;font-size:10px">default branch (main)</text><text x="20" y="90" class="d-cap" style="fill:#93c5fd">ENFORCEMENT</text><text x="20" y="105" class="d-small" style="fill:#e2e8f0;font-size:10px">Active</text><text x="20" y="126" class="d-cap" style="fill:#93c5fd">RULES</text><text x="20" y="141" class="d-small" style="fill:#e2e8f0;font-size:10px">Require a pull request · 0 approvals</text><text x="20" y="156" class="d-small" style="fill:#e2e8f0;font-size:10px">Require status check pr-merge</text><text x="20" y="171" class="d-small" style="fill:#e2e8f0;font-size:10px">  … from our GitHub App only</text><text x="20" y="186" class="d-small" style="fill:#e2e8f0;font-size:10px">Block force pushes</text><text x="20" y="201" class="d-small" style="fill:#e2e8f0;font-size:10px">Restrict deletions</text><text x="20" y="222" class="d-cap" style="fill:#93c5fd">BYPASS LIST</text><text x="20" y="237" class="d-small" style="fill:#e2e8f0;font-size:10px">Repository admin · Always</text><rect x="256" y="30" width="118" height="46" rx="10" fill="#fff" stroke="#475569" stroke-width="1.7"/><text x="315" y="50" text-anchor="middle" class="d-title" style="font-size:11px">Direct push</text><text x="315" y="65" text-anchor="middle" class="d-small">to main</text><rect x="394" y="30" width="118" height="46" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="453" y="50" text-anchor="middle" class="d-title" style="font-size:11px">In bypass list?</text><text x="453" y="65" text-anchor="middle" class="d-small">you are (admin)</text><rect x="532" y="14" width="122" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="593" y="29" text-anchor="middle" class="d-title" style="font-size:10.5px">Allowed</text><text x="593" y="44" text-anchor="middle" class="d-small">&quot;Bypassed rule violations&quot;</text><rect x="532" y="58" width="122" height="36" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.7"/><text x="593" y="73" text-anchor="middle" class="d-title" style="font-size:10.5px">Rejected</text><text x="593" y="88" text-anchor="middle" class="d-small">everyone else</text><rect x="256" y="150" width="118" height="46" rx="10" fill="#fff" stroke="#475569" stroke-width="1.7"/><text x="315" y="170" text-anchor="middle" class="d-title" style="font-size:11px">Merge a PR</text><text x="315" y="185" text-anchor="middle" class="d-small">into main</text><rect x="394" y="150" width="118" height="46" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="453" y="170" text-anchor="middle" class="d-title" style="font-size:11px">pr-merge green?</text><text x="453" y="185" text-anchor="middle" class="d-small">posted by the App</text><rect x="532" y="134" width="122" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="593" y="149" text-anchor="middle" class="d-title" style="font-size:10.5px">Merge unlocked</text><text x="593" y="164" text-anchor="middle" class="d-small">green check</text><rect x="532" y="178" width="122" height="36" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.7"/><text x="593" y="193" text-anchor="middle" class="d-title" style="font-size:10.5px">Merge blocked</text><text x="593" y="208" text-anchor="middle" class="d-small">red or pending</text><line x1="376" y1="53" x2="390" y2="53" stroke="#475569" stroke-width="1.6" marker-end="url(#rg)"/><line x1="514" y1="46" x2="528" y2="34" stroke="#475569" stroke-width="1.6" marker-end="url(#rg)"/><line x1="514" y1="60" x2="528" y2="74" stroke="#475569" stroke-width="1.6" marker-end="url(#rg)"/><line x1="376" y1="173" x2="390" y2="173" stroke="#475569" stroke-width="1.6" marker-end="url(#rg)"/><line x1="514" y1="166" x2="528" y2="154" stroke="#475569" stroke-width="1.6" marker-end="url(#rg)"/><line x1="514" y1="180" x2="528" y2="194" stroke="#475569" stroke-width="1.6" marker-end="url(#rg)"/><text x="256" y="106" class="d-small" style="font-size:9px">Force push or delete main: blocked by the rules.</text><text x="256" y="236" class="d-small" style="font-size:9px">The check must come from our App (integration_id), so a</text><text x="256" y="249" class="d-small" style="font-size:9px">status sent with some other token can&#39;t unlock the merge.</text></svg>
+<figcaption><b>Figure 20.</b> Left: the ruleset as configured. Right: what GitHub does with each attempt to change <code>main</code>.</figcaption>
+</figure>
+
+  <div style="break-inside:avoid">
+  <p>What GitHub reports for <code>main</code> (public API <code>/repos/&lt;User&gt;/jenkins-react-learning/rules/branches/main</code>):</p>
+<pre style="font-size:7.6pt;white-space:pre-wrap">deletion                     <span class="c">restrict deletions</span>
+non_fast_forward             <span class="c">block force pushes</span>
+pull_request                 required_approving_review_count: 0
+required_status_checks       context: continuous-integration/jenkins/pr-merge
+                             integration_id: 5995827   <span class="c">← our App: only it can turn this green</span></pre>
+  </div>
+  <table>
+    <tr><th style="width:30%"></th><th style="width:35%">Ruleset (what we used)</th><th>Classic branch protection rule</th></tr>
+    <tr><td>Where</td><td>Settings → <b>Rules → Rulesets</b></td><td>Settings → <b>Branches</b></td></tr>
+    <tr><td>Several at once</td><td>Yes, they stack</td><td>One rule per branch pattern</td></tr>
+    <tr><td>Bypass list</td><td>Roles, teams, Apps; bypasses are logged</td><td>Only &quot;include administrators&quot; on or off</td></tr>
+    <tr><td>Turn off without deleting</td><td>Enforcement: Disabled</td><td>Delete the rule</td></tr>
+    <tr><td>Who can see it</td><td>Anyone with read access</td><td>Admins</td></tr>
+  </table>
+  <div class="callout best"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#7c3aed"/><path d="M8 3.2l1.4 2.9 3.2.4-2.3 2.2.6 3.1L8 10.3l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z" fill="#fff"/></svg>
+    <div><span class="lbl">Best practice</span>
+      <p>Require the check <b>from a specific App</b>. Otherwise anyone with a token that can write statuses could post <code>success</code> under the same name and unlock the merge.</p>
+    </div>
+  </div>
+  <p style="font-size:9pt">The bypass is why my notes commit to <code>main</code> worked: the push printed <code>remote: Bypassed rule violations for refs/heads/main</code>. In a team you keep the bypass list empty or very short, and everybody goes through PRs.</p>
+
+  <h3>What happened in our demo</h3>
+  <figure>
+<svg viewBox="0 0 660 302"><line x1="74" y1="10" x2="74" y2="290" stroke="#cbd5e1" stroke-width="2"/><text x="60" y="22" text-anchor="end" class="d-mono" style="font-size:9.5px">22:59:13</text><circle cx="74" cy="18" r="6" fill="#475569"/><text x="90" y="22" class="d-text">PR #1 opened: feature/pr-check-demo → main</text><rect x="594" y="10" width="60" height="16" rx="8" fill="#475569"/><text x="624" y="21.5" text-anchor="middle" class="d-white" style="font-size:8.5px">GitHub</text><text x="60" y="44" text-anchor="end" class="d-mono" style="font-size:9.5px">22:59:39</text><circle cx="74" cy="40" r="6" fill="#d97706"/><text x="90" y="44" class="d-text">Status pending: &quot;This commit is scheduled to be built&quot;</text><rect x="594" y="32" width="60" height="16" rx="8" fill="#d97706"/><text x="624" y="43.5" text-anchor="middle" class="d-white" style="font-size:8.5px">App</text><text x="60" y="66" text-anchor="end" class="d-mono" style="font-size:9.5px">22:59:45</text><circle cx="74" cy="62" r="6" fill="#4f46e5"/><text x="90" y="66" class="d-text">PR-1 #1 starts: main c071f3a merged into PR head 77ca26b</text><rect x="594" y="54" width="60" height="16" rx="8" fill="#4f46e5"/><text x="624" y="65.5" text-anchor="middle" class="d-white" style="font-size:8.5px">Jenkins</text><text x="60" y="88" text-anchor="end" class="d-mono" style="font-size:9.5px">23:02:10</text><circle cx="74" cy="84" r="6" fill="#dc2626"/><text x="90" y="88" class="d-text">PR-1 #1 FAILURE at format:check · status error</text><rect x="594" y="76" width="60" height="16" rx="8" fill="#dc2626"/><text x="624" y="87.5" text-anchor="middle" class="d-white" style="font-size:8.5px">red</text><text x="60" y="110" text-anchor="end" class="d-mono" style="font-size:9.5px">23:19:41</text><circle cx="74" cy="106" r="6" fill="#0f172a"/><text x="90" y="110" class="d-text">Ruleset protect-main created · the red check now blocks Merge</text><rect x="594" y="98" width="60" height="16" rx="8" fill="#0f172a"/><text x="624" y="109.5" text-anchor="middle" class="d-white" style="font-size:8.5px">GitHub</text><text x="60" y="132" text-anchor="end" class="d-mono" style="font-size:9.5px">23:20:34</text><circle cx="74" cy="128" r="6" fill="#475569"/><text x="90" y="132" class="d-text">Fix pushed: 297b95b (Prettier formatting)</text><rect x="594" y="120" width="60" height="16" rx="8" fill="#475569"/><text x="624" y="131.5" text-anchor="middle" class="d-white" style="font-size:8.5px">push</text><text x="60" y="154" text-anchor="end" class="d-mono" style="font-size:9.5px">23:21:05</text><circle cx="74" cy="150" r="6" fill="#4f46e5"/><text x="90" y="154" class="d-text">PR updated event → PR-1 #2 starts (merged with main again)</text><rect x="594" y="142" width="60" height="16" rx="8" fill="#4f46e5"/><text x="624" y="153.5" text-anchor="middle" class="d-white" style="font-size:8.5px">Jenkins</text><text x="60" y="176" text-anchor="end" class="d-mono" style="font-size:9.5px">23:22:29</text><circle cx="74" cy="172" r="6" fill="#059669"/><text x="90" y="176" class="d-text">PR-1 #2 SUCCESS · status success · Merge unlocked</text><rect x="594" y="164" width="60" height="16" rx="8" fill="#059669"/><text x="624" y="175.5" text-anchor="middle" class="d-white" style="font-size:8.5px">green</text><text x="60" y="198" text-anchor="end" class="d-mono" style="font-size:9.5px">23:29:55</text><circle cx="74" cy="194" r="6" fill="#dc2626"/><text x="90" y="198" class="d-text">main #3 (notes push) FAILURE: npm ECONNRESET (network)</text><rect x="594" y="186" width="60" height="16" rx="8" fill="#dc2626"/><text x="624" y="197.5" text-anchor="middle" class="d-white" style="font-size:8.5px">red</text><text x="60" y="220" text-anchor="end" class="d-mono" style="font-size:9.5px">23:30:59</text><circle cx="74" cy="216" r="6" fill="#7c3aed"/><text x="90" y="220" class="d-text">You merge PR #1 → main gets cc81546</text><rect x="594" y="208" width="60" height="16" rx="8" fill="#7c3aed"/><text x="624" y="219.5" text-anchor="middle" class="d-white" style="font-size:8.5px">merge</text><text x="60" y="242" text-anchor="end" class="d-mono" style="font-size:9.5px">23:31:45</text><circle cx="74" cy="238" r="6" fill="#dc2626"/><text x="90" y="242" class="d-text">main #4 FAILURE: git clone cut off (network)</text><rect x="594" y="230" width="60" height="16" rx="8" fill="#dc2626"/><text x="624" y="241.5" text-anchor="middle" class="d-white" style="font-size:8.5px">red</text><text x="60" y="264" text-anchor="end" class="d-mono" style="font-size:9.5px">23:37:15</text><circle cx="74" cy="260" r="6" fill="#059669"/><text x="90" y="264" class="d-text">main #6 (Build Now) builds cc81546 · SUCCESS · Deploy ran</text><rect x="594" y="252" width="60" height="16" rx="8" fill="#059669"/><text x="624" y="263.5" text-anchor="middle" class="d-white" style="font-size:8.5px">green</text><text x="60" y="286" text-anchor="end" class="d-mono" style="font-size:9.5px">23:40:05</text><circle cx="74" cy="282" r="6" fill="#475569"/><text x="90" y="286" class="d-text">Scan Repository Now: the closed PR-1 job is removed</text><rect x="594" y="274" width="60" height="16" rx="8" fill="#475569"/><text x="624" y="285.5" text-anchor="middle" class="d-white" style="font-size:8.5px">Jenkins</text></svg>
+<figcaption><b>Figure 21.</b> The whole task 2.4 demo in order (local time, from Jenkins and GitHub).</figcaption>
+</figure>
+
+  <div class="grid2">
+<pre style="font-size:7.2pt;margin:0;white-space:pre-wrap"><span class="c">PR-1 #1</span>
+Pull request #1 opened
+Merging remotes/origin/main commit c071f3a…
+  into PR head commit 77ca26b…
+Building branch PR-1
++ npm run format:check
+[warn] README.md
+[warn] Code style issues found …
+Stage "Type-check" skipped due to earlier failure(s)
+ERROR: script returned exit code 1
+Finished: FAILURE</pre>
+<pre style="font-size:7.2pt;margin:0;white-space:pre-wrap"><span class="c">PR-1 #2</span>
+Pull request #1 updated
+Merging remotes/origin/main commit c071f3a…
+  into PR head commit 297b95b…
+Building branch PR-1
+All matched files use Prettier code style!
+Stage "Deploy" skipped due to when conditional
+GitHub has been notified of this commit’s build result
+Finished: SUCCESS</pre>
+  </div>
+  <p style="font-size:9pt">The demo PR failed on purpose: its README list used <code>*</code> bullets, which Prettier rewrites to <code>-</code>, so <code>format:check</code> exits 1. The fix commit ran <code>prettier --write</code>. The two red <code>main</code> builds were network drops (troubleshooting below), not code.</p>
+
+  <h3 style="break-before:page">Runbook: set it up again for another project</h3>
+  <p style="font-size:9pt;margin:0 0 2mm">Before you start: a Multibranch job with a GitHub source (task 2.3), a webhook that reaches Jenkins (task 2.2), and a public repo or a paid plan.</p>
+  <div class="journey">
+    <div class="phase">
+      <div class="tag" style="background:#7c3aed">GITHUB APP</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#7c3aed">1</div><div><div class="ti">Open the &quot;new App&quot; form</div><div class="de"><ol style="margin:1mm 0 0;padding-left:4.5mm"><li>GitHub → your avatar → <b>Settings</b></li><li>Left sidebar, at the bottom: <b>Developer settings</b></li><li><b>GitHub Apps → New GitHub App</b> (direct: <code>github.com/settings/apps/new</code>)</li></ol></div></div><span class="chip">you</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">2</div><div><div class="ti">Fill in the form</div><div class="de">Every field is in the table <b>Step 2</b> below. The permissions list is <b>collapsed</b>: click <b>Repository permissions</b> to open it.</div></div><span class="chip">you</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">3</div><div><div class="ti">Create it, get a key, install it</div><div class="de"><ol style="margin:1mm 0 0;padding-left:4.5mm"><li><b>Create GitHub App</b>, then note the <b>App ID</b> (top of the page, under About)</li><li>Scroll to <b>Private keys → Generate a private key</b>: a <code>.pem</code> file downloads</li><li>Left menu <b>Install App → Install → Only select repositories</b> → pick the repo → <b>Install</b></li></ol></div></div><span class="chip">you</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#d97706">KEY</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#d97706">4</div><div><div class="ti">Convert the key for Jenkins</div><div class="de">GitHub gives a PKCS#1 key (<code>BEGIN RSA PRIVATE KEY</code>); Jenkins wants PKCS#8 (<code>BEGIN PRIVATE KEY</code>). PowerShell commands in <b>Step 4</b> below.</div></div><span class="chip">you</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#4f46e5">JENKINS</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#4f46e5">5</div><div><div class="ti">Add the credential</div><div class="de"><ol style="margin:1mm 0 0;padding-left:4.5mm"><li>Open <code>localhost:8080/manage/credentials/store/system/domain/_/newCredentials</code></li><li>Click the <b>GitHub App</b> tile → <b>Next</b></li><li>Fill the fields (table <b>Step 5</b>) → <b>Test Connection</b> → <b>Create</b></li><li>Delete the converted <code>.pem</code></li></ol></div></div><span class="chip">you</span></div>
+        <div class="step"><div class="n" style="background:#4f46e5">6</div><div><div class="ti">Point the job at it and add PR discovery</div><div class="de">Multibranch job → <b>Configure</b> → GitHub source. Settings in table <b>Step 6</b>. <b>Save</b> runs a scan: its log now has a <code>Checking pull-requests</code> step.</div></div><span class="chip">you</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#2563eb">GITHUB REPO</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#2563eb">7</div><div><div class="ti">Send pull request events</div><div class="de"><ol style="margin:1mm 0 0;padding-left:4.5mm"><li>Repo → <b>Settings → Webhooks</b> → the smee webhook → <b>Edit</b></li><li><b>Let me select individual events</b> → keep <b>Pushes</b>, tick <b>Pull requests</b></li><li><b>Update webhook</b></li></ol></div></div><span class="chip">you</span></div>
+        <div class="step"><div class="n" style="background:#2563eb">8</div><div><div class="ti">Open one PR first</div><div class="de">GitHub lists a status check in the ruleset only after it has seen it once. Any PR works; ours was the demo PR #1.</div></div><span class="chip">Claude</span></div>
+        <div class="step"><div class="n" style="background:#2563eb">9</div><div><div class="ti">Create the ruleset</div><div class="de">Repo → <b>Settings → Rules → Rulesets → New ruleset → New branch ruleset</b>. Fields in table <b>Step 9</b> → <b>Create</b>.</div></div><span class="chip">you</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#059669">VERIFY</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#059669">10</div><div><div class="ti">Red PR: Merge is blocked</div><div class="de">The PR shows a red check and <b>Required statuses must pass before merging</b>.</div></div><span class="chip">you</span></div>
+        <div class="step"><div class="n" style="background:#059669">11</div><div><div class="ti">Fix it: green, then merge</div><div class="de">Push a fix to the PR branch → <code>PR-1</code> builds again → green → <b>Merge pull request → Confirm merge</b>. Check the purple <b>Merged</b> badge.</div></div><span class="chip">you</span></div>
+        <div class="step"><div class="n" style="background:#059669">12</div><div><div class="ti">Clean up</div><div class="de"><b>Delete branch</b> on the PR page. On the folder page <b>Scan Repository Now</b> removes the closed PR&#39;s job (or wait for the daily scan).</div></div><span class="chip">you</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Step 2: the GitHub App form, field by field</h3>
+  <table>
+    <tr><th style="width:32%">Field</th><th style="width:30%">Value</th><th>Why</th></tr>
+    <tr><td>GitHub App name</td><td><code>jenkins-task-tracker-ci</code> (unique on GitHub)</td><td>Shown on every status: <code>jenkins-task-tracker-ci[bot]</code></td></tr>
+    <tr><td>Description</td><td>optional</td><td>For people who see the App</td></tr>
+    <tr><td>Homepage URL</td><td>the repo&#39;s URL</td><td>Required; any URL you own</td></tr>
+    <tr><td>Callback / Redirect URI</td><td>empty (<b>Delete</b> the empty row)</td><td>Nobody logs in through this App</td></tr>
+    <tr><td>Request user authorization (OAuth) · Enable Device Flow</td><td><b>unticked</b></td><td>Same reason: it acts as itself, not for a user</td></tr>
+    <tr><td>Webhook → Active</td><td><b>unticked</b></td><td>The repo webhook through smee already delivers events</td></tr>
+    <tr><td><b>Repository permissions</b> (click to open)</td><td><b>Commit statuses</b>: Read and write<br><b>Contents</b>: Read-only<br><b>Pull requests</b>: Read-only<br>Metadata: Read-only (automatic)</td><td>Write the result; read code and the Jenkinsfile; list PRs. <b>Nothing else</b>: least privilege</td></tr>
+    <tr><td>Organization, Account, Enterprise permissions</td><td>leave closed (No access)</td><td>Not needed</td></tr>
+    <tr><td>Where can this App be installed</td><td><b>Only on this account</b></td><td>Nobody else can install your CI App</td></tr>
+  </table>
+  <h3>Step 4: convert the key (PowerShell)</h3>
+<pre style="font-size:7.8pt;white-space:pre-wrap"><span class="c"># 1. find the newest downloaded key and convert it to PKCS#8</span>
+cd $HOME\Downloads
+$key = Get-ChildItem *.private-key.pem | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+openssl pkcs8 -topk8 -inform PEM -outform PEM -in $key.Name -out github-app-pkcs8.pem -nocrypt
+
+<span class="c"># 2. check: must print -----BEGIN PRIVATE KEY----- (only the first line, safe to show)</span>
+Get-Content github-app-pkcs8.pem -TotalCount 1
+
+<span class="c"># 3. copy it for Jenkins, and delete it once the credential is saved</span>
+Get-Content github-app-pkcs8.pem -Raw | Set-Clipboard
+Remove-Item github-app-pkcs8.pem</pre>
+  <h3>Step 5: the Jenkins credential</h3>
+  <table>
+    <tr><th style="width:24%">Field</th><th style="width:36%">Value</th><th>Note</th></tr>
+    <tr><td>Kind</td><td><b>GitHub App</b> tile</td><td>Not &quot;Username with password&quot; (that was the PAT)</td></tr>
+    <tr><td>ID</td><td><code>github-app</code></td><td>The name jobs use</td></tr>
+    <tr><td>Description</td><td><code>GitHub App: statuses + PR read</code></td><td>Shown in dropdowns</td></tr>
+    <tr><td>App ID</td><td>the number from the App page</td><td>Not secret, but must match</td></tr>
+    <tr><td>Key</td><td>Ctrl+V (the PKCS#8 key)</td><td>Only here. Never in chat, Git or a ticket</td></tr>
+    <tr><td>Owner, Advanced</td><td>empty</td><td>Inferred from the repo</td></tr>
+  </table>
+  <h3>Step 6: the multibranch job</h3>
+  <table>
+    <tr><th style="width:30%">Setting</th><th style="width:34%">Value</th><th>Why</th></tr>
+    <tr><td>Credentials</td><td><code>github-app</code>, then <b>Validate</b></td><td>Scans, checkouts and statuses now use the App</td></tr>
+    <tr><td>Discover branches</td><td><b>Exclude branches that are also filed as PRs</b></td><td>A branch with an open PR is built once, as the PR</td></tr>
+    <tr><td>Discover pull requests from origin</td><td><b>Merging the pull request with the current target branch revision</b></td><td>Tests what <code>main</code> will be after the merge (Figure 19)</td></tr>
+    <tr><td>Discover pull requests from forks</td><td><b>not added</b></td><td>A fork PR is a stranger&#39;s code running on your Jenkins</td></tr>
+  </table>
+  <h3>Step 9: the ruleset</h3>
+  <table>
+    <tr><th style="width:30%">Field</th><th style="width:34%">Value</th><th>Why</th></tr>
+    <tr><td>Ruleset name</td><td><code>protect-main</code></td><td>Shown when a rule blocks something</td></tr>
+    <tr><td>Enforcement status</td><td><b>Active</b></td><td>&quot;Disabled&quot; keeps it but enforces nothing</td></tr>
+    <tr><td>Bypass list</td><td><b>Repository admin</b>, mode <b>Always</b></td><td>You can still push docs straight to <code>main</code>; everyone else needs a green PR</td></tr>
+    <tr><td>Target branches</td><td><b>Include default branch</b></td><td>That&#39;s <code>main</code>, even if it&#39;s renamed later</td></tr>
+    <tr><td>Require a pull request before merging</td><td>ticked · approvals <b>0</b></td><td>No direct pushes; 0 because you can&#39;t approve your own PR</td></tr>
+    <tr><td>Require status checks to pass</td><td><b>Add checks</b> → <code>continuous-integration/jenkins/pr-merge</code></td><td>The Jenkins result decides the merge</td></tr>
+    <tr><td>Block force pushes · Restrict deletions</td><td>ticked (default)</td><td>Nobody rewrites or deletes <code>main</code></td></tr>
+  </table>
+
+  <h3>Troubleshooting (most of these happened to us)</h3>
+  <table>
+    <tr><th style="width:32%">Symptom</th><th style="width:30%">Cause</th><th>Fix</th></tr>
+    <tr><td>&quot;Commit statuses&quot; isn&#39;t on the App form</td><td>The permissions list is collapsed</td><td>Click <b>Repository permissions</b></td></tr>
+    <tr><td>Test Connection fails</td><td>Wrong App ID; key not converted; App not installed on the repo</td><td>Check all three; the key must start <code>BEGIN PRIVATE KEY</code></td></tr>
+    <tr><td>A PR gets no <code>PR-&lt;n&gt;</code> job</td><td>Webhook doesn&#39;t send Pull requests; PR discovery missing; no Jenkinsfile</td><td>Step 7, step 6; check the folder&#39;s <b>Multibranch Pipeline Events</b></td></tr>
+    <tr><td>The check can&#39;t be found in the ruleset</td><td>Jenkins hasn&#39;t reported it yet</td><td>Open a PR first (step 8)</td></tr>
+    <tr><td><code>Could not update commit status … 403</code></td><td>The job still uses the PAT</td><td>Credentials: <code>github-app</code></td></tr>
+    <tr><td>&quot;Merged and deleted&quot;, but the PR is still open</td><td>The merge was never confirmed</td><td>Click <b>Confirm merge</b>; look for the purple <b>Merged</b> badge</td></tr>
+    <tr><td><code>npm error code ECONNRESET</code> or <code>Error cloning remote repo</code></td><td>The network dropped mid-download, not your code</td><td>Re-run with <b>Build Now</b></td></tr>
+    <tr><td>A green Replay, but the merge commit was never built</td><td><b>Replay</b> re-runs that build&#39;s old commit</td><td><b>Build Now</b> builds the branch&#39;s latest commit</td></tr>
+    <tr><td>The closed PR&#39;s job is still listed</td><td>Jobs are removed by a scan</td><td><b>Scan Repository Now</b>, or wait for the daily scan</td></tr>
+    <tr><td><code>remote: Bypassed rule violations for refs/heads/main</code></td><td>An admin pushed straight to <code>main</code></td><td>Expected for you; it&#39;s logged</td></tr>
+  </table>
+
+  <div class="callout field"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#475569"/><path d="M4.5 8.5l2.2 2.2L11.5 5.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><span class="lbl">From the field</span>
+      <p>A typical team setup: one ruleset on <code>main</code> requiring the Jenkins check plus one approval (often from code owners), no bypass for anyone, and a second ruleset on <code>release/*</code>. CI becomes the gate: if it&#39;s red, it doesn&#39;t ship.</p>
+    </div>
+  </div>
+
+  <h3>Status</h3>
+  <div class="journey">
+    <div class="phase">
+      <div class="tag" style="background:#7c3aed">SET UP</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#7c3aed">1</div><div><div class="ti">Repo made public</div><div class="de">After a history scan: 29 commits, nothing secret.</div></div><span class="chip">you + Claude</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">2</div><div><div class="ti">GitHub App created and installed</div><div class="de"><code>jenkins-task-tracker-ci</code>, App ID 5995827, 3 permissions, only this repo.</div></div><span class="chip">you</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">3</div><div><div class="ti">Jenkins credential + job</div><div class="de"><code>github-app</code>; branches minus PRs, PRs from origin as merge builds. The scan printed <code>Checking pull-requests... 0 pull requests</code>.</div></div><span class="chip">you</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">4</div><div><div class="ti">Webhook + ruleset</div><div class="de">Pushes + Pull requests; <code>protect-main</code> created at 23:19:41.</div></div><span class="chip">you</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#059669">VERIFIED</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#059669">5</div><div><div class="ti">Red PR blocked</div><div class="de"><code>PR-1 #1</code> failed at <code>format:check</code>; status <b>error</b>; Merge disabled.</div></div><span class="chip">Jenkins + GitHub</span></div>
+        <div class="step"><div class="n" style="background:#059669">6</div><div><div class="ti">Green PR merged</div><div class="de"><code>PR-1 #2</code> SUCCESS, status <b>success</b>; merged as <code>cc81546</code>; <code>main #6</code> green; <code>PR-1</code> removed by the scan. Task 2.4 done.</div></div><span class="chip">you + Jenkins</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 07 STEP BY STEP ======================= -->
+<section class="page-break">
+  <h2><span class="num">07</span>One build, step by step</h2>
   <p class="lede">What happens from your push to the green result. The chip shows which part does the work.</p>
   <div class="journey">
     <div class="phase">
       <div class="tag" style="background:#475569">TRIGGER</div>
       <div class="steps">
-        <div class="step"><div class="n" style="background:#475569">1</div><div><div class="ti">You push; GitHub tells Jenkins</div><div class="de">The webhook arrives through smee within seconds (sections 02, 03). The <b>branch source</b> finds the branch, creates its job if it&#39;s new and queues a build of that branch&#39;s job (section 05). The build waits until a free <b>executor</b> (1 of the 2 on the built-in node) picks it up.</div></div><span class="chip">Jenkins</span></div>
+        <div class="step"><div class="n" style="background:#475569">1</div><div><div class="ti">You push; GitHub tells Jenkins</div><div class="de">The webhook arrives through smee within seconds (sections 02, 03). The <b>branch source</b> finds the branch, creates its job if it&#39;s new and queues a build of that branch&#39;s job (section 05). A pull request works the same way, as job <code>PR-&lt;n&gt;</code> (section 06). The build waits until a free <b>executor</b> (1 of the 2 on the built-in node) picks it up.</div></div><span class="chip">Jenkins</span></div>
       </div>
     </div>
     <div class="phase">
@@ -1124,7 +1423,7 @@ echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
       <div class="tag" style="background:#7c3aed">CLEAN UP</div>
       <div class="steps">
         <div class="step"><div class="n" style="background:#7c3aed">7</div><div><div class="ti">Remove the container</div><div class="de"><code>docker stop</code> + <code>docker rm</code>. The container is gone; the workspace stays in the volume.</div></div><span class="chip">Engine</span></div>
-        <div class="step"><div class="n" style="background:#7c3aed">8</div><div><div class="ti">Result from exit codes</div><div class="de">Every command returned 0 → <b>SUCCESS</b>. Any non-zero → <b>FAILURE</b> at that step. The log is saved in the branch job, e.g. <code>jobs/task-tracker-multibranch/branches/main/builds/1/</code>.</div></div><span class="chip">Jenkins</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">8</div><div><div class="ti">Result from exit codes</div><div class="de">Every command returned 0 → <b>SUCCESS</b>. Any non-zero → <b>FAILURE</b> at that step. The log is saved in the branch job, e.g. <code>jobs/task-tracker-multibranch/branches/main/builds/1/</code>. The result also goes to GitHub as a <b>commit status</b> (section 06).</div></div><span class="chip">Jenkins</span></div>
       </div>
     </div>
   </div>
@@ -1134,7 +1433,7 @@ echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
     </div>
   </div>
   <h3>The stages</h3>
-  <table>
+  <table style="break-inside:avoid">
     <tr><th style="width:15%">Stage</th><th style="width:38%">Commands</th><th>Fails when</th></tr>
     <tr><td><b>Install</b></td><td><code>npm ci</code></td><td>Lockfile and <code>package.json</code> disagree</td></tr>
     <tr><td><b>Lint</b></td><td><code>npm run lint</code>, <code>npm run format:check</code></td><td>oxlint finds a problem (even a warning), or a file isn't formatted</td></tr>
@@ -1186,13 +1485,13 @@ echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
       <rect x="566" y="111" width="88" height="26" rx="13" fill="#dc2626"/>
       <text x="610" y="128" text-anchor="middle" class="d-white" style="font-size:10.5px;font-weight:800">FAILURE</text>
     </svg>
-    <figcaption><b>Figure 17.</b> Fail fast. Build #4 had a <code>debugger</code> line: Lint exited 1, the build stopped there, and Type-check, Test and Build never ran. Cheap checks first means a typo fails in seconds.</figcaption>
+    <figcaption><b>Figure 22.</b> Fail fast. Build #4 had a <code>debugger</code> line: Lint exited 1, the build stopped there, and Type-check, Test and Build never ran. Cheap checks first means a typo fails in seconds.</figcaption>
   </figure>
 </section>
 
 <!-- ======================= 06 LIFECYCLE ======================= -->
 <section>
-  <h2><span class="num">07</span>The container lifecycle</h2>
+  <h2><span class="num">08</span>The container lifecycle</h2>
   <p class="lede">The Node container is <b>created when the build starts</b> and <b>removed when the build ends</b>. Every build gets a brand-new one.</p>
   <figure>
     <svg viewBox="0 0 660 210">
@@ -1231,7 +1530,7 @@ echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
       <text x="10" y="80" class="d-small">(the controller)</text>
       <text x="395" y="204" text-anchor="middle" class="d-small">time during one build →</text>
     </svg>
-    <figcaption><b>Figure 18.</b> One build on a timeline. Only the Node container comes and goes; Jenkins and the image stay.</figcaption>
+    <figcaption><b>Figure 23.</b> One build on a timeline. Only the Node container comes and goes; Jenkins and the image stay.</figcaption>
   </figure>
   <div class="grid2">
     <div class="card good"><h4>Build starts → container UP</h4><ul>
@@ -1255,7 +1554,7 @@ echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
 
 <!-- ======================= 07 IMAGE VS CONTAINER ======================= -->
 <section>
-  <h2><span class="num">08</span>Image vs container</h2>
+  <h2><span class="num">09</span>Image vs container</h2>
   <p class="lede">The image <b>downloads only once</b>. After that, each build just starts a new container from the image already on your machine. Nothing is ever installed.</p>
   <table>
     <tr><th style="width:18%"></th><th>Image <code>node:22.23.5-alpine3.24</code></th><th>Container</th></tr>
@@ -1288,7 +1587,7 @@ echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
       <text x="551" y="25" text-anchor="middle" class="d-mono" style="font-weight:700">docker run</text>
       <text x="551" y="41" text-anchor="middle" class="d-small">new container in about 1 s</text>
     </svg>
-    <figcaption><b>Figure 19.</b> Node is <b>not installed</b> at any point. It's already inside the image, like an app inside a zip file. "Starting the container" just means running what's already there.</figcaption>
+    <figcaption><b>Figure 24.</b> Node is <b>not installed</b> at any point. It's already inside the image, like an app inside a zip file. "Starting the container" just means running what's already there.</figcaption>
   </figure>
 
   <h3>When does it download again?</h3>
@@ -1323,9 +1622,9 @@ echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
 </section>
 
 <!-- ======================= 08 REAL LOG ======================= -->
-<section>
-  <h2><span class="num">09</span>The real build log, annotated</h2>
-  <p class="lede"><code>feature/multibranch-demo</code> #1, trimmed: the first build of a branch job, created by a push. Every step from section 06 is visible in the console output.</p>
+<section class="page-break">
+  <h2><span class="num">10</span>The real build log, annotated</h2>
+  <p class="lede"><code>feature/multibranch-demo</code> #1, trimmed: the first build of a branch job, created by a push. Every step from section 07 is visible in the console output.</p>
 <pre style="font-size:7.4pt;white-space:pre-wrap">Push event to branch feature/multibranch-demo<span class="m">1</span>
 Connecting to https://api.github.com using &lt;User&gt;/******
 Obtained Jenkinsfile from 4d659864a8ad…<span class="m">2</span>
@@ -1380,17 +1679,22 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 09 WHERE THINGS LIVE ======================= -->
 <section>
-  <h2><span class="num">10</span>Where everything lives</h2>
+  <h2><span class="num">11</span>Where everything lives</h2>
   <table>
     <tr><th style="width:28%">Thing</th><th style="width:38%">Location</th><th>Survives</th></tr>
     <tr><td>Pipeline code</td><td><code>Jenkinsfile</code> in Git, one per branch</td><td class="yes">Everything: it's in Git</td></tr>
     <tr><td>Trigger</td><td>The multibranch job&#39;s <b>GitHub branch source</b>; no <code>triggers</code> block since task 2.3</td><td>Container restarts (in the volume)</td></tr>
     <tr><td>Multibranch job config (source, credential ID, behaviours)</td><td><code>jobs/task-tracker-multibranch/config.xml</code></td><td>Container restarts</td></tr>
     <tr><td>Branch jobs</td><td><code>jobs/task-tracker-multibranch/branches/&lt;branch&gt;/</code></td><td>Until the branch is deleted (Discard old items)</td></tr>
+    <tr><td>Pull request jobs</td><td><code>…/branches/PR-&lt;n&gt;/</code></td><td>Until the PR is closed and the next scan runs</td></tr>
     <tr><td>Build logs and history</td><td><code>…/branches/&lt;branch&gt;/builds/N/</code></td><td>Container restarts</td></tr>
     <tr><td>Scan Repository Log</td><td><code>jobs/task-tracker-multibranch/indexing/indexing.log</code></td><td>Only the latest scan</td></tr>
     <tr><td>Multibranch Pipeline Events</td><td><code>jobs/task-tracker-multibranch/indexing/events.log</code></td><td>Only the latest event</td></tr>
-    <tr><td>GitHub token</td><td><code>credentials.xml</code>, encrypted</td><td>Container restarts</td></tr>
+    <tr><td>GitHub App credential (App ID + private key)</td><td><code>credentials.xml</code> (<code>github-app</code>), encrypted</td><td>Container restarts</td></tr>
+    <tr><td>Old PAT</td><td><code>credentials.xml</code> (<code>github-pat</code>), used only by the disabled old job</td><td>Until we delete it (task 4.3)</td></tr>
+    <tr><td>GitHub App and its original key</td><td>GitHub → Developer settings; the <code>.pem</code> in your password manager</td><td>On GitHub / with you</td></tr>
+    <tr><td>Commit statuses</td><td>On GitHub, per commit (<code>pr-merge</code>, <code>branch</code>)</td><td class="yes">Kept by GitHub</td></tr>
+    <tr><td>Ruleset <code>protect-main</code></td><td>GitHub repo → Settings → Rules → Rulesets</td><td class="yes">Kept by GitHub</td></tr>
     <tr><td>Cloned code</td><td>One workspace per branch, e.g. <code>workspace/task-tracker-multibranch_main</code></td><td>Reused by that branch&#39;s next build</td></tr>
     <tr><td><code>node_modules</code></td><td><code>&lt;branch workspace&gt;/node_modules</code></td><td>Deleted and reinstalled by <code>npm ci</code> every build</td></tr>
     <tr><td>Build output</td><td><code>&lt;branch workspace&gt;/dist</code></td><td>Until the next build overwrites it (kept per build in task 4.4)</td></tr>
@@ -1410,14 +1714,19 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 11 JENKINSFILE ======================= -->
 <section class="page-break">
-  <h2><span class="num">11</span>The Jenkinsfile today</h2>
+  <h2><span class="num">12</span>The Jenkinsfile today</h2>
   <p class="lede">Three versions so far. The stages stayed the same; what changed is <b>what starts a build</b>, and since task 2.3 a stage that only runs on <code>main</code>.</p>
   <div class="comp">
     <div class="card"><div class="hd"><span class="b" style="background:#d97706">1</span>Task 2.1: Jenkins asks</div><div class="d"><code>pollSCM('H/2 * * * *')</code></div><div class="ex">builds #10 to #12 · up to 2 minutes&#39; wait</div></div>
     <div class="card"><div class="hd"><span class="b" style="background:#7c3aed">2</span>Task 2.2: GitHub tells the job</div><div class="d"><code>githubPush()</code></div><div class="ex">builds #13 to #15 · about 9 s</div></div>
     <div class="card dark"><div class="hd"><span class="b" style="background:#4f46e5">3</span>Task 2.3: the branch source</div><div class="d">no <code>triggers</code> block at all</div><div class="ex">every branch, new branches too</div></div>
   </div>
-  <h3>Now: task 2.3, Multibranch</h3>
+  <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Task 2.4 didn&#39;t change this file</span>
+      <p>Pull request builds need no Jenkinsfile change. In a PR job <code>BRANCH_NAME</code> is <code>PR-1</code>, so <code>when { branch &#39;main&#39; }</code> already skips Deploy, and the status goes back to GitHub without any step in the file.</p>
+    </div>
+  </div>
+  <h3>Now: task 2.3, Multibranch (unchanged in task 2.4)</h3>
 <pre style="font-size:8pt;white-space:pre-wrap"><span class="k">pipeline</span> {
     <span class="k">agent</span> {<span class="m">1</span>
         <span class="k">docker</span> { image <span class="s">'node:22.23.5-alpine3.24'</span> }
@@ -1530,7 +1839,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 11 WHEN A BUILD FAILS ======================= -->
 <section class="page-break">
-  <h2><span class="num">12</span>When a build fails</h2>
+  <h2><span class="num">13</span>When a build fails</h2>
   <p class="lede">Task 1.6 didn't change the pipeline; it added the tools to debug it. A planted typo (<code>npm run tset</code>) made build #6 fail at Test.</p>
   <figure>
     <svg viewBox="0 0 660 176">
@@ -1549,7 +1858,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
       <text x="170" y="128" text-anchor="middle" class="d-title" style="font-size:13px;fill:#2563eb">Replay = try.</text>
       <text x="170" y="148" text-anchor="middle" class="d-title" style="font-size:13px;fill:#7c3aed">Git = keep.</text>
     </svg>
-    <figcaption><b>Figure 20.</b> Debugging a red build in task 1.6. The dashed box is temporary: without the commit, the next build from Git fails again.</figcaption>
+    <figcaption><b>Figure 25.</b> Debugging a red build in task 1.6. The dashed box is temporary: without the commit, the next build from Git fails again.</figcaption>
   </figure>
   <table style="break-inside:avoid">
     <tr><th style="width:22%">Tool</th><th style="width:30%">Where</th><th>Use it to</th></tr>
@@ -1558,7 +1867,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td><b>Replay</b></td><td>Build → Replay</td><td>Edit the Jenkinsfile <b>for one run</b> and rerun. Nothing is committed</td></tr>
     <tr><td><b>Restart from stage</b></td><td>Build → Restart from Stage</td><td>Rerun from one stage; earlier stages are skipped</td></tr>
     <tr><td><b>Build history</b></td><td>Job page</td><td>Compare builds: result, trigger, duration, changes</td></tr>
-    <tr><td><b>Workspace browser</b></td><td>Build → Workspaces</td><td>See the files the builds left (section 10)</td></tr>
+    <tr><td><b>Workspace browser</b></td><td>Build → Workspaces</td><td>See the files the builds left (section 11)</td></tr>
   </table>
   <table>
     <tr><th style="width:10%">Build</th><th style="width:44%">Where the pipeline came from</th><th>Result</th></tr>
@@ -1581,11 +1890,11 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 13 PLUGINS ======================= -->
 <section>
-  <h2><span class="num">13</span>The plugins behind it</h2>
+  <h2><span class="num">14</span>The plugins behind it</h2>
   <p class="lede">Jenkins core is small: a job queue, executors, a web UI and logins. Almost every feature we used comes from a <b>plugin</b>. These are the 19 that do the work in our pipeline today, out of 95 installed.</p>
   <figure>
 <svg viewBox="0 0 660 378"><defs><marker id="pl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><rect x="4" y="6" width="168" height="42" rx="9" fill="#7c3aed"/><text x="14" y="24" class="d-white" style="font-size:11px;font-weight:700">1 · Event arrives</text><text x="14" y="39" class="d-small" style="fill:#e2e8f0;font-size:9px">push → /github-webhook/</text><rect x="178" y="6" width="478" height="42" rx="9" fill="#f5f3ff"/><rect x="188" y="14" width="57" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="216" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub</text><rect x="253" y="14" width="82" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="294" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub API</text><rect x="343" y="14" width="144" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="415" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub Branch Source</text><line x1="88" y1="49" x2="88" y2="59" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="60" width="168" height="42" rx="9" fill="#4f46e5"/><text x="14" y="78" class="d-white" style="font-size:11px;font-weight:700">2 · Find the branch job</text><text x="14" y="93" class="d-small" style="fill:#e2e8f0;font-size:9px">Multibranch</text><rect x="178" y="60" width="478" height="42" rx="9" fill="#eef2ff"/><rect x="188" y="68" width="150" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="263" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Multibranch</text><rect x="346" y="68" width="82" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="387" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Branch API</text><rect x="436" y="68" width="63" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="468" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">SCM API</text><rect x="507" y="68" width="63" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="538" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Folders</text><line x1="88" y1="103" x2="88" y2="113" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="114" width="168" height="42" rx="9" fill="#2563eb"/><text x="14" y="132" class="d-white" style="font-size:11px;font-weight:700">3 · Run the Jenkinsfile</text><text x="14" y="147" class="d-small" style="fill:#e2e8f0;font-size:9px">stages, when, Replay</text><rect x="178" y="114" width="478" height="42" rx="9" fill="#eff6ff"/><rect x="188" y="122" width="100" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="238" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Job</text><rect x="296" y="122" width="119" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="356" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Groovy</text><rect x="423" y="122" width="150" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="498" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Declarative</text><line x1="88" y1="157" x2="88" y2="167" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="168" width="168" height="42" rx="9" fill="#d97706"/><text x="14" y="186" class="d-white" style="font-size:11px;font-weight:700">4 · Get the code</text><text x="14" y="201" class="d-small" style="fill:#e2e8f0;font-size:9px">Checkout SCM, token</text><rect x="178" y="168" width="478" height="42" rx="9" fill="#fffbeb"/><rect x="188" y="176" width="38" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="207" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Git</text><rect x="234" y="176" width="82" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="275" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Git client</text><rect x="324" y="176" width="88" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="368" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Credentials</text><line x1="88" y1="211" x2="88" y2="221" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="222" width="168" height="42" rx="9" fill="#0891b2"/><text x="14" y="240" class="d-white" style="font-size:11px;font-weight:700">5 · Start the container</text><text x="14" y="255" class="d-small" style="fill:#e2e8f0;font-size:9px">agent { docker }</text><rect x="178" y="222" width="478" height="42" rx="9" fill="#ecfeff"/><rect x="188" y="230" width="113" height="26" rx="13" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><text x="244" y="247" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Docker Pipeline</text><rect x="309" y="230" width="106" height="26" rx="13" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><text x="362" y="247" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Docker Commons</text><line x1="88" y1="265" x2="88" y2="275" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="276" width="168" height="42" rx="9" fill="#059669"/><text x="14" y="294" class="d-white" style="font-size:11px;font-weight:700">6 · Run each sh step</text><text x="14" y="309" class="d-small" style="fill:#e2e8f0;font-size:9px">workspace, exit codes</text><rect x="178" y="276" width="478" height="42" rx="9" fill="#ecfdf5"/><rect x="188" y="284" width="199" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1.5"/><text x="288" y="301" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Nodes and Processes</text><rect x="395" y="284" width="94" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1.5"/><text x="442" y="301" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Durable Task</text><line x1="88" y1="319" x2="88" y2="329" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="330" width="168" height="42" rx="9" fill="#475569"/><text x="14" y="348" class="d-white" style="font-size:11px;font-weight:700">7 · Show the result</text><text x="14" y="363" class="d-small" style="fill:#e2e8f0;font-size:9px">Stages view</text><rect x="178" y="330" width="478" height="42" rx="9" fill="#f8fafc"/><rect x="188" y="338" width="137" height="26" rx="13" fill="#fff" stroke="#475569" stroke-width="1.5"/><text x="256" y="355" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline Graph View</text></svg>
-<figcaption><b>Figure 21.</b> Which plugins do the work at each point of one build, in order. Jenkins core adds the queue, the executors and the quiet period.</figcaption>
+<figcaption><b>Figure 26.</b> Which plugins do the work at each point of one build, in order. Jenkins core adds the queue, the executors and the quiet period.</figcaption>
 </figure>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">Front-end analogy</span>
@@ -1609,15 +1918,15 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><th style="width:21%">Plugin</th><th style="width:33%">What it does</th><th style="width:34%">Why we need it: the problem it solves</th><th>Since task</th></tr>
     <tr><td><b>Git</b><br><code style="font-size:7.6pt">git</code></td><td>Git as a source: Pipeline from SCM, <b>Checkout SCM</b>, <code>GIT_COMMIT</code>, and the <code>git ls-remote</code> check behind polling and <code>githubPush()</code>.</td><td>Jenkins core doesn&#39;t know Git. This is what turns a repo URL into a checked-out commit.</td><td>1.3, polling 2.1</td></tr>
     <tr><td><b>Git client</b><br><code style="font-size:7.6pt">git-client</code></td><td>Runs the real <code>git</code> commands (<code>fetch</code>, <code>checkout</code>) with the git in the Jenkins image, passing the token through <code>GIT_ASKPASS</code>.</td><td>The Git plugin&#39;s engine. Keeps the token out of URLs and logs.</td><td>1.3</td></tr>
-    <tr><td><b>Credentials</b><br><code style="font-size:7.6pt">credentials</code></td><td>Stores secrets encrypted in <code>credentials.xml</code>. Jobs refer to them by ID (<code>github-pat</code>).</td><td>No token in the Jenkinsfile, the job config or the build log. Rotate it in one place.</td><td>1.3</td></tr>
+    <tr><td><b>Credentials</b><br><code style="font-size:7.6pt">credentials</code></td><td>Stores secrets encrypted in <code>credentials.xml</code>. Jobs refer to them by ID (<code>github-app</code>; <code>github-pat</code> before task 2.4).</td><td>No token in the Jenkinsfile, the job config or the build log. Rotate it in one place.</td><td>1.3</td></tr>
   </table>
 
   <h3>GitHub</h3>
-  <table>
+  <table style="break-inside:avoid">
     <tr><th style="width:21%">Plugin</th><th style="width:33%">What it does</th><th style="width:34%">Why we need it: the problem it solves</th><th>Since task</th></tr>
     <tr><td><b>GitHub</b><br><code style="font-size:7.6pt">github</code></td><td>The <code>/github-webhook/</code> endpoint, the <code>githubPush()</code> trigger and the <b>GitHub Hook Log</b>. Hands each event to the plugins that subscribed.</td><td>Turns GitHub&#39;s webhook into a build, so nothing polls. In 2.3 it still receives every event first.</td><td>2.2</td></tr>
     <tr><td><b>GitHub API</b><br><code style="font-size:7.6pt">github-api</code></td><td>A client for GitHub&#39;s REST API, shared by the other GitHub plugins.</td><td>One tested API client with rate-limit handling, instead of one per plugin.</td><td>2.3</td></tr>
-    <tr><td><b>GitHub Branch Source</b><br><code style="font-size:7.6pt">github-branch-source</code></td><td>The <b>GitHub</b> branch source: lists branches (and, in 2.4, pull requests) through the API, handles push events for Multibranch, sets commit statuses.</td><td>Lets Jenkins understand a GitHub <b>repo</b>, not just a Git URL. The 403 status warning is this plugin, until task 2.4.</td><td>2.3, PRs 2.4</td></tr>
+    <tr><td><b>GitHub Branch Source</b><br><code style="font-size:7.6pt">github-branch-source</code></td><td>The <b>GitHub</b> branch source: lists branches (and, in 2.4, pull requests) through the API, handles push events for Multibranch, sets commit statuses.</td><td>Lets Jenkins understand a GitHub <b>repo</b>, not just a Git URL. Since task 2.4 it signs in as our GitHub App and writes the <code>pr-merge</code> and <code>branch</code> statuses.</td><td>2.3, PRs 2.4</td></tr>
   </table>
 
   <h3>Multibranch</h3>
@@ -1661,7 +1970,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 14 HOW IT GROWS ======================= -->
 <section>
-  <h2><span class="num">14</span>How the pipeline grows</h2>
+  <h2><span class="num">15</span>How the pipeline grows</h2>
   <p class="lede">Each task adds one piece to the flow. This table is updated whenever the pipeline changes.</p>
   <table style="font-size:8.5pt">
     <tr><th style="width:9%">Task</th><th style="width:30%">Change</th><th>What it added to the flow</th></tr>
@@ -1674,11 +1983,12 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td>2.1</td><td>SCM polling</td><td><code>pollSCM</code>: Jenkins checks GitHub every 2 minutes and builds new commits. <b>No more Build Now</b></td></tr>
     <tr><td>2.2</td><td>GitHub webhook via smee</td><td><code>githubPush()</code>: GitHub tells Jenkins on push, relayed by the <b>smee container</b>. Build starts in about 9 s; polling removed</td></tr>
     <tr><td>2.3</td><td>Multibranch Pipeline</td><td><b>One job per branch</b>, created by a scan or a push; <code>BRANCH_NAME</code>; a <b>Deploy</b> stage only on <code>main</code> (<code>when</code>); <code>triggers</code> removed</td></tr>
+    <tr><td>2.4</td><td>PR builds + status checks</td><td>A <code>PR-&lt;n&gt;</code> job per pull request, built <b>merged with <code>main</code></b>; result sent to GitHub by a <b>GitHub App</b>; the <b>ruleset</b> blocks merging until it&#39;s green</td></tr>
   </table>
   <h3>Coming next</h3>
   <table style="font-size:8.5pt">
     <tr><th style="width:9%">Task</th><th style="width:30%">Change</th><th>What it will add</th></tr>
-    <tr><td>2.4</td><td>PR builds + status checks</td><td>A job per pull request, results shown on GitHub through a GitHub App, merging blocked until green</td></tr>
+    <tr><td>2.5</td><td>Scheduled builds</td><td>A <code>cron</code> trigger: <code>main</code> is built on a timetable, even without a push</td></tr>
     <tr><td>3.4</td><td>Parallel stages</td><td>Lint, Type-check and Test run at the same time</td></tr>
     <tr><td>4.4</td><td>Artifacts</td><td>Keep <code>dist/</code> after the container is gone</td></tr>
     <tr><td>4.5</td><td>Speed</td><td>Cache npm downloads between builds</td></tr>
@@ -1689,13 +1999,14 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 13 TAKEAWAYS ======================= -->
 <section class="page-break">
-  <h2><span class="num">15</span>Key takeaways</h2>
+  <h2><span class="num">16</span>Key takeaways</h2>
   <div class="takeaways">
     <h3>Remember</h3>
     <ol>
       <li><b>The pipeline lives in Git.</b> The job only knows where to find it; the token is used by ID.</li>
       <li><b>A push starts a build in seconds.</b> GitHub sends a webhook to smee.io; our smee container, connected <b>out</b>, passes it to Jenkins, which checks Git once and builds a new commit. Jenkins is never exposed. (Before: polling every 2 minutes.)</li>
       <li><b>One job per branch.</b> The Multibranch Pipeline&#39;s branch source handles the event and creates a job for every branch with a Jenkinsfile, each with its own history and workspace. No <code>triggers</code> block. <code>when { branch 'main' }</code> keeps deploy stages on <code>main</code>.</li>
+      <li><b>Nothing reaches <code>main</code> red.</b> Every PR is built merged with <code>main</code>; a GitHub App posts the result; the ruleset blocks the merge until that check is green.</li>
       <li><b>Jenkins clones first</b> (with its own git), then hands the work to a container.</li>
       <li><b>Image = template, downloaded once. Container = a running copy, new every build.</b></li>
       <li><b>Container up when the build starts, removed when it ends</b>, even on failure. The workspace and image stay.</li>
@@ -1707,8 +2018,8 @@ Finished: SUCCESS<span class="m">10</span></pre>
     </ol>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
-    <div><span class="lbl">Up next: task 2.4</span>
-      <p>Pull Request builds + GitHub status checks: the branch source gets a <b>GitHub App</b> credential, Jenkins builds every pull request and shows the result on it, and branch protection blocks merging until the build is green. That also ends the 403 commit-status warning.</p>
+    <div><span class="lbl">Up next: task 2.5</span>
+      <p>Scheduled builds: a <code>cron</code> trigger builds <code>main</code> on a timetable (for example every night), so problems that don&#39;t come from a push still show up: an expired token, a broken npm package, a full disk.</p>
     </div>
   </div>
 </section>
