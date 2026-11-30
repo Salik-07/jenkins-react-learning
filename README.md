@@ -30,6 +30,7 @@ Requires Docker Desktop. First copy `.env.example` to `.env` and set `SMEE_URL` 
 ```bash
 docker compose up -d --build   # build the images, start Jenkins at http://localhost:8080 and the smee relay
 docker compose logs -f jenkins # follow the Jenkins log
+docker compose logs -f smee    # watch webhook events reach Jenkins
 docker compose down            # stop it (jobs, plugins and users are kept in the volume)
 ```
 
