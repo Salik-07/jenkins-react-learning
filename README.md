@@ -36,6 +36,14 @@ docker compose down            # stop it (jobs, plugins and users are kept in th
 
 The Jenkins job is a **Multibranch Pipeline**: every branch with a [Jenkinsfile](Jenkinsfile) gets its own job. Builds start automatically: GitHub sends a webhook on every push, the `smee` container relays it to Jenkins, and Jenkins builds the branch that changed (a new branch gets a new job).
 
+## Pull requests
+
+Every pull request gets its own Jenkins job (`PR-<number>`):
+
+- Jenkins builds the PR **merged with the current `main`**, so it tests what `main` will look like after the merge.
+- The result is reported back to GitHub as a commit status (`continuous-integration/jenkins/pr-merge`).
+- `main` is protected: a PR can only be merged when that status is green.
+
 ## Docs
 
 - [PLAN.md](PLAN.md): phase-by-phase learning plan
