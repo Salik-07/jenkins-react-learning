@@ -20,9 +20,10 @@ The user is an experienced front-end engineer and new to Jenkins. The pipeline i
 
 ## Decisions
 
-- GitHub repo is **private**, so Jenkins needs credentials to check it out.
+- GitHub repo is **public** since task 2.4 (GitHub Free enforces rulesets only on public repos). Git history was scanned for secrets first; secrets stay out of Git (`.env` gitignored, PDFs use `<User>`).
 - Jenkins runs in Docker on Windows (Docker Desktop, Linux engine): `docker-compose.yml` (project `jenkins`) + `jenkins/Dockerfile` (pinned `jenkins/jenkins:2.580.3-lts-jdk21` + Docker CLI). UI at http://localhost:8080 (bound to 127.0.0.1). State in the named volume `jenkins_jenkins_home`; the Docker socket is mounted, and `group_add: ['0']` gives the `jenkins` user socket access.
 - Pipeline builds run in a Docker agent pinned to `node:22.23.5-alpine3.24` (Docker Pipeline plugin); Node is never installed on Jenkins. The image has no `git`.
 - Push trigger: GitHub webhook → smee.io channel → `smee` container (`smee/Dockerfile`, pinned `smee-client@5.0.0`, outbound only) → `http://jenkins:8080/github-webhook/`. The channel URL is in the gitignored `.env` (`SMEE_URL`, template `.env.example`).
-- Jenkins job: Multibranch Pipeline `task-tracker-multibranch` with a GitHub branch source (GitHub Branch Source plugin, credential `github-pat`), branches only (PR discovery comes in task 2.4). The branch source gets the webhook, so the Jenkinsfile has no `triggers` block. The old single-branch job `task-tracker` is disabled, not deleted.
+- Jenkins job: Multibranch Pipeline `task-tracker-multibranch` with a GitHub branch source (GitHub Branch Source plugin, credential `github-app`: a GitHub App with Commit statuses write, Contents/Pull requests read, its own webhook off). Discovers branches (excluding those filed as PRs) and PRs from origin as merge builds; fork PRs are not built. Results go back as the `continuous-integration/jenkins/pr-merge` status. The repo webhook sends Pushes + Pull requests. The `github-pat` credential is now only used by the old job. The branch source gets the webhook, so the Jenkinsfile has no `triggers` block. The old single-branch job `task-tracker` is disabled, not deleted.
+- `main` is protected by the ruleset `protect-main`: PR required (0 approvals), required check `continuous-integration/jenkins/pr-merge` from the App, no force pushes or deletion. Repository admin can bypass, so docs commits can still be pushed straight to `main`.
 - Deploy targets: local Docker staging (`:8081`) and production (`:8082`) first, Netlify later.

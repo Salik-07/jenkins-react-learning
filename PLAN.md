@@ -109,10 +109,10 @@ _Make Jenkins react to `git push` automatically._
   - ~~Concepts: webhooks vs polling; payloads; why public Jenkins instances get attacked.~~
   - ~~Done when: pushing a commit starts a build within seconds.~~
 
-- [ ] **2.3 Multibranch Pipeline**
-  - Jenkins discovers every branch and builds it from its own `Jenkinsfile`.
-  - Concepts: branch indexing; `BRANCH_NAME`; `when { branch 'main' }` for main-only stages.
-  - Done when: a new `feature/*` branch gets its own job automatically.
+- [x] ~~**2.3 Multibranch Pipeline**~~
+  - ~~Jenkins discovers every branch and builds it from its own `Jenkinsfile`.~~
+  - ~~Concepts: branch indexing; `BRANCH_NAME`; `when { branch 'main' }` for main-only stages.~~
+  - ~~Done when: a new `feature/*` branch gets its own job automatically.~~
 
 - [ ] **2.4 Pull Request builds + GitHub status checks**
   - GitHub Branch Source plugin with a **GitHub App** credential (the production-grade replacement for the PAT). Jenkins reports ✅/❌ back on the PR.
