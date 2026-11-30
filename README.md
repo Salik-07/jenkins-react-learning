@@ -33,6 +33,8 @@ docker compose logs -f jenkins # follow the Jenkins log
 docker compose down            # stop it (jobs, plugins and users are kept in the volume)
 ```
 
+Builds start automatically: Jenkins polls `main` every 2 minutes and builds when it finds a new commit (see `triggers` in the [Jenkinsfile](Jenkinsfile)).
+
 ## Docs
 
 - [PLAN.md](PLAN.md): phase-by-phase learning plan
