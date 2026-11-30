@@ -40,9 +40,9 @@ The Jenkins job is a **Multibranch Pipeline**: every branch with a [Jenkinsfile]
 
 Every pull request gets its own Jenkins job (`PR-<number>`):
 
-* Jenkins builds the PR **merged with the current `main`**, so it tests what `main` will look like after the merge.
-* The result is reported back to GitHub as a commit status (`continuous-integration/jenkins/pr-merge`).
-* `main` is protected: a PR can only be merged when that status is green.
+- Jenkins builds the PR **merged with the current `main`**, so it tests what `main` will look like after the merge.
+- The result is reported back to GitHub as a commit status (`continuous-integration/jenkins/pr-merge`).
+- `main` is protected: a PR can only be merged when that status is green.
 
 ## Docs
 
