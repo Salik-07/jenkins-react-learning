@@ -305,7 +305,7 @@
 
   <div class="meta">
     <div><b>Jenkins CI/CD Learning Plan</b>Living document</div>
-    <div><b>Pipeline as of</b>Task 1.6 · build #9</div>
+    <div><b>Pipeline as of</b>Task 2.1 · build #11</div>
     <div><b>Level</b>Beginner</div>
   </div>
 </div>
@@ -315,19 +315,20 @@
   <h2>What's inside</h2>
   <div class="toc">
     <div><span class="n">01</span><span class="t">The big picture</span><span class="d">every part, one diagram</span></div>
-    <div><span class="n">02</span><span class="t">One build, step by step</span><span class="d">push to result</span></div>
-    <div><span class="n">03</span><span class="t">The container lifecycle</span><span class="d">up at start, removed at end</span></div>
-    <div><span class="n">04</span><span class="t">Image vs container</span><span class="d">downloaded once, run every build</span></div>
-    <div><span class="n">05</span><span class="t">The real build log, annotated</span><span class="d">build #5</span></div>
-    <div><span class="n">06</span><span class="t">Where everything lives</span><span class="d">and what survives</span></div>
-    <div><span class="n">07</span><span class="t">The Jenkinsfile today</span><span class="d">the recipe</span></div>
-    <div><span class="n">08</span><span class="t">When a build fails</span><span class="d">Replay, Restart from stage</span></div>
-    <div><span class="n">09</span><span class="t">How the pipeline grows</span><span class="d">done and coming next</span></div>
-    <div><span class="n">10</span><span class="t">Key takeaways</span><span class="d"></span></div>
+    <div><span class="n">02</span><span class="t">What starts a build</span><span class="d">polling every 2 minutes</span></div>
+    <div><span class="n">03</span><span class="t">One build, step by step</span><span class="d">push to result</span></div>
+    <div><span class="n">04</span><span class="t">The container lifecycle</span><span class="d">up at start, removed at end</span></div>
+    <div><span class="n">05</span><span class="t">Image vs container</span><span class="d">downloaded once, run every build</span></div>
+    <div><span class="n">06</span><span class="t">The real build log, annotated</span><span class="d">build #11</span></div>
+    <div><span class="n">07</span><span class="t">Where everything lives</span><span class="d">and what survives</span></div>
+    <div><span class="n">08</span><span class="t">The Jenkinsfile today</span><span class="d">the recipe</span></div>
+    <div><span class="n">09</span><span class="t">When a build fails</span><span class="d">Replay, Restart from stage</span></div>
+    <div><span class="n">10</span><span class="t">How the pipeline grows</span><span class="d">done and coming next</span></div>
+    <div><span class="n">11</span><span class="t">Key takeaways</span><span class="d"></span></div>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">How to use this document</span>
-      <p>This is the <b>map</b> of our pipeline. The task-by-task notes (guide 05) record how we got here; this one shows the flow as it works <b>today</b>. When a task changes the pipeline, this document is updated and section 09 records the change.</p>
+      <p>This is the <b>map</b> of our pipeline. The task-by-task notes (guide 05) record how we got here; this one shows the flow as it works <b>today</b>. When a task changes the pipeline, this document is updated and section 10 records the change.</p>
     </div>
   </div>
 </section>
@@ -338,8 +339,8 @@
   <p class="lede">Five parts take part in every build: your laptop, GitHub, the Jenkins container, the Docker Engine and a short-lived Node container.</p>
   <table>
     <tr><th style="width:24%">Part</th><th>Its job in the flow</th></tr>
-    <tr><td><b>Your laptop</b></td><td>Where code changes; <code>git push</code> sends them to GitHub. You also click <b>Build Now</b> (no automatic trigger yet).</td></tr>
-    <tr><td><b>GitHub</b></td><td>Holds the code <b>and the pipeline</b> (<code>Jenkinsfile</code>). Private, so Jenkins needs a token.</td></tr>
+    <tr><td><b>Your laptop</b></td><td>Where code changes; <code>git push</code> sends them to GitHub. That&#39;s all: Jenkins finds the new commit itself. <b>Build Now</b> is optional.</td></tr>
+    <tr><td><b>GitHub</b></td><td>Holds the code <b>and the pipeline</b> (<code>Jenkinsfile</code>). Private, so Jenkins needs a token, also to poll.</td></tr>
     <tr><td><b>Jenkins container</b></td><td>The controller: reads the Jenkinsfile, clones the repo, drives every step, decides pass/fail, keeps the log.</td></tr>
     <tr><td><b>Docker Engine</b></td><td>Starts and removes containers when Jenkins asks through <code>docker.sock</code>.</td></tr>
     <tr><td><b>Node container</b></td><td>Gives the build its tools (Node, npm). Lives only while the build runs.</td></tr>
@@ -367,13 +368,14 @@
       <line x1="162" y1="52" x2="246" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#g1)"/>
       <text x="204" y="44" text-anchor="middle" class="d-text">git push</text>
 
-      <line x1="60" y1="86" x2="60" y2="166" stroke="#475569" stroke-width="1.8" marker-end="url(#g1)"/>
+      <line x1="60" y1="86" x2="60" y2="166" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#g1)"/>
       <text x="68" y="106" class="d-text">Build Now</text>
-      <text x="68" y="120" class="d-small">in the browser</text>
+      <text x="68" y="120" class="d-small">optional now</text>
 
       <line x1="300" y1="86" x2="182" y2="166" stroke="#d97706" stroke-width="1.8" marker-end="url(#a1)"/>
-      <text x="292" y="106" class="d-text">Jenkinsfile + clone</text>
-      <text x="292" y="120" class="d-small">token: credential github-pat</text>
+      <text x="292" y="106" class="d-text" style="fill:#d97706;font-weight:700">poll every 2 min</text>
+      <text x="292" y="120" class="d-text">then Jenkinsfile + clone</text>
+      <text x="292" y="134" class="d-small">token: credential github-pat</text>
 
       <rect x="24" y="170" width="200" height="100" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
       <text x="124" y="194" text-anchor="middle" class="d-title">Jenkins container</text>
@@ -416,15 +418,82 @@
   </figure>
 </section>
 
-<!-- ======================= 02 STEP BY STEP ======================= -->
+<!-- ======================= 02 WHAT STARTS A BUILD ======================= -->
 <section>
-  <h2><span class="num">02</span>One build, step by step</h2>
+  <h2><span class="num">02</span>What starts a build</h2>
+  <p class="lede">Since task 2.1, nobody clicks Build Now. Every 2 minutes Jenkins <b>asks GitHub</b> which commit <code>main</code> points to, and builds only if it hasn't built that commit yet. This is <b>SCM polling</b>.</p>
+  <figure>
+    <svg viewBox="0 0 660 176">
+      <defs><marker id="t2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+      <marker id="t2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker></defs>
+      <line x1="40" y1="70" x2="646" y2="70" stroke="#cbd5e1" stroke-width="2" marker-end="url(#t2)"/>
+      <circle cx="110" cy="70" r="6" fill="#94a3b8"/><text x="110" y="50" text-anchor="middle" class="d-mono" style="font-size:10px">14:37</text><text x="110" y="96" text-anchor="middle" class="d-small" style="">No changes</text><text x="110" y="109" text-anchor="middle" class="d-small" style="font-size:8.5px">last built: 6dbd056</text>
+      <circle cx="270" cy="70" r="8" fill="#059669"/><text x="270" y="50" text-anchor="middle" class="d-mono" style="font-size:10px">14:39</text><text x="270" y="96" text-anchor="middle" class="d-small" style="fill:#059669;font-weight:700">Changes found</text>
+      <circle cx="430" cy="70" r="6" fill="#94a3b8"/><text x="430" y="50" text-anchor="middle" class="d-mono" style="font-size:10px">14:41</text><text x="430" y="96" text-anchor="middle" class="d-small" style="">No changes</text><text x="430" y="109" text-anchor="middle" class="d-small" style="font-size:8.5px">already built by 11</text>
+      <circle cx="590" cy="70" r="6" fill="#94a3b8"/><text x="590" y="50" text-anchor="middle" class="d-mono" style="font-size:10px">14:43</text><text x="590" y="96" text-anchor="middle" class="d-small" style="">No changes</text><text x="590" y="109" text-anchor="middle" class="d-small" style="font-size:8.5px">already built by 11</text>
+      <line x1="219" y1="22" x2="219" y2="62" stroke="#d97706" stroke-width="1.8" marker-end="url(#t2a)"/>
+      <text x="213" y="20" text-anchor="end" class="d-text" style="fill:#d97706;font-weight:700">git push 14:38:22</text>
+      <line x1="270" y1="114" x2="270" y2="124" stroke="#059669" stroke-width="1.8" marker-end="url(#t2)"/>
+      <rect x="180" y="127" width="180" height="44" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/>
+      <text x="270" y="146" text-anchor="middle" class="d-title" style="font-size:11.5px">Build #11 at 14:39:38</text>
+      <text x="270" y="162" text-anchor="middle" class="d-small">Started by an SCM change</text>
+      <text x="10" y="144" class="d-small">every check:</text>
+      <text x="10" y="158" class="d-mono" style="font-size:9.5px">git ls-remote, 1.2 s</text>
+      <text x="400" y="152" class="d-small">checks keep running; they just find nothing new</text>
+    </svg>
+    <figcaption><b>Figure 2.</b> Polling during task 2.1 (local time). Jenkins checks every 2 minutes whether you pushed or not. Your push waited 76 s for the next check and the build.</figcaption>
+  </figure>
+  <div class="grid2">
+<pre style="font-size:7.6pt;margin:0;white-space:pre-wrap">Started on Nov 30, 2026, 9:39:29 AM (UTC)
+[poll] Last Built Revision: 6dbd056…<span class="m">1</span>
+using credential github-pat
+ &gt; git ls-remote -h -- https://github.com/&lt;User&gt;/jenkins-react-learning.git<span class="m">2</span>
+[poll] Latest remote head revision on refs/heads/main is: cfe6030…<span class="m">3</span>
+Done. Took 1.2 sec
+Changes found<span class="m">4</span></pre>
+    <div class="legend" style="margin:0">
+      <div><span class="m">1</span><span>The last commit Jenkins built (build #10)</span></div>
+      <div><span class="m">2</span><span>Asks which commit each branch points to. <b>No code is downloaded</b></span></div>
+      <div><span class="m">3</span><span><code>main</code> now points somewhere else</span></div>
+      <div><span class="m">4</span><span>Different → a build goes into the queue. Same → <code>No changes</code>, nothing happens</span></div>
+    </div>
+  </div>
+  <p style="font-size:9pt">Find it on the job page → <b>Git Polling Log</b>. Jenkins keeps only the latest check (<code>jobs/task-tracker/scm-polling.log</code>, overwritten every 2 minutes). Four minutes later the same check ended <code>cfe6030… - already built by 11</code>, <code>No changes</code>.</p>
+  <table>
+    <tr><th style="width:26%">Schedule <code>H/2 * * * *</code></th><th>Meaning (cron: minute, hour, day, month, weekday)</th></tr>
+    <tr><td><code>H/2</code> (minute)</td><td>Every 2 minutes. <b>H</b> picks a start minute from the job name, so 50 jobs don't all hit GitHub at :00</td></tr>
+    <tr><td><code>* * * *</code></td><td>Every hour, day, month and weekday</td></tr>
+  </table>
+  <div class="callout important"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Important</span>
+      <p>The trigger lives in the <b>Jenkinsfile</b>, but Jenkins learns it only by <b>running</b> the file. Before build #10 the job&#39;s <code>config.xml</code> had <code>&lt;triggers/&gt;</code>; build #10 (one Build Now) registered <code>SCMTrigger H/2 * * * *</code>. A trigger ticked in the job&#39;s Configure page is overwritten by the Jenkinsfile on the next build.</p>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card bad"><h4>Polling (now, task 2.1)</h4><ul>
+      <li>Jenkins asks, every 2 minutes, all day</li>
+      <li>720 checks a day per job, almost all <code>No changes</code>; 300 jobs ≈ 216,000 requests a day to GitHub</li>
+      <li>A push waits up to 2 minutes</li>
+      <li>Works even when GitHub can&#39;t reach Jenkins</li>
+    </ul></div>
+    <div class="card good"><h4>Webhook (task 2.2)</h4><ul>
+      <li>GitHub tells Jenkins the moment you push</li>
+      <li>One request per push, nothing when idle</li>
+      <li>Build starts in seconds</li>
+      <li>Needs GitHub to reach Jenkins (we&#39;ll relay through smee.io)</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ======================= 03 STEP BY STEP ======================= -->
+<section>
+  <h2><span class="num">03</span>One build, step by step</h2>
   <p class="lede">What happens from your push to the green result. The chip shows which part does the work.</p>
   <div class="journey">
     <div class="phase">
       <div class="tag" style="background:#475569">TRIGGER</div>
       <div class="steps">
-        <div class="step"><div class="n" style="background:#475569">1</div><div><div class="ti">You push, then click Build Now</div><div class="de">The build waits in the queue until a free <b>executor</b> (1 of the 2 on the built-in node) picks it up.</div></div><span class="chip">you</span></div>
+        <div class="step"><div class="n" style="background:#475569">1</div><div><div class="ti">You push; Jenkins notices</div><div class="de">The next check (within 2 minutes, section 02) finds the new commit. The build waits in the queue until a free <b>executor</b> (1 of the 2 on the built-in node) picks it up.</div></div><span class="chip">Jenkins</span></div>
       </div>
     </div>
     <div class="phase">
@@ -451,13 +520,13 @@
       <div class="tag" style="background:#7c3aed">CLEAN UP</div>
       <div class="steps">
         <div class="step"><div class="n" style="background:#7c3aed">7</div><div><div class="ti">Remove the container</div><div class="de"><code>docker stop</code> + <code>docker rm</code>. The container is gone; the workspace stays in the volume.</div></div><span class="chip">Engine</span></div>
-        <div class="step"><div class="n" style="background:#7c3aed">8</div><div><div class="ti">Result from exit codes</div><div class="de">Every command returned 0 → <b>SUCCESS</b>. Any non-zero → <b>FAILURE</b> at that step. The log is saved in <code>jobs/task-tracker/builds/5/</code>.</div></div><span class="chip">Jenkins</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">8</div><div><div class="ti">Result from exit codes</div><div class="de">Every command returned 0 → <b>SUCCESS</b>. Any non-zero → <b>FAILURE</b> at that step. The log is saved in <code>jobs/task-tracker/builds/11/</code>.</div></div><span class="chip">Jenkins</span></div>
       </div>
     </div>
   </div>
   <div class="callout tip"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#059669"/><path d="M8 3.5a3 3 0 0 0-1.7 5.5v1.3h3.4V9A3 3 0 0 0 8 3.5zM6.6 11.4h2.8v1.1H6.6z" fill="#fff"/></svg>
     <div><span class="lbl">One sentence to remember</span>
-      <p>You push → you click → Jenkins reads the recipe from Git → clones the exact commit → starts a pinned Node container → installs, lints, type-checks, tests and builds in it → removes the container → green or red from exit codes.</p>
+      <p>You push → Jenkins notices within 2 minutes → reads the recipe from Git → clones the exact commit → starts a pinned Node container → installs, lints, type-checks, tests and builds in it → removes the container → green or red from exit codes.</p>
     </div>
   </div>
   <h3>The five CI stages</h3>
@@ -512,17 +581,17 @@
       <rect x="566" y="111" width="88" height="26" rx="13" fill="#dc2626"/>
       <text x="610" y="128" text-anchor="middle" class="d-white" style="font-size:10.5px;font-weight:800">FAILURE</text>
     </svg>
-    <figcaption><b>Figure 2.</b> Fail fast. Build #4 had a <code>debugger</code> line: Lint exited 1, the build stopped there, and Type-check, Test and Build never ran. Cheap checks first means a typo fails in seconds.</figcaption>
+    <figcaption><b>Figure 3.</b> Fail fast. Build #4 had a <code>debugger</code> line: Lint exited 1, the build stopped there, and Type-check, Test and Build never ran. Cheap checks first means a typo fails in seconds.</figcaption>
   </figure>
 </section>
 
-<!-- ======================= 03 LIFECYCLE ======================= -->
+<!-- ======================= 04 LIFECYCLE ======================= -->
 <section>
-  <h2><span class="num">03</span>The container lifecycle</h2>
+  <h2><span class="num">04</span>The container lifecycle</h2>
   <p class="lede">The Node container is <b>created when the build starts</b> and <b>removed when the build ends</b>. Every build gets a brand-new one.</p>
   <figure>
     <svg viewBox="0 0 660 210">
-      <text x="150" y="22" text-anchor="middle" class="d-small">Build Now</text>
+      <text x="150" y="22" text-anchor="middle" class="d-small">commit found</text>
       <text x="230" y="22" text-anchor="middle" class="d-small">checkout</text>
       <text x="320" y="22" text-anchor="middle" class="d-small" style="fill:#059669;font-weight:700">docker run</text>
       <text x="442" y="22" text-anchor="middle" class="d-small">Install … Build</text>
@@ -557,7 +626,7 @@
       <text x="10" y="80" class="d-small">(the controller)</text>
       <text x="395" y="204" text-anchor="middle" class="d-small">time during one build →</text>
     </svg>
-    <figcaption><b>Figure 3.</b> One build on a timeline. Only the Node container comes and goes; Jenkins and the image stay.</figcaption>
+    <figcaption><b>Figure 4.</b> One build on a timeline. Only the Node container comes and goes; Jenkins and the image stay.</figcaption>
   </figure>
   <div class="grid2">
     <div class="card good"><h4>Build starts → container UP</h4><ul>
@@ -579,9 +648,9 @@
   </div>
 </section>
 
-<!-- ======================= 04 IMAGE VS CONTAINER ======================= -->
+<!-- ======================= 05 IMAGE VS CONTAINER ======================= -->
 <section>
-  <h2><span class="num">04</span>Image vs container</h2>
+  <h2><span class="num">05</span>Image vs container</h2>
   <p class="lede">The image <b>downloads only once</b>. After that, each build just starts a new container from the image already on your machine. Nothing is ever installed.</p>
   <table>
     <tr><th style="width:18%"></th><th>Image <code>node:22.23.5-alpine3.24</code></th><th>Container</th></tr>
@@ -597,7 +666,7 @@
     <svg viewBox="0 0 660 170">
       <defs><marker id="f4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
       <rect x="10" y="62" width="110" height="44" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-      <text x="65" y="89" text-anchor="middle" class="d-title">Build Now</text>
+      <text x="65" y="89" text-anchor="middle" class="d-title">Build starts</text>
       <line x1="122" y1="84" x2="156" y2="84" stroke="#475569" stroke-width="1.8" marker-end="url(#f4)"/>
       <polygon points="230,40 310,84 230,128 150,84" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
       <text x="230" y="80" text-anchor="middle" class="d-title" style="font-size:11px">Image here?</text>
@@ -614,7 +683,7 @@
       <text x="551" y="25" text-anchor="middle" class="d-mono" style="font-weight:700">docker run</text>
       <text x="551" y="41" text-anchor="middle" class="d-small">new container in about 1 s</text>
     </svg>
-    <figcaption><b>Figure 4.</b> Node is <b>not installed</b> at any point. It's already inside the image, like an app inside a zip file. "Starting the container" just means running what's already there.</figcaption>
+    <figcaption><b>Figure 5.</b> Node is <b>not installed</b> at any point. It's already inside the image, like an app inside a zip file. "Starting the container" just means running what's already there.</figcaption>
   </figure>
 
   <h3>When does it download again?</h3>
@@ -643,25 +712,26 @@
 
   <div class="callout warn"><svg class="ic" viewBox="0 0 16 16"><path d="M8 1.2L15.3 14.3H.7z" fill="#d97706"/><rect x="7.15" y="5.6" width="1.7" height="4.6" rx=".85" fill="#fff"/><circle cx="8" cy="12.1" r="1" fill="#fff"/></svg>
     <div><span class="lbl">What will be slow every build</span>
-      <p>Your <b>npm dependencies</b>. Every build runs <code>npm ci</code>, which downloads all 114 packages from the npm registry: <b>1 min</b> in build #3, <b>21 to 24 s</b> in builds #4 and #5. The container starts with no npm cache, and nothing is cached in <code>jenkins_home</code> (checked). Task 4.5 fixes it by caching npm downloads between builds.</p>
+      <p>Your <b>npm dependencies</b>. Every build runs <code>npm ci</code>, which downloads all 114 packages from the npm registry: <b>1 min</b> in builds #3 and #11, <b>21 to 24 s</b> in builds #4 and #5. The container starts with no npm cache, and nothing is cached in <code>jenkins_home</code> (checked). Task 4.5 fixes it by caching npm downloads between builds.</p>
     </div>
   </div>
 </section>
 
-<!-- ======================= 05 REAL LOG ======================= -->
-<section>
-  <h2><span class="num">05</span>The real build log, annotated</h2>
-  <p class="lede">Build #5, trimmed. Every step from section 02 is visible in the console output.</p>
-<pre style="font-size:7.6pt;white-space:pre-wrap">Started by user &lt;User&gt;<span class="m">1</span>
+<!-- ======================= 06 REAL LOG ======================= -->
+<section class="page-break">
+  <h2><span class="num">06</span>The real build log, annotated</h2>
+  <p class="lede">Build #11, trimmed: the first build nobody clicked. Every step from section 03 is visible in the console output.</p>
+<pre style="font-size:7.6pt;white-space:pre-wrap">Started by an SCM change<span class="m">1</span>
 Obtained Jenkinsfile from git https://github.com/&lt;User&gt;/jenkins-react-learning.git
-Checking out Revision 8b1b5e4e1e48… (refs/remotes/origin/main)<span class="m">2</span>
+Checking out Revision cfe603047cb0… (refs/remotes/origin/main)
+Commit message: "docs: note that builds start automatically (task 2.1)"<span class="m">2</span>
 + docker inspect -f . node:22.23.5-alpine3.24
 $ docker run -t -d -u 1000:1000 -w /var/jenkins_home/workspace/task-tracker --volumes-from c0f59a50e472… -e ******** … node:22.23.5-alpine3.24 cat<span class="m">3</span>
 [Pipeline] { (Install)
 + node -v
 v22.23.5
 + npm ci
-added 114 packages, and audited 115 packages in 24s<span class="m">4</span>
+added 114 packages, and audited 115 packages in 1m<span class="m">4</span>
 [Pipeline] { (Lint)
 + npm run lint
 Found 0 warnings and 0 errors.
@@ -677,15 +747,15 @@ All matched files use Prettier code style!<span class="m">5</span>
 [Pipeline] { (Build)
 + npm run build
 dist/assets/index-DWUNKOsG.js   220.84 kB │ gzip: 69.21 kB
-built in 207ms<span class="m">8</span>
-$ docker stop --time=1 761d122b1c08…
-$ docker rm -f --volumes 761d122b1c08…<span class="m">9</span>
+built in 155ms<span class="m">8</span>
+$ docker stop --time=1 5253ca729858…
+$ docker rm -f --volumes 5253ca729858…<span class="m">9</span>
 Finished: SUCCESS<span class="m">10</span></pre>
   <div class="legend">
-    <div><span class="m">1</span><span>Trigger: a person clicked <b>Build Now</b></span></div>
-    <div><span class="m">2</span><span>Exact commit: the revert <code>8b1b5e4</code></span></div>
+    <div><span class="m">1</span><span>Trigger: the poll found a new commit. Manual builds say <code>Started by user</code></span></div>
+    <div><span class="m">2</span><span>Exact commit: the one the poll found, <code>cfe6030</code></span></div>
     <div><span class="m">3</span><span><b>Container UP:</b> Jenkins' user, the workspace, the shared volume; <code>cat</code> keeps it alive</span></div>
-    <div><span class="m">4</span><span>The slowest stage: every package downloaded (no npm cache yet)</span></div>
+    <div><span class="m">4</span><span>The slowest stage: every package downloaded (no npm cache yet). 1 min this time</span></div>
     <div><span class="m">5</span><span>oxlint and Prettier both exit 0</span></div>
     <div><span class="m">6</span><span><code>tsc</code> printed nothing: no type errors</span></div>
     <div><span class="m">7</span><span>All 8 tests passed</span></div>
@@ -696,18 +766,20 @@ Finished: SUCCESS<span class="m">10</span></pre>
   <p style="font-size:9pt;margin-top:3mm">The failing build #4 looks the same up to Lint, then prints <code>Stage "Type-check" skipped due to earlier failure(s)</code> for each later stage and ends with <code>Finished: FAILURE</code>.</p>
 </section>
 
-<!-- ======================= 06 WHERE THINGS LIVE ======================= -->
+<!-- ======================= 07 WHERE THINGS LIVE ======================= -->
 <section class="page-break">
-  <h2><span class="num">06</span>Where everything lives</h2>
+  <h2><span class="num">07</span>Where everything lives</h2>
   <table>
     <tr><th style="width:28%">Thing</th><th style="width:38%">Location</th><th>Survives</th></tr>
     <tr><td>Pipeline code</td><td><code>Jenkinsfile</code> in Git</td><td class="yes">Everything: it's in Git</td></tr>
+    <tr><td>Trigger schedule</td><td><code>triggers</code> in the Jenkinsfile, copied into <code>config.xml</code> by each build</td><td class="yes">Everything: it's in Git</td></tr>
     <tr><td>Job config (URL, branch, credential ID)</td><td><code>jobs/task-tracker/config.xml</code></td><td>Container restarts (in the volume)</td></tr>
     <tr><td>GitHub token</td><td><code>credentials.xml</code>, encrypted</td><td>Container restarts</td></tr>
     <tr><td>Cloned code</td><td><code>workspace/task-tracker</code></td><td>Reused by the next build</td></tr>
     <tr><td><code>node_modules</code></td><td><code>workspace/task-tracker/node_modules</code></td><td>Deleted and reinstalled by <code>npm ci</code> every build</td></tr>
     <tr><td>Build output</td><td><code>workspace/task-tracker/dist</code></td><td>Until the next build overwrites it (kept per build in task 4.4)</td></tr>
     <tr><td>Build logs and history</td><td><code>jobs/task-tracker/builds/N/</code></td><td>Container restarts</td></tr>
+    <tr><td>Polling log</td><td><code>jobs/task-tracker/scm-polling.log</code></td><td>Only the latest check; each poll overwrites it</td></tr>
     <tr><td>Node image</td><td>Docker's cache (<code>/var/lib/docker</code>)</td><td>Until deleted; shared by all builds</td></tr>
     <tr><td>Node container</td><td>Docker Engine, only during the build</td><td class="no">Removed every build</td></tr>
   </table>
@@ -718,18 +790,21 @@ Finished: SUCCESS<span class="m">10</span></pre>
     </div>
   </div>
 
-<!-- ======================= 07 JENKINSFILE ======================= -->
+<!-- ======================= 08 JENKINSFILE ======================= -->
   <div style="break-inside:avoid">
-  <h2 style="margin-top:8mm"><span class="num">07</span>The Jenkinsfile today</h2>
+  <h2 style="margin-top:8mm"><span class="num">08</span>The Jenkinsfile today</h2>
 <pre style="font-size:8pt;white-space:pre-wrap"><span class="k">pipeline</span> {
     <span class="k">agent</span> {<span class="m">1</span>
         <span class="k">docker</span> { image <span class="s">'node:22.23.5-alpine3.24'</span> }
     }
-    <span class="k">stages</span> {<span class="m">2</span>
+    <span class="k">triggers</span> {<span class="m">2</span>
+        pollSCM(<span class="s">'H/2 * * * *'</span>)
+    }
+    <span class="k">stages</span> {<span class="m">3</span>
         <span class="k">stage</span>(<span class="s">'Install'</span>) {
             <span class="k">steps</span> {
                 sh <span class="s">'node -v &amp;&amp; npm -v'</span>
-                sh <span class="s">'npm ci'</span><span class="m">3</span>
+                sh <span class="s">'npm ci'</span><span class="m">4</span>
             }
         }
         <span class="k">stage</span>(<span class="s">'Lint'</span>) {
@@ -745,16 +820,17 @@ Finished: SUCCESS<span class="m">10</span></pre>
 }</pre>
   <div class="legend">
     <div><span class="m">1</span><span><b>Where:</b> a pinned Node container (steps 4, 5, 7)</span></div>
-    <div><span class="m">2</span><span>Stages run in order and stop at the first failure (step 6)</span></div>
-    <div><span class="m">3</span><span>Exact lockfile versions, clean <code>node_modules</code></span></div>
+    <div><span class="m">2</span><span><b>When:</b> poll GitHub every 2 minutes, build new commits (section 02)</span></div>
+    <div><span class="m">3</span><span>Stages run in order and stop at the first failure (step 6)</span></div>
+    <div><span class="m">4</span><span>Exact lockfile versions, clean <code>node_modules</code></span></div>
   </div>
   <p style="font-size:9pt;margin-top:3mm">Condensed: the real file puts each stage on several lines and has comments. Not written here but always there: <b>Declarative: Checkout SCM</b> (step 3) and the cleanup (step 7).</p>
   </div>
 </section>
 
-<!-- ======================= 08 WHEN A BUILD FAILS ======================= -->
+<!-- ======================= 09 WHEN A BUILD FAILS ======================= -->
 <section>
-  <h2><span class="num">08</span>When a build fails</h2>
+  <h2><span class="num">09</span>When a build fails</h2>
   <p class="lede">Task 1.6 didn't change the pipeline; it added the tools to debug it. A planted typo (<code>npm run tset</code>) made build #6 fail at Test.</p>
   <figure>
     <svg viewBox="0 0 660 176">
@@ -773,7 +849,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
       <text x="170" y="128" text-anchor="middle" class="d-title" style="font-size:13px;fill:#2563eb">Replay = try.</text>
       <text x="170" y="148" text-anchor="middle" class="d-title" style="font-size:13px;fill:#7c3aed">Git = keep.</text>
     </svg>
-    <figcaption><b>Figure 5.</b> Debugging a red build in task 1.6. The dashed box is temporary: without the commit, the next build from Git fails again.</figcaption>
+    <figcaption><b>Figure 6.</b> Debugging a red build in task 1.6. The dashed box is temporary: without the commit, the next build from Git fails again.</figcaption>
   </figure>
   <table style="break-inside:avoid">
     <tr><th style="width:22%">Tool</th><th style="width:30%">Where</th><th>Use it to</th></tr>
@@ -782,7 +858,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td><b>Replay</b></td><td>Build → Replay</td><td>Edit the Jenkinsfile <b>for one run</b> and rerun. Nothing is committed</td></tr>
     <tr><td><b>Restart from stage</b></td><td>Build → Restart from Stage</td><td>Rerun from one stage; earlier stages are skipped</td></tr>
     <tr><td><b>Build history</b></td><td>Job page</td><td>Compare builds: result, trigger, duration, changes</td></tr>
-    <tr><td><b>Workspace browser</b></td><td>Build → Workspaces</td><td>See the files the builds left (section 06)</td></tr>
+    <tr><td><b>Workspace browser</b></td><td>Build → Workspaces</td><td>See the files the builds left (section 07)</td></tr>
   </table>
   <table>
     <tr><th style="width:10%">Build</th><th style="width:44%">Where the pipeline came from</th><th>Result</th></tr>
@@ -803,9 +879,9 @@ Finished: SUCCESS<span class="m">10</span></pre>
   </div>
 </section>
 
-<!-- ======================= 09 HOW IT GROWS ======================= -->
-<section>
-  <h2><span class="num">09</span>How the pipeline grows</h2>
+<!-- ======================= 10 HOW IT GROWS ======================= -->
+<section class="page-break">
+  <h2><span class="num">10</span>How the pipeline grows</h2>
   <p class="lede">Each task adds one piece to the flow. This table is updated whenever the pipeline changes.</p>
   <table>
     <tr><th style="width:9%">Task</th><th style="width:30%">Change</th><th>What it added to the flow</th></tr>
@@ -815,11 +891,12 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td>1.4</td><td>Docker agent</td><td>Pinned Node container: <b>up at start, removed at end</b>. Node never on Jenkins</td></tr>
     <tr><td>1.5</td><td>Core CI stages</td><td>Install (<code>npm ci</code>), Lint, Type-check, Test, Build; <b>fail fast</b> on the first non-zero exit</td></tr>
     <tr><td>1.6</td><td>Debugging tools</td><td>Replay, Restart from stage, workspace browser. The pipeline itself didn't change</td></tr>
+    <tr><td>2.1</td><td>SCM polling</td><td><code>pollSCM</code>: Jenkins checks GitHub every 2 minutes and builds new commits. <b>No more Build Now</b></td></tr>
   </table>
   <h3>Coming next</h3>
   <table>
     <tr><th style="width:9%">Task</th><th style="width:30%">Change</th><th>What it will add</th></tr>
-    <tr><td>2.1</td><td>Automatic trigger</td><td>Builds start on push, no more Build Now</td></tr>
+    <tr><td>2.2</td><td>Webhooks</td><td>GitHub tells Jenkins on push: builds in seconds, no polling</td></tr>
     <tr><td>3.4</td><td>Parallel stages</td><td>Lint, Type-check and Test run at the same time</td></tr>
     <tr><td>4.4</td><td>Artifacts</td><td>Keep <code>dist/</code> after the container is gone</td></tr>
     <tr><td>4.5</td><td>Speed</td><td>Cache npm downloads between builds</td></tr>
@@ -827,13 +904,14 @@ Finished: SUCCESS<span class="m">10</span></pre>
   </table>
 </section>
 
-<!-- ======================= 10 TAKEAWAYS ======================= -->
+<!-- ======================= 11 TAKEAWAYS ======================= -->
 <section class="page-break">
-  <h2><span class="num">10</span>Key takeaways</h2>
+  <h2><span class="num">11</span>Key takeaways</h2>
   <div class="takeaways">
     <h3>Remember</h3>
     <ol>
       <li><b>The pipeline lives in Git.</b> The job only knows where to find it; the token is used by ID.</li>
+      <li><b>A push starts a build by itself.</b> Jenkins polls (<code>git ls-remote</code> every 2 minutes) and builds only a commit it hasn&#39;t built. The schedule is in the Jenkinsfile and is registered when a build runs it.</li>
       <li><b>Jenkins clones first</b> (with its own git), then hands the work to a container.</li>
       <li><b>Image = template, downloaded once. Container = a running copy, new every build.</b></li>
       <li><b>Container up when the build starts, removed when it ends</b>, even on failure. The workspace and image stay.</li>
@@ -844,8 +922,8 @@ Finished: SUCCESS<span class="m">10</span></pre>
     </ol>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
-    <div><span class="lbl">Up next: task 2.1</span>
-      <p>SCM polling (<code>pollSCM</code>): Jenkins checks GitHub on a schedule and starts a build when it finds a new commit. Section 02's trigger step changes from "you click Build Now" to automatic.</p>
+    <div><span class="lbl">Up next: task 2.2</span>
+      <p>GitHub webhooks through a smee.io relay: GitHub calls Jenkins the moment you push, so builds start in seconds and the 2-minute polling goes away. Section 02 changes from "Jenkins asks" to "GitHub tells".</p>
     </div>
   </div>
 </section>
