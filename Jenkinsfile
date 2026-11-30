@@ -6,11 +6,11 @@ pipeline {
         docker { image 'node:22.23.5-alpine3.24' }
     }
 
-    // Automatic trigger: every 2 minutes Jenkins asks GitHub whether main has a new commit,
-    // and builds only if it does. "H" spreads jobs over the interval so they don't all poll at once.
-    // Jenkins registers this trigger when it runs this file, so one manual build is needed first.
+    // Automatic trigger: GitHub sends a webhook on every push (relayed by the smee container),
+    // and Jenkins checks the repo once and builds if there's a new commit. No more polling.
+    // Jenkins registers triggers when it runs this file, so the change applies after one build.
     triggers {
-        pollSCM('H/2 * * * *')
+        githubPush()
     }
 
     // Stages run in order. The first command that exits non-zero fails its stage,

@@ -100,9 +100,9 @@ _Learn the Jenkins basics: jobs, Jenkinsfile syntax, console output._
 
 _Make Jenkins react to `git push` automatically._
 
-- [ ] **2.1 SCM polling** (`pollSCM`)
-  - Concepts: how polling works and why it's wasteful at scale.
-  - Done when: a push triggers a build within the polling interval.
+- [x] ~~**2.1 SCM polling** (`pollSCM`)~~
+  - ~~Concepts: how polling works and why it's wasteful at scale.~~
+  - ~~Done when: a push triggers a build within the polling interval.~~
 
 - [ ] **2.2 GitHub webhooks through a tunnel**
   - Jenkins is on `localhost`, so we relay GitHub webhooks with a **smee.io** client container (outbound-only, so Jenkins is never exposed to the internet).

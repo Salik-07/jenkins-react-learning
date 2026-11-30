@@ -25,15 +25,15 @@ npm run build         # type-check + production build into dist/
 
 ## Jenkins (local, in Docker)
 
-Requires Docker Desktop.
+Requires Docker Desktop. First copy `.env.example` to `.env` and set `SMEE_URL` to your own channel from https://smee.io/new.
 
 ```bash
-docker compose up -d --build   # build the image and start Jenkins at http://localhost:8080
+docker compose up -d --build   # build the images, start Jenkins at http://localhost:8080 and the smee relay
 docker compose logs -f jenkins # follow the Jenkins log
 docker compose down            # stop it (jobs, plugins and users are kept in the volume)
 ```
 
-Builds start automatically: Jenkins polls `main` every 2 minutes and builds when it finds a new commit (see `triggers` in the [Jenkinsfile](Jenkinsfile)).
+Builds start automatically: GitHub sends a webhook on every push, the `smee` container relays it to Jenkins, and Jenkins builds the new commit (see `triggers` in the [Jenkinsfile](Jenkinsfile)).
 
 ## Docs
 

@@ -22,5 +22,24 @@ services:
     group_add:
       - '0'
 
+  # Relays GitHub webhooks to Jenkins: GitHub → smee.io channel → this client → Jenkins.
+  # Outbound only: no published ports, so Jenkins is never reachable from the internet.
+  smee:
+    build: ./smee
+    image: local/smee-client:5.0.0
+    container_name: smee
+    restart: unless-stopped
+    # SMEE_URL comes from .env (gitignored; template in .env.example). Compose stops with
+    # this message if it's missing. 'jenkins' is the service name on the Compose network.
+    # Why '?via=smee': smee-client strips a trailing '/', and Jenkins answers a POST to
+    # /github-webhook with a redirect that turns it into a GET (405). The query keeps the '/'.
+    command:
+      - --url
+      - ${SMEE_URL:?Set SMEE_URL in .env (copy .env.example)}
+      - --target
+      - http://jenkins:8080/github-webhook/?via=smee
+    depends_on:
+      - jenkins
+
 volumes:
   jenkins_home:
