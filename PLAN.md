@@ -90,9 +90,9 @@ _Learn the Jenkins basics: jobs, Jenkinsfile syntax, console output._
   - ~~Concepts: `npm ci` vs `npm install`; fail-fast behaviour; exit codes decide pass/fail.~~
   - ~~Done when: a lint error you introduce on purpose turns the build red at the right stage.~~
 
-- [ ] **1.6 Debugging & navigating builds**
-  - Console output, Pipeline Graph View, **Replay**, **Restart from stage**, build history, the workspace browser.
-  - Done when: you've fixed a failed build using Replay without pushing a commit.
+- [x] ~~**1.6 Debugging & navigating builds**~~
+  - ~~Console output, Pipeline Graph View, **Replay**, **Restart from stage**, build history, the workspace browser.~~
+  - ~~Done when: you've fixed a failed build using Replay without pushing a commit.~~
 
 ---
 

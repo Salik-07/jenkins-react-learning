@@ -6,6 +6,13 @@ pipeline {
         docker { image 'node:22.23.5-alpine3.24' }
     }
 
+    // Automatic trigger: every 2 minutes Jenkins asks GitHub whether main has a new commit,
+    // and builds only if it does. "H" spreads jobs over the interval so they don't all poll at once.
+    // Jenkins registers this trigger when it runs this file, so one manual build is needed first.
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
     // Stages run in order. The first command that exits non-zero fails its stage,
     // and every stage after it is skipped (fail fast).
     stages {
