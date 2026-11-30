@@ -305,7 +305,7 @@
 
   <div class="meta">
     <div><b>Jenkins CI/CD Learning Plan</b>Living document</div>
-    <div><b>Pipeline as of</b>Task 2.2 · build #14</div>
+    <div><b>Pipeline as of</b>Task 2.3 · Multibranch</div>
     <div><b>Level</b>Beginner</div>
   </div>
 </div>
@@ -315,22 +315,24 @@
   <h2>What's inside</h2>
   <div class="toc">
     <div><span class="n">01</span><span class="t">The big picture</span><span class="d">every part, one diagram</span></div>
-    <div><span class="n">02</span><span class="t">What starts a build</span><span class="d">webhook now, polling before</span></div>
+    <div><span class="n">02</span><span class="t">What starts a build</span><span class="d">branch events now; webhook and polling before</span></div>
     <div><span class="n">03</span><span class="t">Webhooks through smee</span><span class="d">what smee is, every file, every hop</span></div>
     <div><span class="n">04</span><span class="t">Example: Stripe + Node.js</span><span class="d">the same relay idea, outside Jenkins</span></div>
-    <div><span class="n">05</span><span class="t">One build, step by step</span><span class="d">push to result</span></div>
-    <div><span class="n">06</span><span class="t">The container lifecycle</span><span class="d">up at start, removed at end</span></div>
-    <div><span class="n">07</span><span class="t">Image vs container</span><span class="d">downloaded once, run every build</span></div>
-    <div><span class="n">08</span><span class="t">The real build log, annotated</span><span class="d">build #14</span></div>
-    <div><span class="n">09</span><span class="t">Where everything lives</span><span class="d">and what survives</span></div>
-    <div><span class="n">10</span><span class="t">The Jenkinsfile today</span><span class="d">the recipe</span></div>
-    <div><span class="n">11</span><span class="t">When a build fails</span><span class="d">Replay, Restart from stage</span></div>
-    <div><span class="n">12</span><span class="t">How the pipeline grows</span><span class="d">done and coming next</span></div>
-    <div><span class="n">13</span><span class="t">Key takeaways</span><span class="d"></span></div>
+    <div><span class="n">05</span><span class="t">Multibranch Pipeline</span><span class="d">one job per branch, main-only stages</span></div>
+    <div><span class="n">06</span><span class="t">One build, step by step</span><span class="d">push to result</span></div>
+    <div><span class="n">07</span><span class="t">The container lifecycle</span><span class="d">up at start, removed at end</span></div>
+    <div><span class="n">08</span><span class="t">Image vs container</span><span class="d">downloaded once, run every build</span></div>
+    <div><span class="n">09</span><span class="t">The real build log, annotated</span><span class="d">a branch build</span></div>
+    <div><span class="n">10</span><span class="t">Where everything lives</span><span class="d">and what survives</span></div>
+    <div><span class="n">11</span><span class="t">The Jenkinsfile today</span><span class="d">and the two versions before it</span></div>
+    <div><span class="n">12</span><span class="t">When a build fails</span><span class="d">Replay, Restart from stage</span></div>
+    <div><span class="n">13</span><span class="t">The plugins behind it</span><span class="d">what each one does and why</span></div>
+    <div><span class="n">14</span><span class="t">How the pipeline grows</span><span class="d">done and coming next</span></div>
+    <div><span class="n">15</span><span class="t">Key takeaways</span><span class="d"></span></div>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">How to use this document</span>
-      <p>This is the <b>map</b> of our pipeline. The task-by-task notes (guide 05) record how we got here; this one shows the flow as it works <b>today</b>. When a task changes the pipeline, this document is updated and section 12 records the change.</p>
+      <p>This is the <b>map</b> of our pipeline. The task-by-task notes (guide 05) record how we got here; this one shows the flow as it works <b>today</b>. When a task changes the pipeline, this document is updated and section 14 records the change.</p>
     </div>
   </div>
 </section>
@@ -342,18 +344,23 @@
   <table>
     <tr><th style="width:24%">Part</th><th>Its job in the flow</th></tr>
     <tr><td><b>Your laptop</b></td><td>Where code changes; <code>git push</code> sends them to GitHub. That&#39;s all: the webhook starts the build. <b>Build Now</b> is optional.</td></tr>
-    <tr><td><b>GitHub</b></td><td>Holds the code <b>and the pipeline</b> (<code>Jenkinsfile</code>). Private, so Jenkins needs a token. Sends a <b>webhook</b> on every push.</td></tr>
+    <tr><td><b>GitHub</b></td><td>Holds the code <b>and the pipeline</b> (a <code>Jenkinsfile</code> on every branch). Private, so Jenkins needs a token. Sends a <b>webhook</b> on every push.</td></tr>
     <tr><td><b>smee.io + smee container</b></td><td>The relay: smee.io receives the webhook, the smee container (connected out to it) passes it to Jenkins (section 03).</td></tr>
-    <tr><td><b>Jenkins container</b></td><td>The controller: reads the Jenkinsfile, clones the repo, drives every step, decides pass/fail, keeps the log.</td></tr>
+    <tr><td><b>Jenkins container</b></td><td>The controller: reads the Jenkinsfile, clones the repo, drives every step, decides pass/fail, keeps the log. Since task 2.3 it runs a <b>Multibranch Pipeline</b>: one job per branch.</td></tr>
     <tr><td><b>Docker Engine</b></td><td>Starts and removes containers when Jenkins asks through <code>docker.sock</code>.</td></tr>
     <tr><td><b>Node container</b></td><td>Gives the build its tools (Node, npm). Lives only while the build runs.</td></tr>
     <tr><td><b><code>jenkins_home</code> volume</b></td><td>Jenkins' storage: jobs, credentials, logs and the <b>workspace</b> both containers share.</td></tr>
   </table>
   <figure>
-<svg viewBox="0 0 660 424"><defs><marker id="n1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="n1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="n1p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker><marker id="n1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker></defs><rect x="6" y="122" width="648" height="296" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6 4"/><text x="640" y="410" text-anchor="end" class="d-cap" style="fill:#64748b">DOCKER DESKTOP · LINUX VM</text><rect x="10" y="20" width="150" height="60" rx="10" fill="#fff" stroke="#475569" stroke-width="1.6"/><text x="85.0" y="46.0" text-anchor="middle" class="d-title" style="">Your laptop</text><text x="85.0" y="62.0" text-anchor="middle" class="d-small" style="">edit · commit · push</text><rect x="230" y="20" width="170" height="60" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/><text x="315.0" y="46.0" text-anchor="middle" class="d-title" style="">GitHub (private)</text><text x="315.0" y="62.0" text-anchor="middle" class="d-mono" style="font-size:9.5px">main · Jenkinsfile</text><rect x="476" y="20" width="170" height="60" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="561.0" y="46.0" text-anchor="middle" class="d-title" style="">smee.io channel</text><text x="561.0" y="62.0" text-anchor="middle" class="d-small" style="">public webhook relay</text><line x1="162" y1="50" x2="226" y2="50" stroke="#475569" stroke-width="1.8" marker-end="url(#n1g)"/><text x="194" y="42" text-anchor="middle" class="d-text" style="">git push</text><line x1="402" y1="50" x2="472" y2="50" stroke="#d97706" stroke-width="1.8" marker-end="url(#n1a)"/><text x="437" y="42" text-anchor="middle" class="d-text" style="">webhook</text><line x1="560" y1="82" x2="560" y2="136" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#n1p)"/><text x="568" y="100" text-anchor="start" class="d-small" style="fill:#0f172a">events, down the</text><text x="568" y="112" text-anchor="start" class="d-small" style="">line it opened</text><rect x="476" y="140" width="170" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/><text x="561.0" y="162.0" text-anchor="middle" class="d-title" style="">smee container</text><text x="561.0" y="178.0" text-anchor="middle" class="d-mono" style="font-size:9.5px">smee-client 5.0.0</text><rect x="24" y="150" width="200" height="100" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/><text x="124.0" y="180.0" text-anchor="middle" class="d-title" style="">Jenkins container</text><text x="124.0" y="196.0" text-anchor="middle" class="d-small" style="">controller + executor</text><text x="124.0" y="212.0" text-anchor="middle" class="d-mono" style="font-size:9.5px">/github-webhook/</text><text x="124.0" y="228.0" text-anchor="middle" class="d-small" style="">has git, no Node</text><line x1="474" y1="168" x2="228" y2="176" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#n1p)"/><text x="350" y="160" text-anchor="middle" class="d-mono" style="font-size:9px">POST /github-webhook/</text><text x="350" y="190" text-anchor="middle" class="d-small" style="">on the Compose network</text><line x1="60" y1="82" x2="60" y2="146" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#n1g)"/><text x="68" y="104" text-anchor="start" class="d-text" style="">Build Now</text><text x="68" y="116" text-anchor="start" class="d-small" style="">optional</text><line x1="290" y1="82" x2="194" y2="146" stroke="#d97706" stroke-width="1.8" marker-end="url(#n1a)"/><text x="282" y="100" text-anchor="start" class="d-text" style="">Jenkinsfile + clone</text><text x="282" y="112" text-anchor="start" class="d-small" style="">token: credential github-pat</text><rect x="476" y="236" width="170" height="48" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/><text x="561.0" y="256.0" text-anchor="middle" class="d-title" style="">Docker Engine</text><text x="561.0" y="272.0" text-anchor="middle" class="d-small" style="">runs all containers</text><line x1="226" y1="212" x2="472" y2="256" stroke="#2563eb" stroke-width="1.8" marker-end="url(#n1b)"/><text x="350" y="222" text-anchor="middle" class="d-text" style="">docker run via docker.sock</text><line x1="561" y1="286" x2="561" y2="316" stroke="#2563eb" stroke-width="1.8" marker-end="url(#n1b)"/><text x="569" y="305" text-anchor="start" class="d-small" style="">starts</text><rect x="430" y="320" width="216" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/><text x="538.0" y="345.0" text-anchor="middle" class="d-mono" style="font-weight:700">node:22.23.5-alpine3.24</text><text x="538.0" y="361.0" text-anchor="middle" class="d-small" style="">throwaway build container</text><text x="538.0" y="377.0" text-anchor="middle" class="d-small" style="">removed when the build ends</text><line x1="226" y1="240" x2="426" y2="346" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#n1p)"/><text x="336" y="284" text-anchor="start" class="d-text" style="">docker exec: each sh step</text><line x1="124" y1="252" x2="252" y2="374" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/><line x1="430" y1="380" x2="412" y2="380" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/><rect x="248" y="362" width="164" height="36" fill="#ecfdf5"/><ellipse cx="330" cy="398" rx="82" ry="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/><rect x="248" y="362" width="164" height="36" fill="#ecfdf5"/><line x1="248" y1="362" x2="248" y2="398" stroke="#059669" stroke-width="1.6"/><line x1="412" y1="362" x2="412" y2="398" stroke="#059669" stroke-width="1.6"/><ellipse cx="330" cy="362" rx="82" ry="9" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/><text x="330" y="384" text-anchor="middle" class="d-text" style="font-weight:700">jenkins_home volume</text><text x="330" y="396" text-anchor="middle" class="d-mono" style="font-size:9px">workspace/task-tracker</text></svg>
-<figcaption><b>Figure 1.</b> The whole system today (task 2.2). A push reaches Jenkins through smee.io and the smee container; Jenkins then reads the Jenkinsfile and clones from GitHub itself, and runs the build in a Node container.</figcaption>
+<svg viewBox="0 0 660 424"><defs><marker id="m1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="m1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="m1p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker><marker id="m1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker></defs><rect x="6" y="122" width="648" height="296" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6 4"/><text x="640" y="410" text-anchor="end" class="d-cap" style="fill:#64748b">DOCKER DESKTOP · LINUX VM</text><rect x="10" y="20" width="150" height="60" rx="10" fill="#fff" stroke="#475569" stroke-width="1.6"/><text x="85.0" y="46.0" text-anchor="middle" class="d-title" style="">Your laptop</text><text x="85.0" y="62.0" text-anchor="middle" class="d-small" style="">edit · commit · push</text><rect x="230" y="20" width="170" height="60" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/><text x="315.0" y="46.0" text-anchor="middle" class="d-title" style="">GitHub (private)</text><text x="315.0" y="62.0" text-anchor="middle" class="d-small" style="">main + feature/* branches</text><rect x="476" y="20" width="170" height="60" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="561.0" y="46.0" text-anchor="middle" class="d-title" style="">smee.io channel</text><text x="561.0" y="62.0" text-anchor="middle" class="d-small" style="">public webhook relay</text><line x1="162" y1="50" x2="226" y2="50" stroke="#475569" stroke-width="1.8" marker-end="url(#m1g)"/><text x="194" y="42" text-anchor="middle" class="d-text" style="">git push</text><line x1="402" y1="50" x2="472" y2="50" stroke="#d97706" stroke-width="1.8" marker-end="url(#m1a)"/><text x="437" y="42" text-anchor="middle" class="d-text" style="">webhook</text><line x1="560" y1="82" x2="560" y2="136" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#m1p)"/><text x="568" y="100" text-anchor="start" class="d-small" style="fill:#0f172a">events, down the</text><text x="568" y="112" text-anchor="start" class="d-small" style="">line it opened</text><rect x="476" y="140" width="170" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/><text x="561.0" y="162.0" text-anchor="middle" class="d-title" style="">smee container</text><text x="561.0" y="178.0" text-anchor="middle" class="d-mono" style="font-size:9.5px">smee-client 5.0.0</text><rect x="24" y="150" width="200" height="100" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/><text x="124.0" y="180.0" text-anchor="middle" class="d-title" style="">Jenkins container</text><text x="124.0" y="196.0" text-anchor="middle" class="d-mono" style="font-size:9px;font-weight:700">task-tracker-multibranch</text><text x="124.0" y="212.0" text-anchor="middle" class="d-mono" style="font-size:9.5px">/github-webhook/</text><text x="124.0" y="228.0" text-anchor="middle" class="d-small" style="">one job per branch</text><line x1="474" y1="168" x2="228" y2="176" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#m1p)"/><text x="350" y="160" text-anchor="middle" class="d-mono" style="font-size:9px">POST /github-webhook/</text><text x="350" y="190" text-anchor="middle" class="d-small" style="">on the Compose network</text><line x1="60" y1="82" x2="60" y2="146" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#m1g)"/><text x="68" y="104" text-anchor="start" class="d-text" style="">Build Now</text><text x="68" y="116" text-anchor="start" class="d-small" style="">optional</text><line x1="290" y1="82" x2="194" y2="146" stroke="#d97706" stroke-width="1.8" marker-end="url(#m1a)"/><text x="282" y="100" text-anchor="start" class="d-text" style="">API + Jenkinsfile + clone</text><text x="282" y="112" text-anchor="start" class="d-small" style="">per branch · credential github-pat</text><rect x="476" y="236" width="170" height="48" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/><text x="561.0" y="256.0" text-anchor="middle" class="d-title" style="">Docker Engine</text><text x="561.0" y="272.0" text-anchor="middle" class="d-small" style="">runs all containers</text><line x1="226" y1="212" x2="472" y2="256" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m1b)"/><text x="350" y="222" text-anchor="middle" class="d-text" style="">docker run via docker.sock</text><line x1="561" y1="286" x2="561" y2="316" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m1b)"/><text x="569" y="305" text-anchor="start" class="d-small" style="">starts</text><rect x="430" y="320" width="216" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/><text x="538.0" y="345.0" text-anchor="middle" class="d-mono" style="font-weight:700">node:22.23.5-alpine3.24</text><text x="538.0" y="361.0" text-anchor="middle" class="d-small" style="">throwaway build container</text><text x="538.0" y="377.0" text-anchor="middle" class="d-small" style="">removed when the build ends</text><line x1="226" y1="240" x2="426" y2="346" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#m1p)"/><text x="336" y="284" text-anchor="start" class="d-text" style="">docker exec: each sh step</text><line x1="124" y1="252" x2="252" y2="374" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/><line x1="430" y1="380" x2="412" y2="380" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/><rect x="248" y="362" width="164" height="36" fill="#ecfdf5"/><ellipse cx="330" cy="398" rx="82" ry="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/><rect x="248" y="362" width="164" height="36" fill="#ecfdf5"/><line x1="248" y1="362" x2="248" y2="398" stroke="#059669" stroke-width="1.6"/><line x1="412" y1="362" x2="412" y2="398" stroke="#059669" stroke-width="1.6"/><ellipse cx="330" cy="362" rx="82" ry="9" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/><text x="330" y="384" text-anchor="middle" class="d-text" style="font-weight:700">jenkins_home volume</text><text x="330" y="396" text-anchor="middle" class="d-mono" style="font-size:9px">a workspace per branch</text></svg>
+<figcaption><b>Figure 1.</b> The whole system today (task 2.3). Same parts as in task 2.2; what changed is inside Jenkins: a <b>Multibranch Pipeline</b> with one job per branch, each with its own workspace. The webhook goes to the branch source, which builds the branch that changed (section 05).</figcaption>
 </figure>
-  <h3>Before: with polling (task 2.1)</h3>
+  <h3>Before: one job for main, with a webhook (task 2.2)</h3>
+  <figure>
+<svg viewBox="0 0 660 424"><defs><marker id="n1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="n1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="n1p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker><marker id="n1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker></defs><rect x="6" y="122" width="648" height="296" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6 4"/><text x="640" y="410" text-anchor="end" class="d-cap" style="fill:#64748b">DOCKER DESKTOP · LINUX VM</text><rect x="10" y="20" width="150" height="60" rx="10" fill="#fff" stroke="#475569" stroke-width="1.6"/><text x="85.0" y="46.0" text-anchor="middle" class="d-title" style="">Your laptop</text><text x="85.0" y="62.0" text-anchor="middle" class="d-small" style="">edit · commit · push</text><rect x="230" y="20" width="170" height="60" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/><text x="315.0" y="46.0" text-anchor="middle" class="d-title" style="">GitHub (private)</text><text x="315.0" y="62.0" text-anchor="middle" class="d-mono" style="font-size:9.5px">main · Jenkinsfile</text><rect x="476" y="20" width="170" height="60" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="561.0" y="46.0" text-anchor="middle" class="d-title" style="">smee.io channel</text><text x="561.0" y="62.0" text-anchor="middle" class="d-small" style="">public webhook relay</text><line x1="162" y1="50" x2="226" y2="50" stroke="#475569" stroke-width="1.8" marker-end="url(#n1g)"/><text x="194" y="42" text-anchor="middle" class="d-text" style="">git push</text><line x1="402" y1="50" x2="472" y2="50" stroke="#d97706" stroke-width="1.8" marker-end="url(#n1a)"/><text x="437" y="42" text-anchor="middle" class="d-text" style="">webhook</text><line x1="560" y1="82" x2="560" y2="136" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#n1p)"/><text x="568" y="100" text-anchor="start" class="d-small" style="fill:#0f172a">events, down the</text><text x="568" y="112" text-anchor="start" class="d-small" style="">line it opened</text><rect x="476" y="140" width="170" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/><text x="561.0" y="162.0" text-anchor="middle" class="d-title" style="">smee container</text><text x="561.0" y="178.0" text-anchor="middle" class="d-mono" style="font-size:9.5px">smee-client 5.0.0</text><rect x="24" y="150" width="200" height="100" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/><text x="124.0" y="180.0" text-anchor="middle" class="d-title" style="">Jenkins container</text><text x="124.0" y="196.0" text-anchor="middle" class="d-small" style="">controller + executor</text><text x="124.0" y="212.0" text-anchor="middle" class="d-mono" style="font-size:9.5px">/github-webhook/</text><text x="124.0" y="228.0" text-anchor="middle" class="d-small" style="">has git, no Node</text><line x1="474" y1="168" x2="228" y2="176" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#n1p)"/><text x="350" y="160" text-anchor="middle" class="d-mono" style="font-size:9px">POST /github-webhook/</text><text x="350" y="190" text-anchor="middle" class="d-small" style="">on the Compose network</text><line x1="60" y1="82" x2="60" y2="146" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#n1g)"/><text x="68" y="104" text-anchor="start" class="d-text" style="">Build Now</text><text x="68" y="116" text-anchor="start" class="d-small" style="">optional</text><line x1="290" y1="82" x2="194" y2="146" stroke="#d97706" stroke-width="1.8" marker-end="url(#n1a)"/><text x="282" y="100" text-anchor="start" class="d-text" style="">Jenkinsfile + clone</text><text x="282" y="112" text-anchor="start" class="d-small" style="">token: credential github-pat</text><rect x="476" y="236" width="170" height="48" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/><text x="561.0" y="256.0" text-anchor="middle" class="d-title" style="">Docker Engine</text><text x="561.0" y="272.0" text-anchor="middle" class="d-small" style="">runs all containers</text><line x1="226" y1="212" x2="472" y2="256" stroke="#2563eb" stroke-width="1.8" marker-end="url(#n1b)"/><text x="350" y="222" text-anchor="middle" class="d-text" style="">docker run via docker.sock</text><line x1="561" y1="286" x2="561" y2="316" stroke="#2563eb" stroke-width="1.8" marker-end="url(#n1b)"/><text x="569" y="305" text-anchor="start" class="d-small" style="">starts</text><rect x="430" y="320" width="216" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/><text x="538.0" y="345.0" text-anchor="middle" class="d-mono" style="font-weight:700">node:22.23.5-alpine3.24</text><text x="538.0" y="361.0" text-anchor="middle" class="d-small" style="">throwaway build container</text><text x="538.0" y="377.0" text-anchor="middle" class="d-small" style="">removed when the build ends</text><line x1="226" y1="240" x2="426" y2="346" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#n1p)"/><text x="336" y="284" text-anchor="start" class="d-text" style="">docker exec: each sh step</text><line x1="124" y1="252" x2="252" y2="374" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/><line x1="430" y1="380" x2="412" y2="380" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/><rect x="248" y="362" width="164" height="36" fill="#ecfdf5"/><ellipse cx="330" cy="398" rx="82" ry="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/><rect x="248" y="362" width="164" height="36" fill="#ecfdf5"/><line x1="248" y1="362" x2="248" y2="398" stroke="#059669" stroke-width="1.6"/><line x1="412" y1="362" x2="412" y2="398" stroke="#059669" stroke-width="1.6"/><ellipse cx="330" cy="362" rx="82" ry="9" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/><text x="330" y="384" text-anchor="middle" class="d-text" style="font-weight:700">jenkins_home volume</text><text x="330" y="396" text-anchor="middle" class="d-mono" style="font-size:9px">workspace/task-tracker</text></svg>
+<figcaption><b>Figure 2.</b> Task 2.2: one job, <code>task-tracker</code>, that built only <code>main</code>. A push reached Jenkins through smee.io and the smee container, and <code>githubPush()</code> started the job.</figcaption>
+</figure>
+  <h3>Before that: with polling (task 2.1)</h3>
   <figure>
     <svg viewBox="0 0 660 380">
       <defs>
@@ -422,18 +429,54 @@
       <text x="330" y="326" text-anchor="middle" class="d-text" style="font-weight:700">jenkins_home volume</text>
       <text x="330" y="340" text-anchor="middle" class="d-mono" style="font-size:9px">workspace/task-tracker</text>
     </svg>
-    <figcaption><b>Figure 2.</b> Before task 2.2: the same system with polling (task 2.1). Jenkins asked GitHub every 2 minutes and there was no smee. Then and now, Jenkins never talks to Node directly: it goes through the Docker Engine, and both containers share the workspace through the volume.</figcaption>
+    <figcaption><b>Figure 3.</b> Before task 2.2: the same system with polling (task 2.1). Jenkins asked GitHub every 2 minutes and there was no smee. Then and now, Jenkins never talks to Node directly: it goes through the Docker Engine, and both containers share the workspace through the volume.</figcaption>
   </figure>
 </section>
 
 <!-- ======================= 02 WHAT STARTS A BUILD ======================= -->
-<section>
+<section class="page-break">
   <h2><span class="num">02</span>What starts a build</h2>
-  <p class="lede">Nobody clicks Build Now. Since task 2.2, <b>GitHub tells Jenkins</b> on every push (a <b>webhook</b>, relayed by smee, section 03). Jenkins then checks Git once and builds a commit it hasn&#39;t built. Before that, in task 2.1, Jenkins <b>asked</b> every 2 minutes (polling); that part is kept below for comparison.</p>
-  <h3>Now: a webhook (task 2.2)</h3>
+  <p class="lede">Nobody clicks Build Now. GitHub tells Jenkins on every push (a <b>webhook</b>, relayed by smee, section 03). Since task 2.3 the event goes to the Multibranch Pipeline&#39;s <b>branch source</b>, which builds the branch that changed, and creates a job first if the branch is new. Below it: the webhook to one job (task 2.2) and polling (task 2.1), kept for comparison.</p>
+  <h3>Now: the branch source gets the webhook (task 2.3)</h3>
+  <figure>
+<svg viewBox="0 0 660 214"><defs><marker id="w3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+<rect x="4" y="20" width="108" height="48" rx="10" fill="#fff" stroke="#475569" stroke-width="1.7"/><text x="58" y="40" text-anchor="middle" class="d-title" style="font-size:11.5px">git push</text><text x="58" y="56" text-anchor="middle" class="d-small">18:36:50</text>
+<rect x="139" y="20" width="108" height="48" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="193" y="40" text-anchor="middle" class="d-title" style="font-size:11.5px">event at Jenkins</text><text x="193" y="56" text-anchor="middle" class="d-small">18:36:59</text>
+<rect x="274" y="20" width="108" height="48" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="328" y="40" text-anchor="middle" class="d-title" style="font-size:11.5px">new job created</text><text x="328" y="56" text-anchor="middle" class="d-small">18:37:02</text>
+<rect x="409" y="20" width="108" height="48" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="463" y="40" text-anchor="middle" class="d-title" style="font-size:11.5px">build #1 starts</text><text x="463" y="56" text-anchor="middle" class="d-small">18:37:10</text>
+<rect x="544" y="20" width="108" height="48" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="598" y="40" text-anchor="middle" class="d-title" style="font-size:11.5px">SUCCESS</text><text x="598" y="56" text-anchor="middle" class="d-small">18:38:18</text>
+<line x1="114" y1="44" x2="137" y2="44" stroke="#475569" stroke-width="1.8" marker-end="url(#w3)"/><text x="125" y="36" text-anchor="middle" class="d-small" style="font-size:8.5px;font-weight:700;fill:#0f172a">+9 s</text>
+<line x1="249" y1="44" x2="272" y2="44" stroke="#475569" stroke-width="1.8" marker-end="url(#w3)"/><text x="260" y="36" text-anchor="middle" class="d-small" style="font-size:8.5px;font-weight:700;fill:#0f172a">2.8 s</text>
+<line x1="384" y1="44" x2="407" y2="44" stroke="#475569" stroke-width="1.8" marker-end="url(#w3)"/><text x="395" y="36" text-anchor="middle" class="d-small" style="font-size:8.5px;font-weight:700;fill:#0f172a">+8 s</text>
+<line x1="519" y1="44" x2="542" y2="44" stroke="#475569" stroke-width="1.8" marker-end="url(#w3)"/><text x="530" y="36" text-anchor="middle" class="d-small" style="font-size:8.5px;font-weight:700;fill:#0f172a">68 s</text>
+<text x="4" y="102" class="d-title" style="font-size:11px">From push to build start</text>
+<text x="130" y="124" text-anchor="end" class="d-text">polling (2.1)</text><rect x="140" y="114" width="456" height="14" rx="4" fill="#fde68a"/><text x="602" y="125" class="d-text" style="font-weight:700">76 s</text>
+<text x="130" y="150" text-anchor="end" class="d-text">webhook (2.2)</text><rect x="140" y="140" width="54" height="14" rx="4" fill="#7c3aed"/><text x="200" y="151" class="d-text" style="font-weight:700">9 s</text>
+<text x="130" y="176" text-anchor="end" class="d-text">new branch (2.3)</text><rect x="140" y="166" width="120" height="14" rx="4" fill="#4f46e5"/><text x="266" y="177" class="d-text" style="font-weight:700">20 s</text>
+<text x="140" y="204" class="d-small" style="font-size:9px">GitHub took 9 s to deliver this event (1 s for build #14); creating the job took 2.8 s.</text></svg>
+<figcaption><b>Figure 4.</b> A brand-new branch in task 2.3, real times from <code>feature/multibranch-demo</code> #1 (local time). Delivery time varies from push to push; the multibranch part (scan + new job) took 2.8 s.</figcaption>
+</figure>
+  <div class="grid2">
+<pre style="font-size:7.6pt;margin:0;white-space:pre-wrap">[13:36:59 UTC] Received Push event to branch feature/multibranch-demo … CREATED event from 140.82.115.11 ⇒ https://jenkins:8080/github-webhook/<span class="m">1</span>
+Connecting to https://api.github.com using &lt;User&gt;/******<span class="m">2</span>
+  Getting remote branch feature/multibranch-demo...
+    Checking branch feature/multibranch-demo
+      ‘Jenkinsfile’ found<span class="m">3</span>
+    Met criteria
+Scheduled build for branch: feature/multibranch-demo<span class="m">4</span>
+[13:37:02 UTC] … processed in 2.8 sec</pre>
+    <div class="legend" style="margin:0;grid-template-columns:1fr">
+      <div><span class="m">1</span><span>A push that <b>created</b> a branch, from GitHub&#39;s server, through smee</span></div>
+      <div><span class="m">2</span><span>The branch source asks the <b>GitHub API</b> (not <code>git ls-remote</code>), with the same <code>github-pat</code></span></div>
+      <div><span class="m">3</span><span>The rule: only a branch with a <code>Jenkinsfile</code> gets a job</span></div>
+      <div><span class="m">4</span><span>New job <code>feature/multibranch-demo</code>, and its build #1</span></div>
+    </div>
+  </div>
+  <p style="font-size:9pt">Find it on the folder page → <b>Multibranch Pipeline Events</b> (<code>jobs/task-tracker-multibranch/indexing/events.log</code>, latest event only). A push to a branch that already has a job looks the same, with <code>UPDATED</code> instead of <code>CREATED</code>.</p>
+  <h3>Before: a webhook to one job (task 2.2)</h3>
   <figure>
 <svg viewBox="0 0 660 196"><defs><marker id="w2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs><rect x="4" y="20" width="108" height="48" rx="10" fill="#fff" stroke="#475569" stroke-width="1.7"/><text x="58.0" y="40.0" text-anchor="middle" class="d-title" style="">git push</text><text x="58.0" y="56.0" text-anchor="middle" class="d-small" style="">17:02:11</text><rect x="139" y="20" width="108" height="48" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="193.0" y="40.0" text-anchor="middle" class="d-title" style="">event at Jenkins</text><text x="193.0" y="56.0" text-anchor="middle" class="d-small" style="">17:02:12</text><rect x="274" y="20" width="108" height="48" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="328.0" y="40.0" text-anchor="middle" class="d-title" style="">one git ls-remote</text><text x="328.0" y="56.0" text-anchor="middle" class="d-small" style="">Changes found</text><rect x="409" y="20" width="108" height="48" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="463.0" y="40.0" text-anchor="middle" class="d-title" style="">Build #14 starts</text><text x="463.0" y="56.0" text-anchor="middle" class="d-small" style="">17:02:20</text><rect x="544" y="20" width="108" height="48" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="598.0" y="40.0" text-anchor="middle" class="d-title" style="">SUCCESS</text><text x="598.0" y="56.0" text-anchor="middle" class="d-small" style="">about 17:03:35</text><line x1="114" y1="44" x2="137" y2="44" stroke="#475569" stroke-width="1.8" marker-end="url(#w2)"/><text x="125" y="36" text-anchor="middle" class="d-small" style="font-size:8.5px;font-weight:700;fill:#0f172a">+1 s</text><line x1="249" y1="44" x2="272" y2="44" stroke="#475569" stroke-width="1.8" marker-end="url(#w2)"/><text x="260" y="36" text-anchor="middle" class="d-small" style="font-size:8.5px;font-weight:700;fill:#0f172a">1.2 s</text><line x1="384" y1="44" x2="407" y2="44" stroke="#475569" stroke-width="1.8" marker-end="url(#w2)"/><text x="395" y="36" text-anchor="middle" class="d-small" style="font-size:8.5px;font-weight:700;fill:#0f172a">+7 s</text><line x1="519" y1="44" x2="542" y2="44" stroke="#475569" stroke-width="1.8" marker-end="url(#w2)"/><text x="530" y="36" text-anchor="middle" class="d-small" style="font-size:8.5px;font-weight:700;fill:#0f172a">75 s</text><text x="4" y="104" text-anchor="start" class="d-title" style="font-size:11px">From push to build start</text><text x="130" y="126" text-anchor="end" class="d-text" style="">polling (2.1)</text><rect x="140" y="116" width="456" height="14" rx="4" fill="#fde68a"/><text x="602" y="127" text-anchor="start" class="d-text" style="font-weight:700">76 s</text><text x="130" y="152" text-anchor="end" class="d-text" style="">webhook (2.2)</text><rect x="140" y="142" width="54" height="14" rx="4" fill="#7c3aed"/><text x="200" y="153" text-anchor="start" class="d-text" style="font-weight:700">9 s</text><text x="140" y="180" text-anchor="start" class="d-small" style="font-size:9px">Build #11 waited for the next 2-minute check. Build #14 started as soon as GitHub sent the event.</text></svg>
-<figcaption><b>Figure 3.</b> The webhook in task 2.2, real times from build #14 (local time). The 7 s before the build starts is Jenkins&#39; quiet period (5 s by default) plus the queue.</figcaption>
+<figcaption><b>Figure 5.</b> The webhook in task 2.2, real times from build #14 (local time). The 7 s before the build starts is Jenkins&#39; quiet period (5 s by default) plus the queue.</figcaption>
 </figure>
   <div class="grid2">
 <pre style="font-size:7.6pt;margin:0;white-space:pre-wrap">Started on Nov 30, 2026, 12:02:12 PM (UTC)
@@ -450,8 +493,8 @@ Changes found<span class="m">4</span></pre>
       <div><span class="m">4</span><span>New commit → build #14</span></div>
     </div>
   </div>
-  <p style="font-size:9pt">Find it on the job page → <b>GitHub Hook Log</b> (<code>jobs/task-tracker/github-polling.log</code>, overwritten by each event). The <b>Git Polling Log</b> link is gone: the job no longer polls.</p>
-  <h3>Before: polling every 2 minutes (task 2.1)</h3>
+  <p style="font-size:9pt">In task 2.2 this was on the job page → <b>GitHub Hook Log</b> (<code>jobs/task-tracker/github-polling.log</code>, overwritten by each event). The <b>Git Polling Log</b> link is gone: the job no longer polls.</p>
+  <h3>Before that: polling every 2 minutes (task 2.1)</h3>
   <p style="font-size:9pt;margin:0 0 2mm">Every 2 minutes Jenkins <b>asked GitHub</b> which commit <code>main</code> pointed to, and built only if it hadn&#39;t built that commit yet. This is <b>SCM polling</b>.</p>
   <figure>
     <svg viewBox="0 0 660 176">
@@ -472,7 +515,7 @@ Changes found<span class="m">4</span></pre>
       <text x="10" y="158" class="d-mono" style="font-size:9.5px">git ls-remote, 1.2 s</text>
       <text x="400" y="152" class="d-small">checks keep running; they just find nothing new</text>
     </svg>
-    <figcaption><b>Figure 4.</b> Polling during task 2.1 (local time). Jenkins checks every 2 minutes whether you pushed or not. Your push waited 76 s for the next check and the build.</figcaption>
+    <figcaption><b>Figure 6.</b> Polling during task 2.1 (local time). Jenkins checks every 2 minutes whether you pushed or not. Your push waited 76 s for the next check and the build.</figcaption>
   </figure>
   <div class="grid2">
 <pre style="font-size:7.6pt;margin:0;white-space:pre-wrap">Started on Nov 30, 2026, 9:39:29 AM (UTC)
@@ -538,7 +581,7 @@ Changes found<span class="m">4</span></pre>
   </ul>
   <figure>
 <svg viewBox="0 0 660 214"><defs><marker id="fbg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="fba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="fbp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker><marker id="fbb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker><marker id="fbn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="fbr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="fbl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><text x="10" y="38" text-anchor="start" class="d-title" style="font-size:11px">Direct</text><rect x="104" y="17" width="66" height="34" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="137.0" y="38.0" text-anchor="middle" class="d-title" style="font-size:11.5px">GitHub</text><rect x="356" y="17" width="104" height="34" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="408.0" y="38.0" text-anchor="middle" class="d-title" style="font-size:11.5px">Jenkins :8080</text><line x1="172" y1="34" x2="352" y2="34" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/><path d="M256 26 L272 42 M272 26 L256 42" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><text x="264" y="21" text-anchor="middle" class="d-small" style="">bound to 127.0.0.1</text><rect x="476" y="12" width="96" height="20" rx="10" fill="#dc2626"/><text x="524" y="26" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800">IMPOSSIBLE</text><text x="476" y="46" text-anchor="start" class="d-small" style="">GitHub&#39;s servers can&#39;t reach a</text><text x="476" y="58" text-anchor="start" class="d-small" style="">port that only your PC listens on</text><text x="10" y="108" text-anchor="start" class="d-title" style="font-size:11px">Expose it</text><rect x="104" y="87" width="66" height="34" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="137.0" y="108.0" text-anchor="middle" class="d-title" style="font-size:11.5px">GitHub</text><rect x="356" y="87" width="104" height="34" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="408.0" y="108.0" text-anchor="middle" class="d-title" style="font-size:11.5px">Jenkins :8080</text><line x1="172" y1="104" x2="352" y2="104" stroke="#d97706" stroke-width="1.8" marker-end="url(#fba)"/><text x="264" y="97" text-anchor="middle" class="d-small" style="">public port to the internet</text><rect x="476" y="82" width="96" height="20" rx="10" fill="#d97706"/><text x="524" y="96" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800">RISKY</text><text x="476" y="116" text-anchor="start" class="d-small" style="">Bots scan for open Jenkins: login,</text><text x="476" y="128" text-anchor="start" class="d-small" style="">Script Console, old plugin flaws</text><text x="10" y="178" text-anchor="start" class="d-title" style="font-size:11px">smee (ours)</text><rect x="104" y="157" width="66" height="34" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="137.0" y="178.0" text-anchor="middle" class="d-title" style="font-size:11.5px">GitHub</text><rect x="186" y="157" width="72" height="34" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="222.0" y="178.0" text-anchor="middle" class="d-title" style="font-size:11.5px">smee.io</text><rect x="274" y="157" width="66" height="34" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="307.0" y="178.0" text-anchor="middle" class="d-title" style="font-size:11.5px">smee</text><rect x="356" y="157" width="104" height="34" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="408.0" y="178.0" text-anchor="middle" class="d-title" style="font-size:11.5px">Jenkins :8080</text><line x1="171" y1="174" x2="183" y2="174" stroke="#475569" stroke-width="1.8" marker-end="url(#fbg)"/><line x1="259" y1="174" x2="271" y2="174" stroke="#475569" stroke-width="1.8" marker-end="url(#fbg)"/><line x1="341" y1="174" x2="353" y2="174" stroke="#475569" stroke-width="1.8" marker-end="url(#fbg)"/><text x="222" y="152" text-anchor="middle" class="d-small" style="font-size:8.5px">internet</text><text x="366" y="152" text-anchor="middle" class="d-small" style="font-size:8.5px">your PC</text><rect x="476" y="152" width="96" height="20" rx="10" fill="#059669"/><text x="524" y="166" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800">OUR SETUP</text><text x="476" y="186" text-anchor="start" class="d-small" style="">The smee container connects OUT;</text><text x="476" y="198" text-anchor="start" class="d-small" style="">nothing on your PC accepts calls</text></svg>
-<figcaption><b>Figure 5.</b> Three ways to get a webhook to Jenkins. Our Jenkins listens only on <code>127.0.0.1</code>, so GitHub can&#39;t call it. Instead of opening a port, a small relay container on your PC fetches the events.</figcaption>
+<figcaption><b>Figure 7.</b> Three ways to get a webhook to Jenkins. Our Jenkins listens only on <code>127.0.0.1</code>, so GitHub can&#39;t call it. Instead of opening a port, a small relay container on your PC fetches the events.</figcaption>
 </figure>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">Front-end analogy</span>
@@ -555,7 +598,7 @@ Changes found<span class="m">4</span></pre>
   <h3>The whole path of one push</h3>
   <figure>
 <svg viewBox="0 0 660 400"><defs><marker id="fag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="faa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="fap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker><marker id="fab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker><marker id="fan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="far" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="fal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><rect x="4" y="4" width="652" height="114" rx="12" fill="#fffdf5" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="6 4"/><text x="14" y="112" text-anchor="start" class="d-cap" style="fill:#b45309">THE INTERNET</text><rect x="4" y="132" width="652" height="264" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="6 4"/><text x="14" y="388" text-anchor="start" class="d-cap" style="fill:#64748b">YOUR PC</text><rect x="196" y="160" width="452" height="228" rx="12" fill="#fff" stroke="#60a5fa" stroke-width="1.3" stroke-dasharray="6 4"/><text x="640" y="381" text-anchor="end" class="d-cap" style="fill:#2563eb">DOCKER DESKTOP · COMPOSE PROJECT jenkins</text><rect x="24" y="26" width="190" height="72" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="119.0" y="51.0" text-anchor="middle" class="d-title" style="font-size:11.5px">GitHub</text><text x="119.0" y="66.0" text-anchor="middle" class="d-small" style="">private repo + 1 webhook</text><text x="119.0" y="81.0" text-anchor="middle" class="d-small" style="">POSTs on every push</text><rect x="436" y="26" width="200" height="72" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="536.0" y="51.0" text-anchor="middle" class="d-title" style="font-size:11.5px">smee.io channel</text><text x="536.0" y="66.0" text-anchor="middle" class="d-mono" style="font-size:9px">smee.io/&lt;channel&gt;</text><text x="536.0" y="81.0" text-anchor="middle" class="d-small" style="">public relay service</text><rect x="20" y="176" width="160" height="56" rx="10" fill="#fff" stroke="#475569" stroke-width="1.7"/><text x="100.0" y="200.5" text-anchor="middle" class="d-title" style="font-size:11.5px">Your laptop</text><text x="100.0" y="215.5" text-anchor="middle" class="d-small" style="">edit, commit, git push</text><rect x="436" y="180" width="200" height="80" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="536.0" y="209.0" text-anchor="middle" class="d-title" style="font-size:11.5px">smee container</text><text x="536.0" y="224.0" text-anchor="middle" class="d-mono" style="font-size:9px">smee-client 5.0.0</text><text x="536.0" y="239.0" text-anchor="middle" class="d-small" style="">no ports published</text><rect x="216" y="290" width="200" height="82" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="316.0" y="312.5" text-anchor="middle" class="d-title" style="font-size:11.5px">Jenkins container</text><text x="316.0" y="327.5" text-anchor="middle" class="d-mono" style="font-size:9px">/github-webhook/</text><text x="316.0" y="342.5" text-anchor="middle" class="d-small" style="">GitHub plugin, job trigger</text><text x="316.0" y="357.5" text-anchor="middle" class="d-small" style="">listens on 127.0.0.1:8080</text><rect x="452" y="300" width="184" height="62" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="544.0" y="327.5" text-anchor="middle" class="d-title" style="font-size:11.5px">Node container</text><text x="544.0" y="342.5" text-anchor="middle" class="d-small" style="">Install, Lint, ... Build</text><line x1="100" y1="174" x2="100" y2="102" stroke="#475569" stroke-width="1.8" marker-end="url(#fag)"/><circle cx="116" cy="154" r="8" fill="#d97706"/><text x="116" y="157.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800;fill:#fff">1</text><text x="128" y="158" text-anchor="start" class="d-text" style="">git push</text><line x1="216" y1="58" x2="432" y2="58" stroke="#d97706" stroke-width="1.8" marker-end="url(#faa)"/><circle cx="232" cy="44" r="8" fill="#d97706"/><text x="232" y="47.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800;fill:#fff">2</text><text x="244" y="48" text-anchor="start" class="d-text" style="">webhook: POST + JSON</text><text x="324" y="76" text-anchor="middle" class="d-mono" style="font-size:9px">X-GitHub-Event: push</text><line x1="462" y1="178" x2="462" y2="102" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#fal)"/><rect x="372" y="138" width="84" height="28" fill="#fff" opacity=".92"/><text x="454" y="149" text-anchor="end" class="d-small" style="">connects out</text><text x="454" y="161" text-anchor="end" class="d-small" style="">and stays open</text><line x1="620" y1="102" x2="620" y2="176" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#fap)"/><rect x="486" y="138" width="128" height="28" fill="#fff" opacity=".92"/><circle cx="498" cy="150" r="8" fill="#7c3aed"/><text x="498" y="153.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800;fill:#fff">3</text><text x="510" y="148" text-anchor="start" class="d-small" style="">event pushed down</text><text x="510" y="160" text-anchor="start" class="d-small" style="">that open line</text><path d="M434 236 L316 236 L316 286" fill="none" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#fab)"/><circle cx="236" cy="224" r="8" fill="#4f46e5"/><text x="236" y="227.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800;fill:#fff">4</text><text x="248" y="228" text-anchor="start" class="d-mono" style="font-size:9px">POST /github-webhook/?via=smee</text><text x="324" y="272" text-anchor="start" class="d-small" style="font-size:8.5px">Compose network, by name</text><line x1="232" y1="288" x2="162" y2="102" stroke="#475569" stroke-width="1.8" marker-end="url(#fag)"/><circle cx="116" cy="256" r="8" fill="#475569"/><text x="116" y="259.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800;fill:#fff">5</text><text x="200" y="260" text-anchor="end" class="d-small" style="fill:#0f172a">check + clone</text><text x="200" y="272" text-anchor="end" class="d-small" style="">with github-pat</text><line x1="418" y1="331" x2="448" y2="331" stroke="#059669" stroke-width="1.8" marker-end="url(#fan)"/><circle cx="433" cy="316" r="8" fill="#059669"/><text x="433" y="319.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800;fill:#fff">6</text></svg>
-<figcaption><b>Figure 6.</b> One push, end to end. The numbers follow the event. The only line between the internet and your PC that carries events into it (3) was opened <b>from the inside</b> by the smee container.</figcaption>
+<figcaption><b>Figure 8.</b> One push, end to end. The numbers follow the event. The only line between the internet and your PC that carries events into it (3) was opened <b>from the inside</b> by the smee container.</figcaption>
 </figure>
   <table>
     <tr><th style="width:6%">#</th><th style="width:26%">Who</th><th>What happens</th></tr>
@@ -564,14 +607,14 @@ Changes found<span class="m">4</span></pre>
     <tr><td>3</td><td>smee.io → smee container</td><td>The container opened a long-lived connection to the channel when it started (it&#39;s a <code>text/event-stream</code>). smee.io sends the event down it</td></tr>
     <tr><td>4</td><td>smee container → Jenkins</td><td>Re-sends the same headers and JSON as a POST to <code>http://jenkins:8080/github-webhook/</code> on the Docker network</td></tr>
     <tr><td>5</td><td>Jenkins</td><td>The GitHub plugin finds jobs for this repo with <code>githubPush()</code>, runs one <code>git ls-remote</code>, sees a new commit, clones it</td></tr>
-    <tr><td>6</td><td>Jenkins → Node container</td><td>The usual build (sections 05 to 08)</td></tr>
+    <tr><td>6</td><td>Jenkins → Node container</td><td>The usual build (sections 06 to 09)</td></tr>
   </table>
 
 
   <h3>The same push, in time order</h3>
   <figure>
 <svg viewBox="0 0 660 404"><defs><marker id="fcg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="fca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="fcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker><marker id="fcb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker><marker id="fcn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="fcr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="fcl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><rect x="9" y="6" width="92" height="28" rx="10" fill="#fff" stroke="#475569" stroke-width="1.7"/><text x="55.0" y="24.0" text-anchor="middle" class="d-title" style="font-size:11.5px">You</text><line x1="55" y1="36" x2="55" y2="398" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="114" y="6" width="92" height="28" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="160.0" y="24.0" text-anchor="middle" class="d-title" style="font-size:11.5px">GitHub</text><line x1="160" y1="36" x2="160" y2="398" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="219" y="6" width="92" height="28" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="265.0" y="24.0" text-anchor="middle" class="d-title" style="font-size:11.5px">smee.io</text><line x1="265" y1="36" x2="265" y2="398" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="324" y="6" width="92" height="28" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="370.0" y="24.0" text-anchor="middle" class="d-title" style="font-size:11.5px">smee ctr</text><line x1="370" y1="36" x2="370" y2="398" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="434" y="6" width="92" height="28" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="480.0" y="24.0" text-anchor="middle" class="d-title" style="font-size:11.5px">Jenkins</text><line x1="480" y1="36" x2="480" y2="398" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="549" y="6" width="92" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="595.0" y="24.0" text-anchor="middle" class="d-title" style="font-size:11.5px">Node ctr</text><line x1="595" y1="36" x2="595" y2="398" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/><text x="10" y="62" text-anchor="start" class="d-small" style="font-size:8.5px">before</text><line x1="366" y1="64" x2="269" y2="64" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#fcl)"/><rect x="265.3" y="49" width="104.39999999999999" height="12" fill="#fff" opacity=".92"/><text x="317.5" y="59" text-anchor="middle" class="d-small" style="fill:#0f172a">connect, stay open</text><circle cx="14" cy="100" r="8" fill="#d97706"/><text x="14" y="103.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800;fill:#fff">1</text><line x1="59" y1="100" x2="156" y2="100" stroke="#475569" stroke-width="1.8" marker-end="url(#fcg)"/><rect x="84.3" y="85" width="46.4" height="12" fill="#fff" opacity=".92"/><text x="107.5" y="95" text-anchor="middle" class="d-small" style="fill:#0f172a">git push</text><circle cx="14" cy="132" r="8" fill="#d97706"/><text x="14" y="135.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800;fill:#fff">2</text><line x1="164" y1="132" x2="261" y2="132" stroke="#d97706" stroke-width="1.8" marker-end="url(#fca)"/><rect x="177.7" y="117" width="69.6" height="12" fill="#fff" opacity=".92"/><text x="212.5" y="127" text-anchor="middle" class="d-small" style="fill:#0f172a">POST payload</text><circle cx="14" cy="164" r="8" fill="#7c3aed"/><text x="14" y="167.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800;fill:#fff">3</text><line x1="269" y1="164" x2="366" y2="164" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#fcp)"/><rect x="303.0" y="149" width="29.0" height="12" fill="#fff" opacity=".92"/><text x="317.5" y="159" text-anchor="middle" class="d-small" style="fill:#0f172a">event</text><circle cx="14" cy="196" r="8" fill="#4f46e5"/><text x="14" y="199.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800;fill:#fff">4</text><line x1="374" y1="196" x2="476" y2="196" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#fcb)"/><rect x="364.1" y="181" width="121.8" height="12" fill="#fff" opacity=".92"/><text x="425.0" y="191" text-anchor="middle" class="d-mono" style="font-size:8.5px">POST /github-webhook/</text><rect x="424" y="210" width="112" height="34" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="480.0" y="223.5" text-anchor="middle" class="d-small" style="">repo matches a job</text><text x="480.0" y="238.5" text-anchor="middle" class="d-small" style="">with githubPush()?</text><circle cx="14" cy="268" r="8" fill="#475569"/><text x="14" y="271.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800;fill:#fff">5</text><line x1="476" y1="268" x2="164" y2="268" stroke="#475569" stroke-width="1.8" marker-end="url(#fcg)"/><rect x="221.4" y="253" width="197.2" height="12" fill="#fff" opacity=".92"/><text x="320.0" y="263" text-anchor="middle" class="d-small" style="fill:#0f172a">git ls-remote: new commit on main?</text><line x1="164" y1="294" x2="476" y2="294" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#fcl)"/><rect x="233.0" y="279" width="174.0" height="12" fill="#fff" opacity=".92"/><text x="320.0" y="289" text-anchor="middle" class="d-small" style="fill:#0f172a">yes: a SHA it hasn&#39;t built</text><line x1="476" y1="320" x2="164" y2="320" stroke="#475569" stroke-width="1.8" marker-end="url(#fcg)"/><rect x="247.5" y="305" width="145.0" height="12" fill="#fff" opacity=".92"/><text x="320.0" y="315" text-anchor="middle" class="d-small" style="fill:#0f172a">fetch + checkout that SHA</text><circle cx="14" cy="352" r="8" fill="#059669"/><text x="14" y="355.5" text-anchor="middle" class="d-white" style="font-size:9.5px;font-weight:800;fill:#fff">6</text><line x1="484" y1="352" x2="591" y2="352" stroke="#059669" stroke-width="1.8" marker-end="url(#fcn)"/><rect x="485.3" y="337" width="104.39999999999999" height="12" fill="#fff" opacity=".92"/><text x="537.5" y="347" text-anchor="middle" class="d-small" style="fill:#0f172a">docker run, stages</text><line x1="591" y1="382" x2="484" y2="382" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#fcl)"/><rect x="482.4" y="367" width="110.2" height="12" fill="#fff" opacity=".92"/><text x="537.5" y="377" text-anchor="middle" class="d-small" style="fill:#0f172a">exit codes: SUCCESS</text></svg>
-<figcaption><b>Figure 7.</b> The same push as a timeline (read top to bottom). Step 4 is where polling used to be: Jenkins still runs one <code>git ls-remote</code>, but only because GitHub said something happened.</figcaption>
+<figcaption><b>Figure 9.</b> The same push as a timeline (read top to bottom). Step 4 is where polling used to be: Jenkins still runs one <code>git ls-remote</code>, but only because GitHub said something happened.</figcaption>
 </figure>
 
   <h3>Which file does what</h3>
@@ -586,7 +629,7 @@ Changes found<span class="m">4</span></pre>
   </table>
   <figure>
 <svg viewBox="0 0 660 206"><defs><marker id="fdg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="fda" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="fdp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker><marker id="fdb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker><marker id="fdn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="fdr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="fdl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><rect x="10" y="18" width="170" height="60" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/><text x="95.0" y="37.0" text-anchor="middle" class="d-mono" style="font-size:9px"><tspan style="font-weight:700">.env</tspan></text><text x="95.0" y="52.0" text-anchor="middle" class="d-mono" style="font-size:9px">SMEE_URL=https://smee.io/...</text><text x="95.0" y="67.0" text-anchor="middle" class="d-small" style="">only on your PC (gitignored)</text><rect x="245" y="18" width="190" height="60" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/><text x="340.0" y="37.0" text-anchor="middle" class="d-mono" style="font-size:9px"><tspan style="font-weight:700">docker-compose.yml</tspan></text><text x="340.0" y="52.0" text-anchor="middle" class="d-small" style="">service smee:</text><text x="340.0" y="67.0" text-anchor="middle" class="d-small" style="">build, command, restart</text><rect x="500" y="18" width="150" height="60" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/><text x="575.0" y="37.0" text-anchor="middle" class="d-mono" style="font-size:9px"><tspan style="font-weight:700">smee/Dockerfile</tspan></text><text x="575.0" y="52.0" text-anchor="middle" class="d-small" style="">Node 22 image</text><text x="575.0" y="67.0" text-anchor="middle" class="d-small" style="">+ smee-client 5.0.0</text><rect x="500" y="128" width="150" height="60" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7"/><text x="575.0" y="147.0" text-anchor="middle" class="d-title" style="font-size:11.5px">Image</text><text x="575.0" y="162.0" text-anchor="middle" class="d-mono" style="font-size:9px">local/smee-client:5.0.0</text><text x="575.0" y="177.0" text-anchor="middle" class="d-small" style="">built once, cached</text><rect x="245" y="128" width="190" height="60" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="340.0" y="147.0" text-anchor="middle" class="d-title" style="font-size:11.5px">Container smee</text><text x="340.0" y="162.0" text-anchor="middle" class="d-mono" style="font-size:9px">smee --url ... --target ...</text><text x="340.0" y="177.0" text-anchor="middle" class="d-small" style="">restart: unless-stopped</text><rect x="10" y="128" width="170" height="60" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="95.0" y="154.5" text-anchor="middle" class="d-title" style="font-size:11.5px">Jenkins</text><text x="95.0" y="169.5" text-anchor="middle" class="d-mono" style="font-size:9px">/github-webhook/?via=smee</text><line x1="182" y1="48" x2="241" y2="48" stroke="#475569" stroke-width="1.8" marker-end="url(#fdg)"/><text x="212" y="40" text-anchor="middle" class="d-mono" style="font-size:9px">${SMEE_URL}</text><line x1="437" y1="48" x2="496" y2="48" stroke="#475569" stroke-width="1.8" marker-end="url(#fdg)"/><text x="467" y="40" text-anchor="middle" class="d-mono" style="font-size:9px">build:</text><line x1="575" y1="80" x2="575" y2="124" stroke="#475569" stroke-width="1.8" marker-end="url(#fdg)"/><text x="583" y="100" text-anchor="start" class="d-small" style="font-size:8.5px">compose build</text><text x="583" y="111" text-anchor="start" class="d-small" style="font-size:8.5px">(first up --build)</text><line x1="498" y1="158" x2="439" y2="158" stroke="#475569" stroke-width="1.8" marker-end="url(#fdg)"/><text x="468" y="150" text-anchor="middle" class="d-small" style="font-size:8.5px">compose up</text><line x1="243" y1="158" x2="184" y2="158" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#fdp)"/><text x="213" y="150" text-anchor="middle" class="d-small" style="font-size:8.5px">each event</text><line x1="340" y1="80" x2="340" y2="124" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#fdl)"/><text x="348" y="100" text-anchor="start" class="d-small" style="font-size:8.5px">args + settings</text><text x="348" y="111" text-anchor="start" class="d-small" style="font-size:8.5px">for the container</text><text x="95" y="94" text-anchor="middle" class="d-small" style="font-size:8.5px">.env.example (in Git) = the template</text></svg>
-<figcaption><b>Figure 8.</b> How the files become a running relay. <code>docker compose up -d --build</code> reads <code>.env</code>, builds the image from <code>smee/Dockerfile</code>, then starts the container with the arguments from <code>docker-compose.yml</code>.</figcaption>
+<figcaption><b>Figure 10.</b> How the files become a running relay. <code>docker compose up -d --build</code> reads <code>.env</code>, builds the image from <code>smee/Dockerfile</code>, then starts the container with the arguments from <code>docker-compose.yml</code>.</figcaption>
 </figure>
 
   <h3>smee/Dockerfile: the relay image</h3>
@@ -624,7 +667,7 @@ Changes found<span class="m">4</span></pre>
     <div><span class="m">2</span><span>Comes back by itself after a Docker Desktop restart, like Jenkins</span></div>
     <div><span class="m">3</span><span>Added after the ENTRYPOINT: the container runs <code>smee --url … --target …</code></span></div>
     <div><span class="m">4</span><span>Read from <code>.env</code>. <code>:?</code> means "stop with this message if it&#39;s missing"</span></div>
-    <div><span class="m">5</span><span><code>jenkins</code> is the <b>service name</b>; Compose&#39;s network turns it into the Jenkins container&#39;s address. <code>?via=smee</code>: Figure 10</span></div>
+    <div><span class="m">5</span><span><code>jenkins</code> is the <b>service name</b>; Compose&#39;s network turns it into the Jenkins container&#39;s address. <code>?via=smee</code>: Figure 12</span></div>
     <div><span class="m">6</span><span>Start Jenkins first</span></div>
   </div>
   <p style="font-size:9pt;margin-top:2mm">What&#39;s <b>missing</b> matters too: there is no <code>ports:</code> section. Nothing outside Docker can connect to this container.</p>
@@ -660,6 +703,11 @@ SMEE_URL=https://smee.io/&lt;channel&gt;</pre>
   <div class="callout important"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">Important</span>
       <p>Same rule as in task 2.1: Jenkins learns triggers only by <b>running</b> the Jenkinsfile. The push that delivered this version was picked up by the <b>last poll</b> (build #13). Running it replaced the polling trigger with the GitHub push trigger in the job&#39;s <code>config.xml</code>.</p>
+    </div>
+  </div>
+  <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Since task 2.3</span>
+      <p>The <code>triggers</code> block is gone again. The same event still arrives at the same <code>/github-webhook/</code> URL, but now the <b>GitHub Branch Source</b> plugin handles it for the Multibranch Pipeline and builds the matching branch job. Steps 1 to 4 of the whole path (Figure 8) are unchanged; step 5 is now done by the branch source (section 05).</p>
     </div>
   </div>
 
@@ -707,20 +755,20 @@ Content-Type: application/json
   <h3>What Jenkins does with it</h3>
   <figure>
 <svg viewBox="0 0 660 148"><defs><marker id="feg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="fea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="fep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker><marker id="feb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker><marker id="fen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="fer" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="fel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><rect x="6" y="18" width="110" height="56" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="61.0" y="42.5" text-anchor="middle" class="d-title" style="font-size:11.5px">Event arrives</text><text x="61.0" y="57.5" text-anchor="middle" class="d-mono" style="font-size:9px">/github-webhook/</text><rect x="140" y="18" width="112" height="56" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="196.0" y="42.5" text-anchor="middle" class="d-title" style="font-size:11.5px">A push event?</text><text x="196.0" y="57.5" text-anchor="middle" class="d-small" style="">header X-GitHub-Event</text><rect x="276" y="18" width="128" height="56" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="340.0" y="42.5" text-anchor="middle" class="d-title" style="font-size:11.5px">Repo matches a job</text><text x="340.0" y="57.5" text-anchor="middle" class="d-small" style="">with githubPush()?</text><rect x="428" y="18" width="110" height="56" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="483.0" y="42.5" text-anchor="middle" class="d-title" style="font-size:11.5px">New commit?</text><text x="483.0" y="57.5" text-anchor="middle" class="d-small" style="">one git ls-remote</text><rect x="562" y="18" width="92" height="56" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="608.0" y="42.5" text-anchor="middle" class="d-title" style="font-size:11.5px">Build</text><text x="608.0" y="57.5" text-anchor="middle" class="d-small" style="">from that commit</text><line x1="117" y1="46" x2="137" y2="46" stroke="#475569" stroke-width="1.8" marker-end="url(#feg)"/><line x1="253" y1="46" x2="273" y2="46" stroke="#475569" stroke-width="1.8" marker-end="url(#feg)"/><line x1="405" y1="46" x2="425" y2="46" stroke="#475569" stroke-width="1.8" marker-end="url(#feg)"/><line x1="539" y1="46" x2="559" y2="46" stroke="#475569" stroke-width="1.8" marker-end="url(#feg)"/><line x1="196" y1="76" x2="196" y2="98" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#fel)"/><text x="196" y="112" text-anchor="middle" class="d-small" style="">ping: answered</text><text x="196" y="124" text-anchor="middle" class="d-small" style="">no build</text><line x1="340" y1="76" x2="340" y2="98" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#fel)"/><text x="340" y="112" text-anchor="middle" class="d-small" style="">no job uses</text><text x="340" y="124" text-anchor="middle" class="d-small" style="">this repo: ignored</text><line x1="483" y1="76" x2="483" y2="98" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#fel)"/><text x="483" y="112" text-anchor="middle" class="d-small" style="">already built:</text><text x="483" y="124" text-anchor="middle" class="d-small" style="">&#34;No changes&#34;</text><text x="204" y="90" text-anchor="start" class="d-small" style="font-size:8.5px;font-weight:700">no</text><text x="348" y="90" text-anchor="start" class="d-small" style="font-size:8.5px;font-weight:700">no</text><text x="491" y="90" text-anchor="start" class="d-small" style="font-size:8.5px;font-weight:700">no</text></svg>
-<figcaption><b>Figure 9.</b> What the GitHub plugin in Jenkins does with each event. It never builds from the payload alone: it asks Git itself, so a fake or repeated event can&#39;t build a commit that isn&#39;t really on <code>main</code>.</figcaption>
+<figcaption><b>Figure 11.</b> What the GitHub plugin in Jenkins does with each event. It never builds from the payload alone: it asks Git itself, so a fake or repeated event can&#39;t build a commit that isn&#39;t really on <code>main</code>.</figcaption>
 </figure>
 
   <h3>A problem we hit: the trailing slash</h3>
   <figure>
 <svg viewBox="0 0 660 124"><defs><marker id="ffg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="ffa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="ffp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker><marker id="ffb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker><marker id="ffn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ffr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ffl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><rect x="10" y="14" width="214" height="40" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/><text x="117.0" y="38.0" text-anchor="middle" class="d-mono" style="font-size:9px">.../github-webhook</text><rect x="258" y="14" width="190" height="40" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="353.0" y="38.0" text-anchor="middle" class="d-small" style="">Jenkins: 302: go to .../github-webhook/</text><rect x="476" y="14" width="104" height="40" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.7"/><text x="528.0" y="38.0" text-anchor="middle" class="d-small" style="">POST becomes GET</text><line x1="226" y1="34" x2="254" y2="34" stroke="#475569" stroke-width="1.8" marker-end="url(#ffg)"/><line x1="450" y1="34" x2="472" y2="34" stroke="#475569" stroke-width="1.8" marker-end="url(#ffg)"/><rect x="598" y="23" width="54" height="22" rx="11" fill="#dc2626"/><text x="625" y="38" text-anchor="middle" class="d-white" style="font-size:10.5px;font-weight:800;fill:#fff">405</text><line x1="582" y1="34" x2="596" y2="34" stroke="#475569" stroke-width="1.8" marker-end="url(#ffg)"/><rect x="10" y="70" width="214" height="40" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/><text x="117.0" y="94.0" text-anchor="middle" class="d-mono" style="font-size:9px">.../github-webhook/?via=smee</text><rect x="258" y="70" width="190" height="40" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="353.0" y="94.0" text-anchor="middle" class="d-small" style="">Jenkins: handled directly</text><rect x="476" y="70" width="104" height="40" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="528.0" y="94.0" text-anchor="middle" class="d-small" style="">POST stays POST</text><line x1="226" y1="90" x2="254" y2="90" stroke="#475569" stroke-width="1.8" marker-end="url(#ffg)"/><line x1="450" y1="90" x2="472" y2="90" stroke="#475569" stroke-width="1.8" marker-end="url(#ffg)"/><rect x="598" y="79" width="54" height="22" rx="11" fill="#059669"/><text x="625" y="94" text-anchor="middle" class="d-white" style="font-size:10.5px;font-weight:800;fill:#fff">200</text><line x1="582" y1="90" x2="596" y2="90" stroke="#475569" stroke-width="1.8" marker-end="url(#ffg)"/></svg>
-<figcaption><b>Figure 10.</b> smee-client removes a trailing <code>/</code> from the target. Without the slash, Jenkins redirects, and the redirect turns the POST into a GET, which Jenkins rejects. With <code>?via=smee</code> the URL no longer ends in <code>/</code>, so nothing is removed.</figcaption>
+<figcaption><b>Figure 12.</b> smee-client removes a trailing <code>/</code> from the target. Without the slash, Jenkins redirects, and the redirect turns the POST into a GET, which Jenkins rejects. With <code>?via=smee</code> the URL no longer ends in <code>/</code>, so nothing is removed.</figcaption>
 </figure>
   <p style="font-size:9pt">Found while testing, before any real webhook: a POST to <code>/github-webhook</code> got <code>302</code> and then <code>405</code>; the same POST to <code>/github-webhook/?via=smee</code> got <code>200</code>. The reason is written in a comment in <code>docker-compose.yml</code>.</p>
 
   <h3>Is this safe?</h3>
   <div class="callout important"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">Important</span>
-      <p>The smee URL is a <b>password</b>. Anyone who has it can watch your payloads (commit messages, names, the private repo&#39;s name) on smee.io, and can send fake events. That&#39;s why it lives in <code>.env</code> and this PDF shows <code>&lt;channel&gt;</code>. Fake events can&#39;t build a commit that isn&#39;t on <code>main</code> (Figure 9), but they can make Jenkins check Git again and again.</p>
+      <p>The smee URL is a <b>password</b>. Anyone who has it can watch your payloads (commit messages, names, the private repo&#39;s name) on smee.io, and can send fake events. That&#39;s why it lives in <code>.env</code> and this PDF shows <code>&lt;channel&gt;</code>. Fake events can&#39;t build a commit that isn&#39;t on <code>main</code> (Figure 11), but they can make Jenkins check Git again and again.</p>
     </div>
   </div>
   <div class="callout warn"><svg class="ic" viewBox="0 0 16 16"><path d="M8 1.2L15.3 14.3H.7z" fill="#d97706"/><rect x="7.15" y="5.6" width="1.7" height="4.6" rx=".85" fill="#fff"/><circle cx="8" cy="12.1" r="1" fill="#fff"/></svg>
@@ -785,7 +833,7 @@ Content-Type: application/json
   <p>Then Stripe talks to the relay instead, and the relay forwards the request to your backend. That&#39;s exactly what we did for Jenkins:</p>
   <figure>
 <svg viewBox="0 0 660 306"><defs><marker id="s9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs><text x="165" y="22" text-anchor="middle" class="d-cap" style="fill:#475569">THIS EXAMPLE: STRIPE + NODE.JS</text><text x="495" y="22" text-anchor="middle" class="d-cap" style="fill:#475569">OUR SETUP (SECTION 03)</text><rect x="40" y="40" width="250" height="54" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="165.0" y="63.5" text-anchor="middle" class="d-title" style="font-size:11.5px">Stripe</text><text x="165.0" y="78.5" text-anchor="middle" class="d-small" style="">webhook provider</text><rect x="370" y="40" width="250" height="54" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="495.0" y="63.5" text-anchor="middle" class="d-title" style="font-size:11.5px">GitHub</text><text x="495.0" y="78.5" text-anchor="middle" class="d-small" style="">webhook provider</text><line x1="292" y1="67" x2="368" y2="67" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/><text x="330" y="62" text-anchor="middle" class="d-small" style="font-size:8.5px">same role</text><rect x="40" y="140" width="250" height="54" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="165.0" y="163.5" text-anchor="middle" class="d-title" style="font-size:11.5px">Webhook relay</text><text x="165.0" y="178.5" text-anchor="middle" class="d-small" style="">receives, optionally inspects, forwards</text><rect x="370" y="140" width="250" height="54" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="495.0" y="163.5" text-anchor="middle" class="d-title" style="font-size:11.5px">smee.io + smee container</text><text x="495.0" y="178.5" text-anchor="middle" class="d-small" style="">receives, shows on its page, forwards</text><line x1="292" y1="167" x2="368" y2="167" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/><text x="330" y="162" text-anchor="middle" class="d-small" style="font-size:8.5px">same role</text><rect x="40" y="240" width="250" height="54" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/><text x="165.0" y="263.5" text-anchor="middle" class="d-title" style="font-size:11.5px">Your Node.js backend</text><text x="165.0" y="278.5" text-anchor="middle" class="d-mono" style="font-size:9px">localhost:5000/api/webhooks/stripe</text><rect x="370" y="240" width="250" height="54" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="495.0" y="263.5" text-anchor="middle" class="d-title" style="font-size:11.5px">Jenkins</text><text x="495.0" y="278.5" text-anchor="middle" class="d-mono" style="font-size:9px">jenkins:8080/github-webhook/</text><line x1="292" y1="267" x2="368" y2="267" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/><text x="330" y="262" text-anchor="middle" class="d-small" style="font-size:8.5px">same role</text><line x1="165" y1="96" x2="165" y2="136" stroke="#475569" stroke-width="1.8" marker-end="url(#s9)"/><text x="175" y="120" class="d-small" style="fill:#0f172a">HTTP POST webhook</text><line x1="495" y1="96" x2="495" y2="136" stroke="#475569" stroke-width="1.8" marker-end="url(#s9)"/><text x="505" y="120" class="d-small" style="fill:#0f172a">POST on every push</text><line x1="165" y1="196" x2="165" y2="236" stroke="#475569" stroke-width="1.8" marker-end="url(#s9)"/><text x="175" y="220" class="d-small" style="fill:#0f172a">forwards the webhook</text><line x1="495" y1="196" x2="495" y2="236" stroke="#475569" stroke-width="1.8" marker-end="url(#s9)"/><text x="505" y="220" class="d-small" style="fill:#0f172a">forwards the webhook</text></svg>
-<figcaption><b>Figure 11.</b> The same three roles. The provider never talks to your server directly: it talks to the relay, and the relay forwards the request.</figcaption>
+<figcaption><b>Figure 13.</b> The same three roles. The provider never talks to your server directly: it talks to the relay, and the relay forwards the request.</figcaption>
 </figure>
 
   <h3>The Express endpoint</h3>
@@ -868,22 +916,195 @@ stripe listen --forward-to localhost:5000/api/webhooks/stripe</pre>
   </table>
 </section>
 
-<!-- ======================= 05 STEP BY STEP ======================= -->
+<!-- ======================= 05 MULTIBRANCH ======================= -->
+<section class="page-break">
+  <h2><span class="num">05</span>Multibranch Pipeline (task 2.3)</h2>
+  <p class="lede">Until task 2.2 we had <b>one job</b> that built only <code>main</code>. A feature branch got no CI until it was merged, which is too late. A <b>Multibranch Pipeline</b> is a folder that holds <b>one job per branch</b>, created and removed automatically.</p>
+  <figure>
+<svg viewBox="0 0 660 300"><defs><marker id="mbg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="mbi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker><marker id="mbl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs>
+<rect x="4" y="4" width="652" height="104" rx="12" fill="#fef2f2" stroke="#fecaca" stroke-width="1.3"/>
+<text x="16" y="24" class="d-cap" style="fill:#b91c1c">BEFORE · ONE JOB (TASKS 1.3 TO 2.2)</text>
+<rect x="20" y="36" width="150" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1.5"/><text x="95" y="53" text-anchor="middle" class="d-mono">main</text>
+<rect x="20" y="72" width="150" height="26" rx="13" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/><text x="95" y="89" text-anchor="middle" class="d-mono">feature/login</text>
+<line x1="172" y1="49" x2="256" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#mbg)"/>
+<rect x="260" y="30" width="180" height="46" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="350" y="50" text-anchor="middle" class="d-title" style="font-size:11.5px">job task-tracker</text><text x="350" y="66" text-anchor="middle" class="d-mono" style="font-size:9px">branch */main only</text>
+<text x="182" y="90" class="d-small" style="fill:#b91c1c;font-weight:700">no CI until it&#39;s merged</text>
+<text x="458" y="49" class="d-small">one build history</text><text x="458" y="64" class="d-small">one workspace</text>
+<rect x="4" y="118" width="652" height="178" rx="12" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.3"/>
+<text x="16" y="138" class="d-cap" style="fill:#047857">NOW · MULTIBRANCH PIPELINE (TASK 2.3)</text>
+<text x="644" y="138" text-anchor="end" class="d-mono" style="font-size:9px">folder: task-tracker-multibranch</text>
+<rect x="226" y="148" width="420" height="138" rx="10" fill="#fff" stroke="#4f46e5" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="20" y="160" width="170" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1.5"/><text x="105" y="177" text-anchor="middle" class="d-mono">main</text>
+<rect x="20" y="204" width="170" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="105" y="221" text-anchor="middle" class="d-mono" style="font-size:9.5px">feature/multibranch-demo</text>
+<rect x="20" y="248" width="170" height="26" rx="13" fill="#fff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3"/><text x="105" y="265" text-anchor="middle" class="d-small">any new branch</text>
+<line x1="192" y1="173" x2="242" y2="173" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#mbi)"/>
+<line x1="192" y1="217" x2="242" y2="217" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#mbi)"/>
+<line x1="192" y1="261" x2="242" y2="261" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#mbl)"/>
+<rect x="246" y="158" width="390" height="30" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/><text x="258" y="177" class="d-mono" style="font-weight:700">main</text><text x="626" y="177" text-anchor="end" class="d-small" style="fill:#047857;font-weight:700">#1 SUCCESS · Deploy ran</text>
+<rect x="246" y="202" width="390" height="30" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/><text x="258" y="221" class="d-mono" style="font-weight:700">feature/multibranch-demo</text><text x="626" y="221" text-anchor="end" class="d-small" style="fill:#047857;font-weight:700">#1 SUCCESS · Deploy skipped</text>
+<rect x="246" y="246" width="390" height="30" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 3"/><text x="258" y="265" class="d-small">next branch</text><text x="626" y="265" text-anchor="end" class="d-small">job created on its first push</text>
+</svg>
+<figcaption><b>Figure 14.</b> Before: one job, one branch. Now: a folder with one job per branch. Each job has its own build history and workspace, and runs the <code>Jenkinsfile</code> from its own branch.</figcaption>
+</figure>
+  <div class="grid3">
+    <div class="card term"><div class="t">Multibranch Pipeline</div><div class="d">A folder job. Jenkins fills it with one Pipeline job per branch that has a <code>Jenkinsfile</code>.</div><div class="fe">FE: file-based routing; add a file, get a route</div></div>
+    <div class="card term"><div class="t">Branch source</div><div class="d">Where the branches come from: <b>GitHub</b>, with credential <code>github-pat</code>. It also receives GitHub&#39;s webhooks.</div><div class="fe">FE: the data source behind a list</div></div>
+    <div class="card term"><div class="t">Branch indexing</div><div class="d">A scan of the repo: list the branches, keep those with a <code>Jenkinsfile</code>, create or remove jobs.</div><div class="fe">FE: a dev server rescanning <code>src/pages</code></div></div>
+    <div class="card term"><div class="t"><code>BRANCH_NAME</code></div><div class="d">Set in every branch build: <code>main</code>, <code>feature/multibranch-demo</code>. Empty in a normal Pipeline job.</div><div class="fe">FE: like <code>import.meta.env.MODE</code></div></div>
+    <div class="card term"><div class="t"><code>when { branch &#39;main&#39; }</code></div><div class="d">A stage condition. False → the stage is <b>skipped</b>, not failed.</div><div class="fe">FE: <code>{isMain &amp;&amp; &lt;Deploy/&gt;}</code></div></div>
+    <div class="card term"><div class="t">Orphaned items</div><div class="d">Jobs whose branch is gone. <b>Discard old items</b> deletes them.</div><div class="fe">FE: pruning stale preview deploys</div></div>
+  </div>
+
+  <h3>What the branch source does with each event</h3>
+  <figure>
+<svg viewBox="0 0 660 262"><defs><marker id="dg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+<rect x="8" y="20" width="140" height="56" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="78" y="44" text-anchor="middle" class="d-title" style="font-size:11.5px">Event arrives</text><text x="78" y="61" text-anchor="middle" class="d-small">push, via smee</text>
+<rect x="176" y="20" width="140" height="56" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="246" y="44" text-anchor="middle" class="d-title" style="font-size:11.5px">Our repo?</text><text x="246" y="61" text-anchor="middle" class="d-small">GitHub Branch Source</text>
+<rect x="344" y="20" width="140" height="56" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.7"/><text x="414" y="44" text-anchor="middle" class="d-title" style="font-size:11.5px">Has a Jenkinsfile?</text><text x="414" y="61" text-anchor="middle" class="d-small">asks the GitHub API</text>
+<rect x="512" y="20" width="140" height="56" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="582" y="44" text-anchor="middle" class="d-title" style="font-size:11.5px">Create the job</text><text x="582" y="61" text-anchor="middle" class="d-small">only if the branch is new</text>
+<line x1="150" y1="48" x2="172" y2="48" stroke="#475569" stroke-width="1.8" marker-end="url(#dg)"/>
+<line x1="318" y1="48" x2="340" y2="48" stroke="#475569" stroke-width="1.8" marker-end="url(#dg)"/><text x="329" y="40" text-anchor="middle" class="d-small" style="font-size:8.5px;font-weight:700;fill:#059669">yes</text>
+<line x1="486" y1="48" x2="508" y2="48" stroke="#475569" stroke-width="1.8" marker-end="url(#dg)"/><text x="497" y="40" text-anchor="middle" class="d-small" style="font-size:8.5px;font-weight:700;fill:#059669">yes</text>
+<line x1="246" y1="78" x2="246" y2="108" stroke="#475569" stroke-width="1.6" marker-end="url(#dg)"/><text x="254" y="97" class="d-small" style="font-size:8.5px;font-weight:700;fill:#b91c1c">no</text>
+<rect x="176" y="112" width="140" height="44" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/><text x="246" y="131" text-anchor="middle" class="d-title" style="font-size:11px">Ignored</text><text x="246" y="146" text-anchor="middle" class="d-small">other repos&#39; jobs</text>
+<line x1="414" y1="78" x2="414" y2="108" stroke="#475569" stroke-width="1.6" marker-end="url(#dg)"/><text x="422" y="97" class="d-small" style="font-size:8.5px;font-weight:700;fill:#b91c1c">no</text>
+<rect x="344" y="112" width="140" height="44" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/><text x="414" y="131" text-anchor="middle" class="d-title" style="font-size:11px">No job</text><text x="414" y="146" text-anchor="middle" class="d-small">the branch is skipped</text>
+<line x1="582" y1="78" x2="582" y2="108" stroke="#475569" stroke-width="1.6" marker-end="url(#dg)"/>
+<rect x="512" y="112" width="140" height="44" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.7"/><text x="582" y="131" text-anchor="middle" class="d-title" style="font-size:11px">Schedule a build</text><text x="582" y="146" text-anchor="middle" class="d-small">of that branch&#39;s job</text>
+<line x1="582" y1="158" x2="582" y2="188" stroke="#475569" stroke-width="1.6" marker-end="url(#dg)"/>
+<rect x="512" y="192" width="140" height="52" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="582" y="214" text-anchor="middle" class="d-title" style="font-size:11px">Build runs</text><text x="582" y="230" text-anchor="middle" class="d-small">the branch&#39;s Jenkinsfile</text>
+<rect x="8" y="192" width="140" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/><text x="78" y="214" text-anchor="middle" class="d-title" style="font-size:11px">Branch deleted</text><text x="78" y="230" text-anchor="middle" class="d-small">event or next scan</text>
+<line x1="150" y1="218" x2="172" y2="218" stroke="#475569" stroke-width="1.8" marker-end="url(#dg)"/>
+<rect x="176" y="192" width="140" height="52" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.7"/><text x="246" y="214" text-anchor="middle" class="d-title" style="font-size:11px">Job removed</text><text x="246" y="230" text-anchor="middle" class="d-small">Discard old items</text>
+</svg>
+<figcaption><b>Figure 15.</b> The same push event as in task 2.2, handled by the branch source. A new branch gets its job here; an existing branch just gets a build. The rule everywhere: no <code>Jenkinsfile</code>, no job.</figcaption>
+</figure>
+
+  <h3>The job&#39;s settings</h3>
+  <p style="font-size:9pt;margin:0 0 2mm">Dashboard → <b>New Item</b> → <code>task-tracker-multibranch</code> → <b>Multibranch Pipeline</b>:</p>
+  <table>
+    <tr><th style="width:26%">Setting</th><th style="width:30%">Our value</th><th>Why</th></tr>
+    <tr><td>Branch Sources</td><td><b>GitHub</b>, credential <code>github-pat</code>, the repo&#39;s HTTPS URL</td><td>Same token as before. The GitHub source also understands GitHub&#39;s webhooks</td></tr>
+    <tr><td>Discover branches</td><td><b>All branches</b></td><td>The default skips branches that have an open PR (a PR job builds those). We have no PR jobs until task 2.4</td></tr>
+    <tr><td>Discover pull requests</td><td>Both entries <b>removed</b></td><td>Pull request builds are task 2.4</td></tr>
+    <tr><td>Build Configuration</td><td>by Jenkinsfile, path <code>Jenkinsfile</code></td><td>Where each branch keeps its pipeline</td></tr>
+    <tr><td>Scan triggers</td><td><b>Periodically if not otherwise run</b>: 1 day</td><td>A safety net: smee.io doesn&#39;t store events, so a missed webhook is caught the next day</td></tr>
+    <tr><td>Orphaned Item Strategy</td><td>Discard old items (default)</td><td>A deleted branch&#39;s job is removed</td></tr>
+  </table>
+
+  <div class="grid2">
+<pre style="font-size:7.4pt;margin:0;white-space:pre-wrap">Started by user &lt;User&gt;
+[13:33:57 UTC] Starting branch indexing...<span class="m">1</span>
+Connecting to https://api.github.com using &lt;User&gt;/******<span class="m">2</span>
+Examining &lt;User&gt;/jenkins-react-learning
+  Checking branches...
+  Getting remote branches...
+    Checking branch main
+      ‘Jenkinsfile’ found<span class="m">3</span>
+    Met criteria
+Scheduled build for branch: main<span class="m">4</span>
+  1 branches were processed
+[13:34:00 UTC] Finished branch indexing. Indexing took 2.8 sec
+Finished: SUCCESS</pre>
+    <div class="legend" style="margin:0;grid-template-columns:1fr">
+      <div><span class="m">1</span><span>Saving the job ran the first scan (folder → <b>Scan Repository Log</b>)</span></div>
+      <div><span class="m">2</span><span>The GitHub API, with <code>github-pat</code>. A token allows 5,000 API calls an hour</span></div>
+      <div><span class="m">3</span><span>At that point only <code>main</code> existed, and it has a <code>Jenkinsfile</code></span></div>
+      <div><span class="m">4</span><span>Job <code>main</code> created; build <code>main #1</code> started with cause <b>Branch indexing</b></span></div>
+    </div>
+  </div>
+
+  <h3>What changed in the Jenkinsfile</h3>
+  <div class="grid2">
+    <div class="card bad"><h4>Task 2.2</h4>
+<pre style="font-size:8pt;margin:2mm 0 0;white-space:pre-wrap"><span class="k">triggers</span> {
+    githubPush()
+}</pre>
+      <p style="font-size:8.8pt;margin:2mm 0 0">One job, started by push events.</p>
+    </div>
+    <div class="card good"><h4>Task 2.3</h4>
+<pre style="font-size:8pt;margin:2mm 0 0;white-space:pre-wrap"><span class="c">// no triggers block</span>
+echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
+<span class="k">stage</span>(<span class="s">'Deploy'</span>) {
+    <span class="k">when</span> { branch <span class="s">'main'</span> }
+    ...
+}</pre>
+      <p style="font-size:8.8pt;margin:2mm 0 0">The branch source starts builds. The full file is in section 11.</p>
+    </div>
+  </div>
+  <div class="callout important"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Why githubPush() had to go</span>
+      <p>Each branch job runs the Jenkinsfile too. With <code>githubPush()</code> still in it, every branch job would register the GitHub push trigger, and one push could start a build twice: once from the branch source, once from the trigger. Moving to Multibranch means deleting the push trigger. A time-based trigger like <code>cron</code> (task 2.5) is still fine.</p>
+    </div>
+  </div>
+
+  <h3>Same pipeline, different branches</h3>
+  <figure>
+<svg viewBox="0 0 660 140"><text x="8" y="34" class="d-title" style="font-size:11.5px">main #1</text><text x="8" y="49" class="d-small">branch indexing · 90 s</text><text x="8" y="96" class="d-title" style="font-size:11.5px">feature #1</text><text x="8" y="111" class="d-small">push event · 68 s</text><rect x="130" y="20" width="78" height="30" rx="8" fill="#059669"/><text x="169" y="39" text-anchor="middle" class="d-white" style="font-size:10.5px">Install</text><rect x="217" y="20" width="78" height="30" rx="8" fill="#059669"/><text x="256" y="39" text-anchor="middle" class="d-white" style="font-size:10.5px">Lint</text><rect x="304" y="20" width="78" height="30" rx="8" fill="#059669"/><text x="343" y="39" text-anchor="middle" class="d-white" style="font-size:10.5px">Type-check</text><rect x="391" y="20" width="78" height="30" rx="8" fill="#059669"/><text x="430" y="39" text-anchor="middle" class="d-white" style="font-size:10.5px">Test</text><rect x="478" y="20" width="78" height="30" rx="8" fill="#059669"/><text x="517" y="39" text-anchor="middle" class="d-white" style="font-size:10.5px">Build</text><rect x="565" y="20" width="78" height="30" rx="8" fill="#059669"/><text x="604" y="39" text-anchor="middle" class="d-white" style="font-size:10.5px">Deploy</text><rect x="130" y="82" width="78" height="30" rx="8" fill="#059669"/><text x="169" y="101" text-anchor="middle" class="d-white" style="font-size:10.5px">Install</text><rect x="217" y="82" width="78" height="30" rx="8" fill="#059669"/><text x="256" y="101" text-anchor="middle" class="d-white" style="font-size:10.5px">Lint</text><rect x="304" y="82" width="78" height="30" rx="8" fill="#059669"/><text x="343" y="101" text-anchor="middle" class="d-white" style="font-size:10.5px">Type-check</text><rect x="391" y="82" width="78" height="30" rx="8" fill="#059669"/><text x="430" y="101" text-anchor="middle" class="d-white" style="font-size:10.5px">Test</text><rect x="478" y="82" width="78" height="30" rx="8" fill="#059669"/><text x="517" y="101" text-anchor="middle" class="d-white" style="font-size:10.5px">Build</text><rect x="565" y="82" width="78" height="30" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/><text x="604" y="101" text-anchor="middle" class="d-small" style="font-size:10px;font-weight:700">skipped</text><text x="652" y="68" text-anchor="end" class="d-small" style="fill:#047857">echo printed</text><text x="652" y="130" text-anchor="end" class="d-small" style="fill:#0f172a">when { branch &#39;main&#39; } is false</text></svg>
+<figcaption><b>Figure 16.</b> Stage view of the two first builds. Every branch runs the same checks; <b>Deploy</b> runs only on <code>main</code>. On <code>feature/multibranch-demo</code> it shows as skipped, and the build is still green.</figcaption>
+</figure>
+  <table>
+    <tr><th style="width:20%"></th><th style="width:38%"><code>main #1</code></th><th><code>feature/multibranch-demo #1</code></th></tr>
+    <tr><td>Started by</td><td>Branch indexing (saving the job)</td><td>Push event to branch <code>feature/multibranch-demo</code></td></tr>
+    <tr><td>Jenkinsfile from</td><td><code>e08de91</code> on <code>main</code></td><td><code>4d65986</code>, the branch&#39;s own commit</td></tr>
+    <tr><td><code>BRANCH_NAME</code></td><td><code>main</code></td><td><code>feature/multibranch-demo</code></td></tr>
+    <tr><td>Workspace</td><td><code>workspace/task-tracker-multibranch_main</code></td><td><code>workspace/ibranch_feature_multibranch-demo</code> (Jenkins shortens long names)</td></tr>
+    <tr><td>Deploy</td><td class="yes">Ran: printed the echo</td><td><code>Stage "Deploy" skipped due to when conditional</code></td></tr>
+    <tr><td>Result</td><td class="yes">SUCCESS, 90 s</td><td class="yes">SUCCESS, 68 s</td></tr>
+  </table>
+  <p style="font-size:9pt">On disk the branch job is <code>jobs/task-tracker-multibranch/branches/feature-multibranch-demo.moa5to</code>: a <code>/</code> can&#39;t be part of a folder name, so Jenkins makes a safe one. The UI always shows the real branch name.</p>
+  <div class="callout warn"><svg class="ic" viewBox="0 0 16 16"><path d="M8 1.2L15.3 14.3H.7z" fill="#d97706"/><rect x="7.15" y="5.6" width="1.7" height="4.6" rx=".85" fill="#fff"/><circle cx="8" cy="12.1" r="1" fill="#fff"/></svg>
+    <div><span class="lbl">Warning: expected until task 2.4</span>
+      <p>Both builds log <code>Could not update commit status … Resource not accessible by personal access token … 403</code>. The GitHub source tries to show each result on the commit in GitHub, and our read-only token isn&#39;t allowed to. The build carries on. Task 2.4 switches to a <b>GitHub App</b> that may write commit statuses.</p>
+    </div>
+  </div>
+  <div class="callout best"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#7c3aed"/><path d="M8 3.2l1.4 2.9 3.2.4-2.3 2.2.6 3.1L8 10.3l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z" fill="#fff"/></svg>
+    <div><span class="lbl">Best practice</span>
+      <p><b>The same checks on every branch, deploys only from <code>main</code>.</b> A branch proves itself before the merge, and only code on <code>main</code> ever reaches staging or production. That keeps <code>main</code> always deployable.</p>
+    </div>
+  </div>
+  <div class="callout field"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#475569"/><path d="M4.5 8.5l2.2 2.2L11.5 5.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><span class="lbl">From the field</span>
+      <p>A typical scenario: a developer pushes <code>feature/login</code>, and its job goes red within minutes because a test broke. It&#39;s fixed on the branch, and <code>main</code> never sees the red build. With one job for <code>main</code> only, the same failure would show up after the merge and block everyone.</p>
+    </div>
+  </div>
+
+  <h3>Status</h3>
+  <div class="journey">
+    <div class="phase">
+      <div class="tag" style="background:#7c3aed">SET UP</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#7c3aed">1</div><div><div class="ti">Old job disabled</div><div class="de"><code>task-tracker</code> → Configure → <b>Enabled</b> off. History #1 to #15 kept. The next webhook logged <code>Build disabled</code>.</div></div><span class="chip">you</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">2</div><div><div class="ti">Jenkinsfile pushed</div><div class="de"><code>e08de91</code>: <code>triggers</code> removed, <code>BRANCH_NAME</code> logged, <b>Deploy</b> stage for <code>main</code>.</div></div><span class="chip">Claude</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">3</div><div><div class="ti">Multibranch job created</div><div class="de">Saving ran the first scan: <code>main</code> found → <code>main #1</code> SUCCESS, Deploy ran.</div></div><span class="chip">you + Jenkins</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#059669">VERIFIED</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#059669">4</div><div><div class="ti">New branch → new job in 12 s</div><div class="de"><code>feature/multibranch-demo</code> pushed at 18:36:50; its job was created at 18:37:02 and build #1 started at 18:37:10.</div></div><span class="chip">Claude + Jenkins</span></div>
+        <div class="step"><div class="n" style="background:#059669">5</div><div><div class="ti">Deploy skipped on the branch</div><div class="de"><code>Stage "Deploy" skipped due to when conditional</code>, SUCCESS in 68 s. Task 2.3 done.</div></div><span class="chip">Jenkins</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 06 STEP BY STEP ======================= -->
 <section>
-  <h2><span class="num">05</span>One build, step by step</h2>
+  <h2><span class="num">06</span>One build, step by step</h2>
   <p class="lede">What happens from your push to the green result. The chip shows which part does the work.</p>
   <div class="journey">
     <div class="phase">
       <div class="tag" style="background:#475569">TRIGGER</div>
       <div class="steps">
-        <div class="step"><div class="n" style="background:#475569">1</div><div><div class="ti">You push; GitHub tells Jenkins</div><div class="de">The webhook arrives through smee in about a second (sections 02, 03); Jenkins checks Git once and finds the new commit. The build waits in the queue until a free <b>executor</b> (1 of the 2 on the built-in node) picks it up.</div></div><span class="chip">Jenkins</span></div>
+        <div class="step"><div class="n" style="background:#475569">1</div><div><div class="ti">You push; GitHub tells Jenkins</div><div class="de">The webhook arrives through smee within seconds (sections 02, 03). The <b>branch source</b> finds the branch, creates its job if it&#39;s new and queues a build of that branch&#39;s job (section 05). The build waits until a free <b>executor</b> (1 of the 2 on the built-in node) picks it up.</div></div><span class="chip">Jenkins</span></div>
       </div>
     </div>
     <div class="phase">
       <div class="tag" style="background:#d97706">FROM GITHUB</div>
       <div class="steps">
-        <div class="step"><div class="n" style="background:#d97706">2</div><div><div class="ti">Read the Jenkinsfile</div><div class="de">The job only stores <i>where</i> the pipeline is: repo URL, branch <code>*/main</code>, credential ID <code>github-pat</code>. Jenkins reads the <code>Jenkinsfile</code> from Git first.</div></div><span class="chip">Jenkins</span></div>
-        <div class="step"><div class="n" style="background:#d97706">3</div><div><div class="ti">Declarative: Checkout SCM</div><div class="de">Jenkins fetches into <code>workspace/task-tracker</code> with <b>its own</b> <code>git</code> and checks out an <b>exact commit SHA</b>. Sets <code>GIT_COMMIT</code> and <code>GIT_BRANCH</code>. The token goes through <code>GIT_ASKPASS</code>, never into the log.</div></div><span class="chip">Jenkins</span></div>
+        <div class="step"><div class="n" style="background:#d97706">2</div><div><div class="ti">Read the Jenkinsfile</div><div class="de">The multibranch job only stores <i>where</i> the repo is: GitHub source, credential ID <code>github-pat</code>. Each branch job reads the <code>Jenkinsfile</code> <b>from its own branch</b>, at the exact commit.</div></div><span class="chip">Jenkins</span></div>
+        <div class="step"><div class="n" style="background:#d97706">3</div><div><div class="ti">Declarative: Checkout SCM</div><div class="de">Jenkins fetches into the branch&#39;s own workspace (e.g. <code>workspace/task-tracker-multibranch_main</code>) with <b>its own</b> <code>git</code> and checks out an <b>exact commit SHA</b>. Sets <code>GIT_COMMIT</code>, <code>GIT_BRANCH</code> and <code>BRANCH_NAME</code>. The token goes through <code>GIT_ASKPASS</code>, never into the log.</div></div><span class="chip">Jenkins</span></div>
       </div>
     </div>
     <div class="phase">
@@ -896,23 +1117,23 @@ stripe listen --forward-to localhost:5000/api/webhooks/stripe</pre>
     <div class="phase">
       <div class="tag" style="background:#059669">RUN STAGES</div>
       <div class="steps">
-        <div class="step"><div class="n" style="background:#059669">6</div><div><div class="ti">Install → Lint → Type-check → Test → Build</div><div class="de">Each <code>sh</code> runs <b>inside</b> the Node container via <code>docker exec</code>, one stage after another. The first command that exits non-zero fails its stage, and the rest are skipped.</div></div><span class="chip">container</span></div>
+        <div class="step"><div class="n" style="background:#059669">6</div><div><div class="ti">Install → Lint → Type-check → Test → Build → Deploy</div><div class="de">Each <code>sh</code> runs <b>inside</b> the Node container via <code>docker exec</code>, one stage after another. The first command that exits non-zero fails its stage, and the rest are skipped. <b>Deploy</b> runs only on <code>main</code>.</div></div><span class="chip">container</span></div>
       </div>
     </div>
     <div class="phase">
       <div class="tag" style="background:#7c3aed">CLEAN UP</div>
       <div class="steps">
         <div class="step"><div class="n" style="background:#7c3aed">7</div><div><div class="ti">Remove the container</div><div class="de"><code>docker stop</code> + <code>docker rm</code>. The container is gone; the workspace stays in the volume.</div></div><span class="chip">Engine</span></div>
-        <div class="step"><div class="n" style="background:#7c3aed">8</div><div><div class="ti">Result from exit codes</div><div class="de">Every command returned 0 → <b>SUCCESS</b>. Any non-zero → <b>FAILURE</b> at that step. The log is saved in <code>jobs/task-tracker/builds/14/</code>.</div></div><span class="chip">Jenkins</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">8</div><div><div class="ti">Result from exit codes</div><div class="de">Every command returned 0 → <b>SUCCESS</b>. Any non-zero → <b>FAILURE</b> at that step. The log is saved in the branch job, e.g. <code>jobs/task-tracker-multibranch/branches/main/builds/1/</code>.</div></div><span class="chip">Jenkins</span></div>
       </div>
     </div>
   </div>
   <div class="callout tip"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#059669"/><path d="M8 3.5a3 3 0 0 0-1.7 5.5v1.3h3.4V9A3 3 0 0 0 8 3.5zM6.6 11.4h2.8v1.1H6.6z" fill="#fff"/></svg>
     <div><span class="lbl">One sentence to remember</span>
-      <p>You push → GitHub&#39;s webhook reaches Jenkins in about a second → Jenkins reads the recipe from Git → clones the exact commit → starts a pinned Node container → installs, lints, type-checks, tests and builds in it → removes the container → green or red from exit codes.</p>
+      <p>You push → GitHub&#39;s webhook reaches Jenkins → the branch source picks (or creates) that branch&#39;s job → Jenkins reads the branch&#39;s recipe → clones the exact commit → starts a pinned Node container → installs, lints, type-checks, tests and builds in it (and deploys, on <code>main</code> only) → removes the container → green or red from exit codes.</p>
     </div>
   </div>
-  <h3>The five CI stages</h3>
+  <h3>The stages</h3>
   <table>
     <tr><th style="width:15%">Stage</th><th style="width:38%">Commands</th><th>Fails when</th></tr>
     <tr><td><b>Install</b></td><td><code>npm ci</code></td><td>Lockfile and <code>package.json</code> disagree</td></tr>
@@ -920,6 +1141,7 @@ stripe listen --forward-to localhost:5000/api/webhooks/stripe</pre>
     <tr><td><b>Type-check</b></td><td><code>npm run typecheck</code></td><td>TypeScript errors</td></tr>
     <tr><td><b>Test</b></td><td><code>npm test</code></td><td>Any of the 8 tests fails</td></tr>
     <tr><td><b>Build</b></td><td><code>npm run build</code></td><td>No production bundle</td></tr>
+    <tr><td><b>Deploy</b></td><td><code>echo</code> for now (real deploy: task 5.4)</td><td>Runs only on <code>main</code>; skipped on every other branch</td></tr>
   </table>
   <figure>
     <svg viewBox="0 0 660 176">
@@ -964,13 +1186,13 @@ stripe listen --forward-to localhost:5000/api/webhooks/stripe</pre>
       <rect x="566" y="111" width="88" height="26" rx="13" fill="#dc2626"/>
       <text x="610" y="128" text-anchor="middle" class="d-white" style="font-size:10.5px;font-weight:800">FAILURE</text>
     </svg>
-    <figcaption><b>Figure 12.</b> Fail fast. Build #4 had a <code>debugger</code> line: Lint exited 1, the build stopped there, and Type-check, Test and Build never ran. Cheap checks first means a typo fails in seconds.</figcaption>
+    <figcaption><b>Figure 17.</b> Fail fast. Build #4 had a <code>debugger</code> line: Lint exited 1, the build stopped there, and Type-check, Test and Build never ran. Cheap checks first means a typo fails in seconds.</figcaption>
   </figure>
 </section>
 
 <!-- ======================= 06 LIFECYCLE ======================= -->
 <section>
-  <h2><span class="num">06</span>The container lifecycle</h2>
+  <h2><span class="num">07</span>The container lifecycle</h2>
   <p class="lede">The Node container is <b>created when the build starts</b> and <b>removed when the build ends</b>. Every build gets a brand-new one.</p>
   <figure>
     <svg viewBox="0 0 660 210">
@@ -1009,7 +1231,7 @@ stripe listen --forward-to localhost:5000/api/webhooks/stripe</pre>
       <text x="10" y="80" class="d-small">(the controller)</text>
       <text x="395" y="204" text-anchor="middle" class="d-small">time during one build →</text>
     </svg>
-    <figcaption><b>Figure 13.</b> One build on a timeline. Only the Node container comes and goes; Jenkins and the image stay.</figcaption>
+    <figcaption><b>Figure 18.</b> One build on a timeline. Only the Node container comes and goes; Jenkins and the image stay.</figcaption>
   </figure>
   <div class="grid2">
     <div class="card good"><h4>Build starts → container UP</h4><ul>
@@ -1033,7 +1255,7 @@ stripe listen --forward-to localhost:5000/api/webhooks/stripe</pre>
 
 <!-- ======================= 07 IMAGE VS CONTAINER ======================= -->
 <section>
-  <h2><span class="num">07</span>Image vs container</h2>
+  <h2><span class="num">08</span>Image vs container</h2>
   <p class="lede">The image <b>downloads only once</b>. After that, each build just starts a new container from the image already on your machine. Nothing is ever installed.</p>
   <table>
     <tr><th style="width:18%"></th><th>Image <code>node:22.23.5-alpine3.24</code></th><th>Container</th></tr>
@@ -1066,7 +1288,7 @@ stripe listen --forward-to localhost:5000/api/webhooks/stripe</pre>
       <text x="551" y="25" text-anchor="middle" class="d-mono" style="font-weight:700">docker run</text>
       <text x="551" y="41" text-anchor="middle" class="d-small">new container in about 1 s</text>
     </svg>
-    <figcaption><b>Figure 14.</b> Node is <b>not installed</b> at any point. It's already inside the image, like an app inside a zip file. "Starting the container" just means running what's already there.</figcaption>
+    <figcaption><b>Figure 19.</b> Node is <b>not installed</b> at any point. It's already inside the image, like an app inside a zip file. "Starting the container" just means running what's already there.</figcaption>
   </figure>
 
   <h3>When does it download again?</h3>
@@ -1101,83 +1323,140 @@ stripe listen --forward-to localhost:5000/api/webhooks/stripe</pre>
 </section>
 
 <!-- ======================= 08 REAL LOG ======================= -->
-<section class="page-break">
-  <h2><span class="num">08</span>The real build log, annotated</h2>
-  <p class="lede">Build #14, trimmed: the first build started by a GitHub webhook. Every step from section 05 is visible in the console output.</p>
-<pre style="font-size:7.6pt;white-space:pre-wrap">Started by GitHub push by &lt;User&gt;<span class="m">1</span>
-Obtained Jenkinsfile from git https://github.com/&lt;User&gt;/jenkins-react-learning.git
-Checking out Revision becb49bcc4f3… (refs/remotes/origin/main)
-Commit message: "docs: show how to watch webhook events (task 2.2)"<span class="m">2</span>
+<section>
+  <h2><span class="num">09</span>The real build log, annotated</h2>
+  <p class="lede"><code>feature/multibranch-demo</code> #1, trimmed: the first build of a branch job, created by a push. Every step from section 06 is visible in the console output.</p>
+<pre style="font-size:7.4pt;white-space:pre-wrap">Push event to branch feature/multibranch-demo<span class="m">1</span>
+Connecting to https://api.github.com using &lt;User&gt;/******
+Obtained Jenkinsfile from 4d659864a8ad…<span class="m">2</span>
+Running on Jenkins in /var/jenkins_home/workspace/ibranch_feature_multibranch-demo<span class="m">3</span>
+ &gt; git fetch … +refs/heads/feature/multibranch-demo:refs/remotes/origin/feature/multibranch-demo
+Checking out Revision 4d659864a8ad… (feature/multibranch-demo)
+Commit message: "chore: test multibranch branch discovery (task 2.3)"
+Could not update commit status. Message: {"message":"Resource not accessible by personal access token", … "status":"403"}<span class="m">4</span>
 + docker inspect -f . node:22.23.5-alpine3.24
-$ docker run -t -d -u 1000:1000 -w /var/jenkins_home/workspace/task-tracker --volumes-from c0f59a50e472… -e ******** … node:22.23.5-alpine3.24 cat<span class="m">3</span>
+$ docker run -t -d -u 1000:1000 -w /var/jenkins_home/workspace/ibranch_feature_multibranch-demo --volumes-from c0f59a50e472… -e ******** … node:22.23.5-alpine3.24 cat<span class="m">5</span>
 [Pipeline] { (Install)
+Building branch feature/multibranch-demo<span class="m">6</span>
 + node -v
 v22.23.5
 + npm ci
-added 114 packages, and audited 115 packages in 47s<span class="m">4</span>
+added 114 packages, and audited 115 packages in 43s<span class="m">7</span>
 [Pipeline] { (Lint)
-+ npm run lint
 Found 0 warnings and 0 errors.
-+ npm run format:check
-All matched files use Prettier code style!<span class="m">5</span>
+All matched files use Prettier code style!
 [Pipeline] { (Type-check)
-+ npm run typecheck
-&gt; tsc -b<span class="m">6</span>
+&gt; tsc -b
 [Pipeline] { (Test)
-+ npm test
- Test Files  2 passed (2)
-      Tests  8 passed (8)<span class="m">7</span>
+      Tests  8 passed (8)
 [Pipeline] { (Build)
-+ npm run build
 dist/assets/index-DWUNKOsG.js   220.84 kB │ gzip: 69.21 kB
-built in 274ms<span class="m">8</span>
-$ docker stop --time=1 56d76d3d4a15…
-$ docker rm -f --volumes 56d76d3d4a15…<span class="m">9</span>
+built in 169ms
+[Pipeline] { (Deploy)
+Stage "Deploy" skipped due to when conditional<span class="m">8</span>
+$ docker stop --time=1 36d1b5787a6a…
+$ docker rm -f --volumes 36d1b5787a6a…<span class="m">9</span>
 Finished: SUCCESS<span class="m">10</span></pre>
   <div class="legend">
-    <div><span class="m">1</span><span>Trigger: the webhook. Polling said <code>Started by an SCM change</code>, a click says <code>Started by user</code></span></div>
-    <div><span class="m">2</span><span>Exact commit: the one you pushed, <code>becb49b</code></span></div>
-    <div><span class="m">3</span><span><b>Container UP:</b> Jenkins' user, the workspace, the shared volume; <code>cat</code> keeps it alive</span></div>
-    <div><span class="m">4</span><span>The slowest stage: every package downloaded (no npm cache yet). 47 s this time</span></div>
-    <div><span class="m">5</span><span>oxlint and Prettier both exit 0</span></div>
-    <div><span class="m">6</span><span><code>tsc</code> printed nothing: no type errors</span></div>
-    <div><span class="m">7</span><span>All 8 tests passed</span></div>
-    <div><span class="m">8</span><span><code>dist/</code> written to the workspace</span></div>
+    <div><span class="m">1</span><span>Trigger: the branch source got the push event. <code>main #1</code> said <code>Branch indexing</code></span></div>
+    <div><span class="m">2</span><span>The Jenkinsfile comes from <b>this branch&#39;s</b> exact commit</span></div>
+    <div><span class="m">3</span><span>The branch&#39;s own workspace (name shortened by Jenkins)</span></div>
+    <div><span class="m">4</span><span>Expected until task 2.4: the read-only token can&#39;t write commit statuses</span></div>
+    <div><span class="m">5</span><span><b>Container UP:</b> Jenkins&#39; user, the workspace, the shared volume; <code>cat</code> keeps it alive</span></div>
+    <div><span class="m">6</span><span><code>BRANCH_NAME</code>, set by the Multibranch Pipeline</span></div>
+    <div><span class="m">7</span><span>Still the slowest stage: every package downloaded. 43 s this time</span></div>
+    <div><span class="m">8</span><span><code>when { branch 'main' }</code> is false here. On <code>main #1</code> this printed the echo</span></div>
     <div><span class="m">9</span><span><b>Container REMOVED</b></span></div>
-    <div><span class="m">10</span><span>Every exit code was 0</span></div>
+    <div><span class="m">10</span><span>Every exit code was 0. A skipped stage doesn&#39;t fail the build</span></div>
   </div>
+  <table style="margin-top:4mm;break-inside:avoid">
+    <tr><th style="width:24%">Build</th><th>The first lines of the log</th></tr>
+    <tr><td>Task 2.2, build #14</td><td><code>Started by GitHub push by &lt;User&gt;</code> · <code>Obtained Jenkinsfile from git https://github.com/…</code></td></tr>
+    <tr><td>Task 2.3, <code>main #1</code></td><td><code>Branch indexing</code> · <code>Obtained Jenkinsfile from e08de918dc45…</code></td></tr>
+    <tr><td>Task 2.3, <code>feature/…</code> #1</td><td><code>Push event to branch feature/multibranch-demo</code> · <code>Obtained Jenkinsfile from 4d659864a8ad…</code></td></tr>
+  </table>
   <p style="font-size:9pt;margin-top:3mm">The failing build #4 looks the same up to Lint, then prints <code>Stage "Type-check" skipped due to earlier failure(s)</code> for each later stage and ends with <code>Finished: FAILURE</code>.</p>
 </section>
 
 <!-- ======================= 09 WHERE THINGS LIVE ======================= -->
-<section class="page-break">
-  <h2><span class="num">09</span>Where everything lives</h2>
+<section>
+  <h2><span class="num">10</span>Where everything lives</h2>
   <table>
     <tr><th style="width:28%">Thing</th><th style="width:38%">Location</th><th>Survives</th></tr>
-    <tr><td>Pipeline code</td><td><code>Jenkinsfile</code> in Git</td><td class="yes">Everything: it's in Git</td></tr>
-    <tr><td>Trigger</td><td><code>triggers { githubPush() }</code> in the Jenkinsfile, copied into <code>config.xml</code> by each build</td><td class="yes">Everything: it's in Git</td></tr>
-    <tr><td>Job config (URL, branch, credential ID)</td><td><code>jobs/task-tracker/config.xml</code></td><td>Container restarts (in the volume)</td></tr>
+    <tr><td>Pipeline code</td><td><code>Jenkinsfile</code> in Git, one per branch</td><td class="yes">Everything: it's in Git</td></tr>
+    <tr><td>Trigger</td><td>The multibranch job&#39;s <b>GitHub branch source</b>; no <code>triggers</code> block since task 2.3</td><td>Container restarts (in the volume)</td></tr>
+    <tr><td>Multibranch job config (source, credential ID, behaviours)</td><td><code>jobs/task-tracker-multibranch/config.xml</code></td><td>Container restarts</td></tr>
+    <tr><td>Branch jobs</td><td><code>jobs/task-tracker-multibranch/branches/&lt;branch&gt;/</code></td><td>Until the branch is deleted (Discard old items)</td></tr>
+    <tr><td>Build logs and history</td><td><code>…/branches/&lt;branch&gt;/builds/N/</code></td><td>Container restarts</td></tr>
+    <tr><td>Scan Repository Log</td><td><code>jobs/task-tracker-multibranch/indexing/indexing.log</code></td><td>Only the latest scan</td></tr>
+    <tr><td>Multibranch Pipeline Events</td><td><code>jobs/task-tracker-multibranch/indexing/events.log</code></td><td>Only the latest event</td></tr>
     <tr><td>GitHub token</td><td><code>credentials.xml</code>, encrypted</td><td>Container restarts</td></tr>
-    <tr><td>Cloned code</td><td><code>workspace/task-tracker</code></td><td>Reused by the next build</td></tr>
-    <tr><td><code>node_modules</code></td><td><code>workspace/task-tracker/node_modules</code></td><td>Deleted and reinstalled by <code>npm ci</code> every build</td></tr>
-    <tr><td>Build output</td><td><code>workspace/task-tracker/dist</code></td><td>Until the next build overwrites it (kept per build in task 4.4)</td></tr>
-    <tr><td>Build logs and history</td><td><code>jobs/task-tracker/builds/N/</code></td><td>Container restarts</td></tr>
-    <tr><td>GitHub Hook Log</td><td><code>jobs/task-tracker/github-polling.log</code></td><td>Only the latest event; each one overwrites it</td></tr>
+    <tr><td>Cloned code</td><td>One workspace per branch, e.g. <code>workspace/task-tracker-multibranch_main</code></td><td>Reused by that branch&#39;s next build</td></tr>
+    <tr><td><code>node_modules</code></td><td><code>&lt;branch workspace&gt;/node_modules</code></td><td>Deleted and reinstalled by <code>npm ci</code> every build</td></tr>
+    <tr><td>Build output</td><td><code>&lt;branch workspace&gt;/dist</code></td><td>Until the next build overwrites it (kept per build in task 4.4)</td></tr>
+    <tr><td>Old single-branch job</td><td><code>jobs/task-tracker/</code>, disabled</td><td>Kept with builds #1 to #15</td></tr>
     <tr><td>smee channel URL</td><td><code>.env</code> in the project folder</td><td class="no">Only on your PC (gitignored)</td></tr>
     <tr><td>smee container</td><td>Docker Engine, always running</td><td>Restarts with Docker (<code>unless-stopped</code>)</td></tr>
     <tr><td>Node image</td><td>Docker's cache (<code>/var/lib/docker</code>)</td><td>Until deleted; shared by all builds</td></tr>
     <tr><td>Node container</td><td>Docker Engine, only during the build</td><td class="no">Removed every build</td></tr>
   </table>
-  <p style="font-size:9pt">All Jenkins paths are inside <code>/var/jenkins_home</code>, the <code>jenkins_jenkins_home</code> volume. To browse the workspace in Jenkins: open a build → <b>Workspaces</b> (or the <b>⋮</b> menu) → <code>/var/jenkins_home/workspace/task-tracker on built-in</code>. Pipeline jobs have no Workspace link on the job page; only Freestyle jobs do.</p>
+  <p style="font-size:9pt">All Jenkins paths are inside <code>/var/jenkins_home</code>, the <code>jenkins_jenkins_home</code> volume. To browse a workspace in Jenkins: open a build → <b>Workspaces</b> (or the <b>⋮</b> menu) → e.g. <code>/var/jenkins_home/workspace/task-tracker-multibranch_main on built-in</code>. Pipeline jobs have no Workspace link on the job page; only Freestyle jobs do.</p>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">Note</span>
-      <p>There's <b>one</b> workspace for the job, shared by every build. Opening "Workspaces" from build #5 shows the files <b>as they are now</b>, left by the latest build, not a snapshot of build #5. After build #6 fails at Test, <code>dist/</code> will still be there from build #5. To keep each build's own <code>dist/</code>, you need artifacts (task 4.4).</p>
+      <p>There&#39;s <b>one</b> workspace per branch job, shared by every build of that branch. Opening "Workspaces" from an old build shows the files <b>as they are now</b>, left by the latest build of that branch, not a snapshot. If a later build fails at Test, <code>dist/</code> from the build before is still there. To keep each build&#39;s own <code>dist/</code>, you need artifacts (task 4.4).</p>
     </div>
   </div>
+</section>
 
-<!-- ======================= 10 JENKINSFILE ======================= -->
+<!-- ======================= 11 JENKINSFILE ======================= -->
+<section class="page-break">
+  <h2><span class="num">11</span>The Jenkinsfile today</h2>
+  <p class="lede">Three versions so far. The stages stayed the same; what changed is <b>what starts a build</b>, and since task 2.3 a stage that only runs on <code>main</code>.</p>
+  <div class="comp">
+    <div class="card"><div class="hd"><span class="b" style="background:#d97706">1</span>Task 2.1: Jenkins asks</div><div class="d"><code>pollSCM('H/2 * * * *')</code></div><div class="ex">builds #10 to #12 · up to 2 minutes&#39; wait</div></div>
+    <div class="card"><div class="hd"><span class="b" style="background:#7c3aed">2</span>Task 2.2: GitHub tells the job</div><div class="d"><code>githubPush()</code></div><div class="ex">builds #13 to #15 · about 9 s</div></div>
+    <div class="card dark"><div class="hd"><span class="b" style="background:#4f46e5">3</span>Task 2.3: the branch source</div><div class="d">no <code>triggers</code> block at all</div><div class="ex">every branch, new branches too</div></div>
+  </div>
+  <h3>Now: task 2.3, Multibranch</h3>
+<pre style="font-size:8pt;white-space:pre-wrap"><span class="k">pipeline</span> {
+    <span class="k">agent</span> {<span class="m">1</span>
+        <span class="k">docker</span> { image <span class="s">'node:22.23.5-alpine3.24'</span> }
+    }
+    <span class="c">// no triggers block: the branch source starts builds</span><span class="m">2</span>
+    <span class="k">stages</span> {<span class="m">3</span>
+        <span class="k">stage</span>(<span class="s">'Install'</span>) {
+            <span class="k">steps</span> {
+                echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span><span class="m">4</span>
+                sh <span class="s">'node -v &amp;&amp; npm -v'</span>
+                sh <span class="s">'npm ci'</span>
+            }
+        }
+        <span class="k">stage</span>(<span class="s">'Lint'</span>) {
+            <span class="k">steps</span> {
+                sh <span class="s">'npm run lint'</span>
+                sh <span class="s">'npm run format:check'</span>
+            }
+        }
+        <span class="k">stage</span>(<span class="s">'Type-check'</span>) { <span class="k">steps</span> { sh <span class="s">'npm run typecheck'</span> } }
+        <span class="k">stage</span>(<span class="s">'Test'</span>)       { <span class="k">steps</span> { sh <span class="s">'npm test'</span> } }
+        <span class="k">stage</span>(<span class="s">'Build'</span>)      { <span class="k">steps</span> { sh <span class="s">'npm run build'</span> } }
+        <span class="k">stage</span>(<span class="s">'Deploy'</span>) {<span class="m">5</span>
+            <span class="k">when</span> { branch <span class="s">'main'</span> }<span class="m">6</span>
+            <span class="k">steps</span> { echo <span class="s">'main only: this is where staging deploys will run (task 5.4).'</span> }
+        }
+    }
+}</pre>
+  <div class="legend">
+    <div><span class="m">1</span><span><b>Where:</b> a pinned Node container (steps 4, 5, 7)</span></div>
+    <div><span class="m">2</span><span><b>When:</b> the branch source builds the branch that changed (section 05)</span></div>
+    <div><span class="m">3</span><span>Stages run in order and stop at the first failure (step 6)</span></div>
+    <div><span class="m">4</span><span><code>BRANCH_NAME</code> from Multibranch. <b>Double</b> quotes so Groovy fills it in, like a JS template literal</span></div>
+    <div><span class="m">5</span><span>New stage, after Build</span></div>
+    <div><span class="m">6</span><span>Runs only on <code>main</code>; on other branches it&#39;s skipped, not failed</span></div>
+  </div>
+
   <div style="break-inside:avoid">
-  <h2 style="margin-top:8mm"><span class="num">10</span>The Jenkinsfile today</h2>
+  <h3>Before: task 2.2, the webhook trigger (builds #13 to #15)</h3>
 <pre style="font-size:8pt;white-space:pre-wrap"><span class="k">pipeline</span> {
     <span class="k">agent</span> {<span class="m">1</span>
         <span class="k">docker</span> { image <span class="s">'node:22.23.5-alpine3.24'</span> }
@@ -1211,11 +1490,47 @@ Finished: SUCCESS<span class="m">10</span></pre>
   </div>
   <p style="font-size:9pt;margin-top:3mm">Condensed: the real file puts each stage on several lines and has comments. Not written here but always there: <b>Declarative: Checkout SCM</b> (step 3) and the cleanup (step 7).</p>
   </div>
+
+  <div style="break-inside:avoid">
+  <h3>Before that: task 2.1, polling (builds #10 to #12)</h3>
+<pre style="font-size:8pt;white-space:pre-wrap"><span class="k">pipeline</span> {
+    <span class="k">agent</span> {<span class="m">1</span>
+        <span class="k">docker</span> { image <span class="s">'node:22.23.5-alpine3.24'</span> }
+    }
+    <span class="k">triggers</span> {<span class="m">2</span>
+        pollSCM(<span class="s">'H/2 * * * *'</span>)<span class="m">3</span>
+    }
+    <span class="k">stages</span> {<span class="m">4</span>
+        <span class="k">stage</span>(<span class="s">'Install'</span>) {
+            <span class="k">steps</span> {
+                sh <span class="s">'node -v &amp;&amp; npm -v'</span>
+                sh <span class="s">'npm ci'</span>
+            }
+        }
+        <span class="k">stage</span>(<span class="s">'Lint'</span>) {
+            <span class="k">steps</span> {
+                sh <span class="s">'npm run lint'</span>
+                sh <span class="s">'npm run format:check'</span>
+            }
+        }
+        <span class="k">stage</span>(<span class="s">'Type-check'</span>) { <span class="k">steps</span> { sh <span class="s">'npm run typecheck'</span> } }
+        <span class="k">stage</span>(<span class="s">'Test'</span>)       { <span class="k">steps</span> { sh <span class="s">'npm test'</span> } }
+        <span class="k">stage</span>(<span class="s">'Build'</span>)      { <span class="k">steps</span> { sh <span class="s">'npm run build'</span> } }
+    }
+}</pre>
+  <div class="legend">
+    <div><span class="m">1</span><span><b>Where:</b> the same pinned Node container</span></div>
+    <div><span class="m">2</span><span><b>When:</b> Jenkins asks GitHub on a schedule (SCM polling)</span></div>
+    <div><span class="m">3</span><span>Cron: every 2 minutes; <b>H</b> picks the start minute from the job name. Each check is one <code>git ls-remote</code> (section 02)</span></div>
+    <div><span class="m">4</span><span>The same five stages as in task 2.2</span></div>
+  </div>
+  <p style="font-size:9pt;margin-top:3mm">Polling built only when <code>main</code> pointed at a commit Jenkins hadn&#39;t built; otherwise the check ended <code>No changes</code>. The trigger was registered by <b>running</b> the file: build #10 (one Build Now) turned it on. Its last poll started build #13, which ran the task 2.2 file and switched the job to <code>githubPush()</code>. Commit <code>6dbd056</code>.</p>
+  </div>
 </section>
 
 <!-- ======================= 11 WHEN A BUILD FAILS ======================= -->
-<section>
-  <h2><span class="num">11</span>When a build fails</h2>
+<section class="page-break">
+  <h2><span class="num">12</span>When a build fails</h2>
   <p class="lede">Task 1.6 didn't change the pipeline; it added the tools to debug it. A planted typo (<code>npm run tset</code>) made build #6 fail at Test.</p>
   <figure>
     <svg viewBox="0 0 660 176">
@@ -1234,7 +1549,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
       <text x="170" y="128" text-anchor="middle" class="d-title" style="font-size:13px;fill:#2563eb">Replay = try.</text>
       <text x="170" y="148" text-anchor="middle" class="d-title" style="font-size:13px;fill:#7c3aed">Git = keep.</text>
     </svg>
-    <figcaption><b>Figure 15.</b> Debugging a red build in task 1.6. The dashed box is temporary: without the commit, the next build from Git fails again.</figcaption>
+    <figcaption><b>Figure 20.</b> Debugging a red build in task 1.6. The dashed box is temporary: without the commit, the next build from Git fails again.</figcaption>
   </figure>
   <table style="break-inside:avoid">
     <tr><th style="width:22%">Tool</th><th style="width:30%">Where</th><th>Use it to</th></tr>
@@ -1243,7 +1558,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td><b>Replay</b></td><td>Build → Replay</td><td>Edit the Jenkinsfile <b>for one run</b> and rerun. Nothing is committed</td></tr>
     <tr><td><b>Restart from stage</b></td><td>Build → Restart from Stage</td><td>Rerun from one stage; earlier stages are skipped</td></tr>
     <tr><td><b>Build history</b></td><td>Job page</td><td>Compare builds: result, trigger, duration, changes</td></tr>
-    <tr><td><b>Workspace browser</b></td><td>Build → Workspaces</td><td>See the files the builds left (section 09)</td></tr>
+    <tr><td><b>Workspace browser</b></td><td>Build → Workspaces</td><td>See the files the builds left (section 10)</td></tr>
   </table>
   <table>
     <tr><th style="width:10%">Build</th><th style="width:44%">Where the pipeline came from</th><th>Result</th></tr>
@@ -1264,11 +1579,91 @@ Finished: SUCCESS<span class="m">10</span></pre>
   </div>
 </section>
 
-<!-- ======================= 12 HOW IT GROWS ======================= -->
-<section class="page-break">
-  <h2><span class="num">12</span>How the pipeline grows</h2>
-  <p class="lede">Each task adds one piece to the flow. This table is updated whenever the pipeline changes.</p>
+<!-- ======================= 13 PLUGINS ======================= -->
+<section>
+  <h2><span class="num">13</span>The plugins behind it</h2>
+  <p class="lede">Jenkins core is small: a job queue, executors, a web UI and logins. Almost every feature we used comes from a <b>plugin</b>. These are the 19 that do the work in our pipeline today, out of 95 installed.</p>
+  <figure>
+<svg viewBox="0 0 660 378"><defs><marker id="pl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><rect x="4" y="6" width="168" height="42" rx="9" fill="#7c3aed"/><text x="14" y="24" class="d-white" style="font-size:11px;font-weight:700">1 · Event arrives</text><text x="14" y="39" class="d-small" style="fill:#e2e8f0;font-size:9px">push → /github-webhook/</text><rect x="178" y="6" width="478" height="42" rx="9" fill="#f5f3ff"/><rect x="188" y="14" width="57" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="216" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub</text><rect x="253" y="14" width="82" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="294" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub API</text><rect x="343" y="14" width="144" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="415" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub Branch Source</text><line x1="88" y1="49" x2="88" y2="59" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="60" width="168" height="42" rx="9" fill="#4f46e5"/><text x="14" y="78" class="d-white" style="font-size:11px;font-weight:700">2 · Find the branch job</text><text x="14" y="93" class="d-small" style="fill:#e2e8f0;font-size:9px">Multibranch</text><rect x="178" y="60" width="478" height="42" rx="9" fill="#eef2ff"/><rect x="188" y="68" width="150" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="263" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Multibranch</text><rect x="346" y="68" width="82" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="387" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Branch API</text><rect x="436" y="68" width="63" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="468" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">SCM API</text><rect x="507" y="68" width="63" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="538" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Folders</text><line x1="88" y1="103" x2="88" y2="113" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="114" width="168" height="42" rx="9" fill="#2563eb"/><text x="14" y="132" class="d-white" style="font-size:11px;font-weight:700">3 · Run the Jenkinsfile</text><text x="14" y="147" class="d-small" style="fill:#e2e8f0;font-size:9px">stages, when, Replay</text><rect x="178" y="114" width="478" height="42" rx="9" fill="#eff6ff"/><rect x="188" y="122" width="100" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="238" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Job</text><rect x="296" y="122" width="119" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="356" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Groovy</text><rect x="423" y="122" width="150" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="498" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Declarative</text><line x1="88" y1="157" x2="88" y2="167" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="168" width="168" height="42" rx="9" fill="#d97706"/><text x="14" y="186" class="d-white" style="font-size:11px;font-weight:700">4 · Get the code</text><text x="14" y="201" class="d-small" style="fill:#e2e8f0;font-size:9px">Checkout SCM, token</text><rect x="178" y="168" width="478" height="42" rx="9" fill="#fffbeb"/><rect x="188" y="176" width="38" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="207" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Git</text><rect x="234" y="176" width="82" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="275" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Git client</text><rect x="324" y="176" width="88" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="368" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Credentials</text><line x1="88" y1="211" x2="88" y2="221" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="222" width="168" height="42" rx="9" fill="#0891b2"/><text x="14" y="240" class="d-white" style="font-size:11px;font-weight:700">5 · Start the container</text><text x="14" y="255" class="d-small" style="fill:#e2e8f0;font-size:9px">agent { docker }</text><rect x="178" y="222" width="478" height="42" rx="9" fill="#ecfeff"/><rect x="188" y="230" width="113" height="26" rx="13" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><text x="244" y="247" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Docker Pipeline</text><rect x="309" y="230" width="106" height="26" rx="13" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><text x="362" y="247" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Docker Commons</text><line x1="88" y1="265" x2="88" y2="275" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="276" width="168" height="42" rx="9" fill="#059669"/><text x="14" y="294" class="d-white" style="font-size:11px;font-weight:700">6 · Run each sh step</text><text x="14" y="309" class="d-small" style="fill:#e2e8f0;font-size:9px">workspace, exit codes</text><rect x="178" y="276" width="478" height="42" rx="9" fill="#ecfdf5"/><rect x="188" y="284" width="199" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1.5"/><text x="288" y="301" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Nodes and Processes</text><rect x="395" y="284" width="94" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1.5"/><text x="442" y="301" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Durable Task</text><line x1="88" y1="319" x2="88" y2="329" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="330" width="168" height="42" rx="9" fill="#475569"/><text x="14" y="348" class="d-white" style="font-size:11px;font-weight:700">7 · Show the result</text><text x="14" y="363" class="d-small" style="fill:#e2e8f0;font-size:9px">Stages view</text><rect x="178" y="330" width="478" height="42" rx="9" fill="#f8fafc"/><rect x="188" y="338" width="137" height="26" rx="13" fill="#fff" stroke="#475569" stroke-width="1.5"/><text x="256" y="355" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline Graph View</text></svg>
+<figcaption><b>Figure 21.</b> Which plugins do the work at each point of one build, in order. Jenkins core adds the queue, the executors and the quiet period.</figcaption>
+</figure>
+  <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Front-end analogy</span>
+      <p>Plugins are Jenkins&#39; <b>npm packages</b>. <b>Pipeline</b> is like a meta-package: one name, many dependencies. <b>Manage Jenkins → Plugins → Installed</b> lists each plugin and what it depends on, like <code>npm ls</code>. Most of ours came from <b>Install suggested plugins</b> in task 0.4; we added <b>Docker Pipeline</b> in task 1.4.</p>
+    </div>
+  </div>
+
+  <h3>Pipeline: the Jenkinsfile itself</h3>
   <table>
+    <tr><th style="width:21%">Plugin</th><th style="width:33%">What it does</th><th style="width:34%">Why we need it: the problem it solves</th><th>Since task</th></tr>
+    <tr><td><b>Pipeline</b><br><code style="font-size:7.6pt">workflow-aggregator</code></td><td>A bundle: installing it installs all the Pipeline plugins below.</td><td>Without it Jenkins only has Freestyle jobs, configured by clicking and not stored in Git.</td><td>0.4</td></tr>
+    <tr><td><b>Pipeline: Job</b><br><code style="font-size:7.6pt">workflow-job</code></td><td>The <b>Pipeline</b> job type: runs a pipeline script, keeps each build&#39;s log and history.</td><td>A home for pipeline-as-code. A Freestyle job can&#39;t run a Jenkinsfile.</td><td>1.2</td></tr>
+    <tr><td><b>Pipeline: Groovy</b><br><code style="font-size:7.6pt">workflow-cps</code></td><td>Runs the Jenkinsfile step by step in a sandbox and saves its progress, so a build can survive a controller restart. <b>Replay</b> comes from here.</td><td>A pipeline is code, so something has to execute it safely and resumably.</td><td>1.2, Replay 1.6</td></tr>
+    <tr><td><b>Pipeline: Declarative</b><br><code style="font-size:7.6pt">pipeline-model-definition</code></td><td>The <code>pipeline { agent · stages · when }</code> syntax and its checks, the automatic <b>Checkout SCM</b> stage, <b>Restart from Stage</b>.</td><td>A fixed structure is easier to read and review than free Groovy, and mistakes are caught before the build runs.</td><td>1.2, <code>when</code> 2.3</td></tr>
+    <tr><td><b>Pipeline: Nodes and Processes</b><br><code style="font-size:7.6pt">workflow-durable-task-step</code></td><td>The <code>node</code> and <code>sh</code> steps and the <b>workspace</b>: where and how steps run.</td><td>Gives each build a directory and a way to run shell commands in it.</td><td>1.2</td></tr>
+    <tr><td><b>Durable Task</b><br><code style="font-size:7.6pt">durable-task</code></td><td>Runs each <code>sh</code> command as its own process and keeps collecting its output and <b>exit code</b>.</td><td>A long <code>npm ci</code> keeps going if Jenkins restarts or the connection drops; the exit code decides pass or fail.</td><td>1.2</td></tr>
+  </table>
+
+  <h3>Getting the code</h3>
+  <table>
+    <tr><th style="width:21%">Plugin</th><th style="width:33%">What it does</th><th style="width:34%">Why we need it: the problem it solves</th><th>Since task</th></tr>
+    <tr><td><b>Git</b><br><code style="font-size:7.6pt">git</code></td><td>Git as a source: Pipeline from SCM, <b>Checkout SCM</b>, <code>GIT_COMMIT</code>, and the <code>git ls-remote</code> check behind polling and <code>githubPush()</code>.</td><td>Jenkins core doesn&#39;t know Git. This is what turns a repo URL into a checked-out commit.</td><td>1.3, polling 2.1</td></tr>
+    <tr><td><b>Git client</b><br><code style="font-size:7.6pt">git-client</code></td><td>Runs the real <code>git</code> commands (<code>fetch</code>, <code>checkout</code>) with the git in the Jenkins image, passing the token through <code>GIT_ASKPASS</code>.</td><td>The Git plugin&#39;s engine. Keeps the token out of URLs and logs.</td><td>1.3</td></tr>
+    <tr><td><b>Credentials</b><br><code style="font-size:7.6pt">credentials</code></td><td>Stores secrets encrypted in <code>credentials.xml</code>. Jobs refer to them by ID (<code>github-pat</code>).</td><td>No token in the Jenkinsfile, the job config or the build log. Rotate it in one place.</td><td>1.3</td></tr>
+  </table>
+
+  <h3>GitHub</h3>
+  <table>
+    <tr><th style="width:21%">Plugin</th><th style="width:33%">What it does</th><th style="width:34%">Why we need it: the problem it solves</th><th>Since task</th></tr>
+    <tr><td><b>GitHub</b><br><code style="font-size:7.6pt">github</code></td><td>The <code>/github-webhook/</code> endpoint, the <code>githubPush()</code> trigger and the <b>GitHub Hook Log</b>. Hands each event to the plugins that subscribed.</td><td>Turns GitHub&#39;s webhook into a build, so nothing polls. In 2.3 it still receives every event first.</td><td>2.2</td></tr>
+    <tr><td><b>GitHub API</b><br><code style="font-size:7.6pt">github-api</code></td><td>A client for GitHub&#39;s REST API, shared by the other GitHub plugins.</td><td>One tested API client with rate-limit handling, instead of one per plugin.</td><td>2.3</td></tr>
+    <tr><td><b>GitHub Branch Source</b><br><code style="font-size:7.6pt">github-branch-source</code></td><td>The <b>GitHub</b> branch source: lists branches (and, in 2.4, pull requests) through the API, handles push events for Multibranch, sets commit statuses.</td><td>Lets Jenkins understand a GitHub <b>repo</b>, not just a Git URL. The 403 status warning is this plugin, until task 2.4.</td><td>2.3, PRs 2.4</td></tr>
+  </table>
+
+  <h3>Multibranch</h3>
+  <table>
+    <tr><th style="width:21%">Plugin</th><th style="width:33%">What it does</th><th style="width:34%">Why we need it: the problem it solves</th><th>Since task</th></tr>
+    <tr><td><b>Pipeline: Multibranch</b><br><code style="font-size:7.6pt">workflow-multibranch</code></td><td>The <b>Multibranch Pipeline</b> item: one Pipeline job per branch &quot;by Jenkinsfile&quot;. Sets <code>BRANCH_NAME</code>.</td><td>A new branch gets CI without anyone creating a job.</td><td>2.3</td></tr>
+    <tr><td><b>Branch API</b><br><code style="font-size:7.6pt">branch-api</code></td><td>The engine under Multibranch: branch indexing, scan triggers, events, the orphaned item strategy.</td><td>Creates the branch jobs, and deletes them when the branch is gone.</td><td>2.3</td></tr>
+    <tr><td><b>SCM API</b><br><code style="font-size:7.6pt">scm-api</code></td><td>A common language for code hosts (GitHub, GitLab, Bitbucket, plain Git): branches, revisions, events.</td><td>Branch API works the same whichever host you use.</td><td>2.3</td></tr>
+    <tr><td><b>Folders</b><br><code style="font-size:7.6pt">cloudbees-folder</code></td><td>Folders of jobs. A Multibranch Pipeline <b>is</b> a folder.</td><td>Groups the branch jobs (later, whole teams&#39; jobs) under one name.</td><td>2.3</td></tr>
+  </table>
+
+  <h3>Docker</h3>
+  <table>
+    <tr><th style="width:21%">Plugin</th><th style="width:33%">What it does</th><th style="width:34%">Why we need it: the problem it solves</th><th>Since task</th></tr>
+    <tr><td><b>Docker Pipeline</b><br><code style="font-size:7.6pt">docker-workflow</code></td><td><code>agent { docker { image &#39;…&#39; } }</code>: <code>docker run</code> before the stages, <code>docker exec</code> for each <code>sh</code>, <code>docker stop</code> + <code>rm</code> after.</td><td>Node lives in a pinned image, never on Jenkins. Every build gets a clean, identical toolbox. <b>The one plugin we installed ourselves.</b></td><td>1.4</td></tr>
+    <tr><td><b>Docker Commons</b><br><code style="font-size:7.6pt">docker-commons</code></td><td>Shared Docker pieces (image fingerprints, Docker tool settings) for the Docker plugins.</td><td>A dependency of Docker Pipeline; installed with it.</td><td>1.4</td></tr>
+  </table>
+
+  <h3>Seeing the result</h3>
+  <table>
+    <tr><th style="width:21%">Plugin</th><th style="width:33%">What it does</th><th style="width:34%">Why we need it: the problem it solves</th><th>Since task</th></tr>
+    <tr><td><b>Pipeline Graph View</b><br><code style="font-size:7.6pt">pipeline-graph-view</code></td><td>The <b>Stages</b> view: each stage as a box; click one to see only its log.</td><td>Find the failing stage at a glance instead of scrolling a long console log.</td><td>1.6</td></tr>
+  </table>
+  <p style="font-size:9pt">Installed but not used yet: <b>JUnit</b> (test reports, task 3.1), <b>Credentials Binding</b> (<code>withCredentials</code>, task 4.3), <b>Workspace Cleanup</b> (task 3.6), <b>Timestamper</b> (times in the log).</p>
+  <div class="callout warn"><svg class="ic" viewBox="0 0 16 16"><path d="M8 1.2L15.3 14.3H.7z" fill="#d97706"/><rect x="7.15" y="5.6" width="1.7" height="4.6" rx=".85" fill="#fff"/><circle cx="8" cy="12.1" r="1" fill="#fff"/></svg>
+    <div><span class="lbl">Warning</span>
+      <p>Every plugin runs <b>inside the controller</b>, with access to all jobs and credentials. Most Jenkins security advisories are about plugins, not core. Install only what you use, update regularly, and remove plugins you no longer need.</p>
+    </div>
+  </div>
+  <div class="callout best"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#7c3aed"/><path d="M8 3.2l1.4 2.9 3.2.4-2.3 2.2.6 3.1L8 10.3l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z" fill="#fff"/></svg>
+    <div><span class="lbl">Best practice</span>
+      <p>Teams don&#39;t click plugins in. They list them with exact versions in a <code>plugins.txt</code> and install them in the Jenkins image (<code>jenkins-plugin-cli</code>), like a <code>package-lock.json</code> for Jenkins. Rebuilding the image gives the same Jenkins every time. Task 7.6 does this for us.</p>
+    </div>
+  </div>
+  <div class="callout tip"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#059669"/><path d="M8 3.5a3 3 0 0 0-1.7 5.5v1.3h3.4V9A3 3 0 0 0 8 3.5zM6.6 11.4h2.8v1.1H6.6z" fill="#fff"/></svg>
+    <div><span class="lbl">Tip</span>
+      <p>On any Pipeline job, <b>Pipeline Syntax</b> lists every step you can use. Its <b>Steps Reference</b> groups them by plugin, so you can see that <code>sh</code> is Pipeline: Nodes and Processes and <code>git</code> is the Git plugin.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 14 HOW IT GROWS ======================= -->
+<section>
+  <h2><span class="num">14</span>How the pipeline grows</h2>
+  <p class="lede">Each task adds one piece to the flow. This table is updated whenever the pipeline changes.</p>
+  <table style="font-size:8.5pt">
     <tr><th style="width:9%">Task</th><th style="width:30%">Change</th><th>What it added to the flow</th></tr>
     <tr><td>1.1</td><td>Freestyle job</td><td>Jenkins runs a shell command; exit codes decide pass/fail</td></tr>
     <tr><td>1.2</td><td>Inline Declarative Pipeline</td><td><code>agent</code>, stages, steps, a workspace (pipeline still in the UI)</td></tr>
@@ -1278,38 +1673,42 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td>1.6</td><td>Debugging tools</td><td>Replay, Restart from stage, workspace browser. The pipeline itself didn't change</td></tr>
     <tr><td>2.1</td><td>SCM polling</td><td><code>pollSCM</code>: Jenkins checks GitHub every 2 minutes and builds new commits. <b>No more Build Now</b></td></tr>
     <tr><td>2.2</td><td>GitHub webhook via smee</td><td><code>githubPush()</code>: GitHub tells Jenkins on push, relayed by the <b>smee container</b>. Build starts in about 9 s; polling removed</td></tr>
+    <tr><td>2.3</td><td>Multibranch Pipeline</td><td><b>One job per branch</b>, created by a scan or a push; <code>BRANCH_NAME</code>; a <b>Deploy</b> stage only on <code>main</code> (<code>when</code>); <code>triggers</code> removed</td></tr>
   </table>
   <h3>Coming next</h3>
-  <table>
+  <table style="font-size:8.5pt">
     <tr><th style="width:9%">Task</th><th style="width:30%">Change</th><th>What it will add</th></tr>
-    <tr><td>2.3</td><td>Multibranch Pipeline</td><td>Every branch gets its own build from its own Jenkinsfile; main-only stages with <code>when</code></td></tr>
+    <tr><td>2.4</td><td>PR builds + status checks</td><td>A job per pull request, results shown on GitHub through a GitHub App, merging blocked until green</td></tr>
     <tr><td>3.4</td><td>Parallel stages</td><td>Lint, Type-check and Test run at the same time</td></tr>
     <tr><td>4.4</td><td>Artifacts</td><td>Keep <code>dist/</code> after the container is gone</td></tr>
     <tr><td>4.5</td><td>Speed</td><td>Cache npm downloads between builds</td></tr>
+    <tr><td>5.4</td><td>Staging deploy</td><td>The <b>Deploy</b> stage deploys for real, still only from <code>main</code></td></tr>
     <tr><td>7.4</td><td>Dedicated agents</td><td>Builds move off the controller onto agent machines</td></tr>
   </table>
 </section>
 
 <!-- ======================= 13 TAKEAWAYS ======================= -->
 <section class="page-break">
-  <h2><span class="num">13</span>Key takeaways</h2>
+  <h2><span class="num">15</span>Key takeaways</h2>
   <div class="takeaways">
     <h3>Remember</h3>
     <ol>
       <li><b>The pipeline lives in Git.</b> The job only knows where to find it; the token is used by ID.</li>
-      <li><b>A push starts a build in seconds.</b> GitHub sends a webhook to smee.io; our smee container, connected <b>out</b>, passes it to Jenkins, which checks Git once and builds a new commit. Jenkins is never exposed. (Before: polling every 2 minutes.) Triggers live in the Jenkinsfile and are registered when a build runs it.</li>
+      <li><b>A push starts a build in seconds.</b> GitHub sends a webhook to smee.io; our smee container, connected <b>out</b>, passes it to Jenkins, which checks Git once and builds a new commit. Jenkins is never exposed. (Before: polling every 2 minutes.)</li>
+      <li><b>One job per branch.</b> The Multibranch Pipeline&#39;s branch source handles the event and creates a job for every branch with a Jenkinsfile, each with its own history and workspace. No <code>triggers</code> block. <code>when { branch 'main' }</code> keeps deploy stages on <code>main</code>.</li>
       <li><b>Jenkins clones first</b> (with its own git), then hands the work to a container.</li>
       <li><b>Image = template, downloaded once. Container = a running copy, new every build.</b></li>
       <li><b>Container up when the build starts, removed when it ends</b>, even on failure. The workspace and image stay.</li>
       <li><b>Jenkins talks to Node only through Docker:</b> <code>docker run</code> to start, <code>docker exec</code> per <code>sh</code> step, <code>docker rm</code> to finish.</li>
       <li><b>Five stages in order:</b> Install → Lint → Type-check → Test → Build. The first non-zero exit fails that stage and skips the rest (fail fast).</li>
       <li><b>Exit codes decide the result.</b> Every command 0 → SUCCESS. Even a lint warning must exit non-zero.</li>
+      <li><b>Almost everything is a plugin.</b> Pipeline, Git, GitHub, Multibranch and Docker support are plugins on a small core. Use few, keep them updated.</li>
       <li><b>Replay to try a fix, Git to keep it.</b> Restart from stage skips earlier stages and relies on what the shared workspace still holds.</li>
     </ol>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
-    <div><span class="lbl">Up next: task 2.3</span>
-      <p>Multibranch Pipeline: Jenkins discovers every branch and builds each one from its own Jenkinsfile, so a new <code>feature/*</code> branch gets a job automatically. Concepts: branch indexing, <code>BRANCH_NAME</code>, <code>when { branch 'main' }</code>.</p>
+    <div><span class="lbl">Up next: task 2.4</span>
+      <p>Pull Request builds + GitHub status checks: the branch source gets a <b>GitHub App</b> credential, Jenkins builds every pull request and shows the result on it, and branch protection blocks merging until the build is green. That also ends the 403 commit-status warning.</p>
     </div>
   </div>
 </section>
