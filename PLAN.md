@@ -114,10 +114,10 @@ _Make Jenkins react to `git push` automatically._
   - ~~Concepts: branch indexing; `BRANCH_NAME`; `when { branch 'main' }` for main-only stages.~~
   - ~~Done when: a new `feature/*` branch gets its own job automatically.~~
 
-- [ ] **2.4 Pull Request builds + GitHub status checks**
-  - GitHub Branch Source plugin with a **GitHub App** credential (the production-grade replacement for the PAT). Jenkins reports ✅/❌ back on the PR.
-  - Concepts: PR merge-commit builds; commit statuses/checks; branch protection ("require green build before merge").
-  - Done when: a PR can't be merged until Jenkins passes.
+- [x] ~~**2.4 Pull Request builds + GitHub status checks**~~
+  - ~~GitHub Branch Source plugin with a **GitHub App** credential (the production-grade replacement for the PAT). Jenkins reports ✅/❌ back on the PR.~~
+  - ~~Concepts: PR merge-commit builds; commit statuses/checks; branch protection ("require green build before merge").~~
+  - ~~Done when: a PR can't be merged until Jenkins passes.~~
 
 - [ ] **2.5 Scheduled builds** (`cron`)
   - A nightly full build (e.g. with E2E) separate from fast PR builds.

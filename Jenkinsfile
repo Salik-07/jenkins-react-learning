@@ -7,8 +7,14 @@ pipeline {
         docker { image 'node:22.23.5-alpine3.24' }
     }
 
-    // No 'triggers' block: in a Multibranch Pipeline the branch source (GitHub) receives the
-    // webhook and builds the branch that changed. A githubPush() here would start a second build.
+    // Pushes and PRs already start builds through the GitHub webhook, so they need no trigger here.
+    // The only trigger is a nightly build of main. It catches problems that appear without any code
+    // change, like a new security issue in a dependency. Other branches get '' (no schedule).
+    // 'H 2 * * *' = every day at 2 AM UTC. 'H' lets Jenkins pick the minute, so jobs don't all start together.
+    // TEMPORARY test: '0 20 * * *' fires once at 20:00 UTC. Switch back to 'H 2 * * *' after the test.
+    triggers {
+        cron(env.BRANCH_NAME == 'main' ? '0 20 * * *' : '')
+    }
 
     // Stages run in order. The first command that exits non-zero fails its stage,
     // and every stage after it is skipped (fail fast).
@@ -43,11 +49,28 @@ pipeline {
                 sh 'npm run build'
             }
         }
+        // Slower or external checks that don't need to run on every push: they run in the nightly
+        // build, or when someone clicks Build Now. Push and PR builds skip them to stay fast.
+        // E2E tests join this stage in task 3.5.
+        stage('Nightly checks') {
+            when {
+                anyOf {
+                    triggeredBy 'TimerTrigger'
+                    triggeredBy cause: 'UserIdCause'
+                }
+            }
+            steps {
+                // Fails if any dependency has a known high or critical vulnerability.
+                sh 'npm audit --audit-level=high'
+            }
+        }
         // Every branch runs the checks above; only main goes further.
         // On other branches this stage shows as skipped. The real deploy replaces the echo in task 5.4.
+        // The nightly build doesn't deploy: nothing changed, it only checks.
         stage('Deploy') {
             when {
                 branch 'main'
+                not { triggeredBy 'TimerTrigger' }
             }
             steps {
                 echo 'main only: this is where staging deploys will run (task 5.4).'

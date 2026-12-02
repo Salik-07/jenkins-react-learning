@@ -34,7 +34,7 @@ docker compose logs -f smee    # watch webhook events reach Jenkins
 docker compose down            # stop it (jobs, plugins and users are kept in the volume)
 ```
 
-The Jenkins job is a **Multibranch Pipeline**: every branch with a [Jenkinsfile](Jenkinsfile) gets its own job. Builds start automatically: GitHub sends a webhook on every push, the `smee` container relays it to Jenkins, and Jenkins builds the branch that changed (a new branch gets a new job).
+The Jenkins job is a **Multibranch Pipeline**: every branch with a [Jenkinsfile](Jenkinsfile) gets its own job. Builds start automatically: GitHub sends a webhook on every push, the `smee` container relays it to Jenkins, and Jenkins builds the branch that changed (a new branch gets a new job). `main` is also built every night (02:00 to 02:59 UTC) with extra checks (`npm audit`); push and PR builds skip them to stay fast.
 
 ## Pull requests
 
