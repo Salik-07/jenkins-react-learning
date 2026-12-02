@@ -119,9 +119,9 @@ _Make Jenkins react to `git push` automatically._
   - ~~Concepts: PR merge-commit builds; commit statuses/checks; branch protection ("require green build before merge").~~
   - ~~Done when: a PR can't be merged until Jenkins passes.~~
 
-- [ ] **2.5 Scheduled builds** (`cron`)
-  - A nightly full build (e.g. with E2E) separate from fast PR builds.
-  - Concepts: `H` hashing in Jenkins cron syntax; fast feedback vs thorough checks.
+- [x] ~~**2.5 Scheduled builds** (`cron`)~~
+  - ~~A nightly full build (e.g. with E2E) separate from fast PR builds.~~
+  - ~~Concepts: `H` hashing in Jenkins cron syntax; fast feedback vs thorough checks.~~
 
 ---
 

@@ -305,7 +305,7 @@
 
   <div class="meta">
     <div><b>Jenkins CI/CD Learning Plan</b>Living document</div>
-    <div><b>Pipeline as of</b>Task 2.4 · PR checks</div>
+    <div><b>Pipeline as of</b>Task 2.5 · Nightly build</div>
     <div><b>Level</b>Beginner</div>
   </div>
 </div>
@@ -320,20 +320,21 @@
     <div><span class="n">04</span><span class="t">Example: Stripe + Node.js</span><span class="d">the same relay idea, outside Jenkins</span></div>
     <div><span class="n">05</span><span class="t">Multibranch Pipeline</span><span class="d">one job per branch, main-only stages</span></div>
     <div><span class="n">06</span><span class="t">Pull requests + status checks</span><span class="d">GitHub App, ruleset, step-by-step setup</span></div>
-    <div><span class="n">07</span><span class="t">One build, step by step</span><span class="d">push to result</span></div>
-    <div><span class="n">08</span><span class="t">The container lifecycle</span><span class="d">up at start, removed at end</span></div>
-    <div><span class="n">09</span><span class="t">Image vs container</span><span class="d">downloaded once, run every build</span></div>
-    <div><span class="n">10</span><span class="t">The real build log, annotated</span><span class="d">a branch build</span></div>
-    <div><span class="n">11</span><span class="t">Where everything lives</span><span class="d">and what survives</span></div>
-    <div><span class="n">12</span><span class="t">The Jenkinsfile today</span><span class="d">and the two versions before it</span></div>
-    <div><span class="n">13</span><span class="t">When a build fails</span><span class="d">Replay, Restart from stage</span></div>
-    <div><span class="n">14</span><span class="t">The plugins behind it</span><span class="d">what each one does and why</span></div>
-    <div><span class="n">15</span><span class="t">How the pipeline grows</span><span class="d">done and coming next</span></div>
-    <div><span class="n">16</span><span class="t">Key takeaways</span><span class="d"></span></div>
+    <div><span class="n">07</span><span class="t">Nightly builds</span><span class="d">cron, <code>H</code>, nightly-only checks, the 01:00 test</span></div>
+    <div><span class="n">08</span><span class="t">One build, step by step</span><span class="d">push to result</span></div>
+    <div><span class="n">09</span><span class="t">The container lifecycle</span><span class="d">up at start, removed at end</span></div>
+    <div><span class="n">10</span><span class="t">Image vs container</span><span class="d">downloaded once, run every build</span></div>
+    <div><span class="n">11</span><span class="t">The real build log, annotated</span><span class="d">a branch build</span></div>
+    <div><span class="n">12</span><span class="t">Where everything lives</span><span class="d">and what survives</span></div>
+    <div><span class="n">13</span><span class="t">The Jenkinsfile today</span><span class="d">and the three versions before it</span></div>
+    <div><span class="n">14</span><span class="t">When a build fails</span><span class="d">Replay, Restart from stage</span></div>
+    <div><span class="n">15</span><span class="t">The plugins behind it</span><span class="d">what each one does and why</span></div>
+    <div><span class="n">16</span><span class="t">How the pipeline grows</span><span class="d">done and coming next</span></div>
+    <div><span class="n">17</span><span class="t">Key takeaways</span><span class="d"></span></div>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">How to use this document</span>
-      <p>This is the <b>map</b> of our pipeline. The task-by-task notes (guide 05) record how we got here; this one shows the flow as it works <b>today</b>. When a task changes the pipeline, this document is updated and section 15 records the change.</p>
+      <p>This is the <b>map</b> of our pipeline. The task-by-task notes (guide 05) record how we got here; this one shows the flow as it works <b>today</b>. When a task changes the pipeline, this document is updated and section 16 records the change.</p>
     </div>
   </div>
 </section>
@@ -347,14 +348,14 @@
     <tr><td><b>Your laptop</b></td><td>Where code changes; <code>git push</code> sends them to GitHub. That&#39;s all: the webhook starts the build. <b>Build Now</b> is optional.</td></tr>
     <tr><td><b>GitHub</b></td><td>Holds the code <b>and the pipeline</b> (a <code>Jenkinsfile</code> on every branch). Public since task 2.4. Sends a <b>webhook</b> on every push and pull request, shows Jenkins&#39; result on each PR, and its <b>ruleset</b> protects <code>main</code>.</td></tr>
     <tr><td><b>smee.io + smee container</b></td><td>The relay: smee.io receives the webhook, the smee container (connected out to it) passes it to Jenkins (section 03).</td></tr>
-    <tr><td><b>Jenkins container</b></td><td>The controller: reads the Jenkinsfile, clones the repo, drives every step, decides pass/fail, keeps the log. Since task 2.3 it runs a <b>Multibranch Pipeline</b>: one job per branch.</td></tr>
+    <tr><td><b>Jenkins container</b></td><td>The controller: reads the Jenkinsfile, clones the repo, drives every step, decides pass/fail, keeps the log. Since task 2.3 it runs a <b>Multibranch Pipeline</b>: one job per branch. Since task 2.5 its clock also starts a build of <code>main</code> every night.</td></tr>
     <tr><td><b>Docker Engine</b></td><td>Starts and removes containers when Jenkins asks through <code>docker.sock</code>.</td></tr>
     <tr><td><b>Node container</b></td><td>Gives the build its tools (Node, npm). Lives only while the build runs.</td></tr>
     <tr><td><b><code>jenkins_home</code> volume</b></td><td>Jenkins' storage: jobs, credentials, logs and the <b>workspace</b> both containers share.</td></tr>
   </table>
   <figure>
 <svg viewBox="0 0 660 424"><defs><marker id="m1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="m1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="m1p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker><marker id="m1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker></defs><rect x="6" y="122" width="648" height="296" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6 4"/><text x="640" y="410" text-anchor="end" class="d-cap" style="fill:#64748b">DOCKER DESKTOP · LINUX VM</text><rect x="10" y="20" width="150" height="60" rx="10" fill="#fff" stroke="#475569" stroke-width="1.6"/><text x="85.0" y="46.0" text-anchor="middle" class="d-title" style="">Your laptop</text><text x="85.0" y="62.0" text-anchor="middle" class="d-small" style="">edit · commit · push</text><rect x="230" y="20" width="170" height="60" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/><text x="315.0" y="46.0" text-anchor="middle" class="d-title" style="">GitHub (private)</text><text x="315.0" y="62.0" text-anchor="middle" class="d-small" style="">main + feature/* branches</text><rect x="476" y="20" width="170" height="60" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="561.0" y="46.0" text-anchor="middle" class="d-title" style="">smee.io channel</text><text x="561.0" y="62.0" text-anchor="middle" class="d-small" style="">public webhook relay</text><line x1="162" y1="50" x2="226" y2="50" stroke="#475569" stroke-width="1.8" marker-end="url(#m1g)"/><text x="194" y="42" text-anchor="middle" class="d-text" style="">git push</text><line x1="402" y1="50" x2="472" y2="50" stroke="#d97706" stroke-width="1.8" marker-end="url(#m1a)"/><text x="437" y="42" text-anchor="middle" class="d-text" style="">webhook</text><line x1="560" y1="82" x2="560" y2="136" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#m1p)"/><text x="568" y="100" text-anchor="start" class="d-small" style="fill:#0f172a">events, down the</text><text x="568" y="112" text-anchor="start" class="d-small" style="">line it opened</text><rect x="476" y="140" width="170" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/><text x="561.0" y="162.0" text-anchor="middle" class="d-title" style="">smee container</text><text x="561.0" y="178.0" text-anchor="middle" class="d-mono" style="font-size:9.5px">smee-client 5.0.0</text><rect x="24" y="150" width="200" height="100" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/><text x="124.0" y="180.0" text-anchor="middle" class="d-title" style="">Jenkins container</text><text x="124.0" y="196.0" text-anchor="middle" class="d-mono" style="font-size:9px;font-weight:700">task-tracker-multibranch</text><text x="124.0" y="212.0" text-anchor="middle" class="d-mono" style="font-size:9.5px">/github-webhook/</text><text x="124.0" y="228.0" text-anchor="middle" class="d-small" style="">one job per branch</text><line x1="474" y1="168" x2="228" y2="176" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#m1p)"/><text x="350" y="160" text-anchor="middle" class="d-mono" style="font-size:9px">POST /github-webhook/</text><text x="350" y="190" text-anchor="middle" class="d-small" style="">on the Compose network</text><line x1="60" y1="82" x2="60" y2="146" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#m1g)"/><text x="68" y="104" text-anchor="start" class="d-text" style="">Build Now</text><text x="68" y="116" text-anchor="start" class="d-small" style="">optional</text><line x1="290" y1="82" x2="194" y2="146" stroke="#d97706" stroke-width="1.8" marker-end="url(#m1a)"/><text x="282" y="100" text-anchor="start" class="d-text" style="">API + Jenkinsfile + clone</text><text x="282" y="112" text-anchor="start" class="d-small" style="">per branch · credential github-pat</text><rect x="476" y="236" width="170" height="48" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/><text x="561.0" y="256.0" text-anchor="middle" class="d-title" style="">Docker Engine</text><text x="561.0" y="272.0" text-anchor="middle" class="d-small" style="">runs all containers</text><line x1="226" y1="212" x2="472" y2="256" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m1b)"/><text x="350" y="222" text-anchor="middle" class="d-text" style="">docker run via docker.sock</text><line x1="561" y1="286" x2="561" y2="316" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m1b)"/><text x="569" y="305" text-anchor="start" class="d-small" style="">starts</text><rect x="430" y="320" width="216" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/><text x="538.0" y="345.0" text-anchor="middle" class="d-mono" style="font-weight:700">node:22.23.5-alpine3.24</text><text x="538.0" y="361.0" text-anchor="middle" class="d-small" style="">throwaway build container</text><text x="538.0" y="377.0" text-anchor="middle" class="d-small" style="">removed when the build ends</text><line x1="226" y1="240" x2="426" y2="346" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#m1p)"/><text x="336" y="284" text-anchor="start" class="d-text" style="">docker exec: each sh step</text><line x1="124" y1="252" x2="252" y2="374" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/><line x1="430" y1="380" x2="412" y2="380" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/><rect x="248" y="362" width="164" height="36" fill="#ecfdf5"/><ellipse cx="330" cy="398" rx="82" ry="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/><rect x="248" y="362" width="164" height="36" fill="#ecfdf5"/><line x1="248" y1="362" x2="248" y2="398" stroke="#059669" stroke-width="1.6"/><line x1="412" y1="362" x2="412" y2="398" stroke="#059669" stroke-width="1.6"/><ellipse cx="330" cy="362" rx="82" ry="9" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/><text x="330" y="384" text-anchor="middle" class="d-text" style="font-weight:700">jenkins_home volume</text><text x="330" y="396" text-anchor="middle" class="d-mono" style="font-size:9px">a workspace per branch</text></svg>
-<figcaption><b>Figure 1.</b> The whole system today (task 2.3). Same parts as in task 2.2; what changed is inside Jenkins: a <b>Multibranch Pipeline</b> with one job per branch, each with its own workspace. The webhook goes to the branch source, which builds the branch that changed (section 05). Since task 2.4 Jenkins also builds <b>pull requests</b>, signs in with a <b>GitHub App</b> instead of <code>github-pat</code>, and sends each result back to GitHub (section 06).</figcaption>
+<figcaption><b>Figure 1.</b> The whole system today (task 2.3). Same parts as in task 2.2; what changed is inside Jenkins: a <b>Multibranch Pipeline</b> with one job per branch, each with its own workspace. The webhook goes to the branch source, which builds the branch that changed (section 05). Since task 2.4 Jenkins also builds <b>pull requests</b>, signs in with a <b>GitHub App</b> instead of <code>github-pat</code>, and sends each result back to GitHub (section 06). Since task 2.5 no event is needed for one build a day: Jenkins&#39; own clock starts <code>main</code> every night (section 07).</figcaption>
 </figure>
   <h3>Before: one job for main, with a webhook (task 2.2)</h3>
   <figure>
@@ -438,6 +439,7 @@
 <section class="page-break">
   <h2><span class="num">02</span>What starts a build</h2>
   <p class="lede">Nobody clicks Build Now. GitHub tells Jenkins on every push (a <b>webhook</b>, relayed by smee, section 03). Since task 2.3 the event goes to the Multibranch Pipeline&#39;s <b>branch source</b>, which builds the branch that changed, and creates a job first if the branch is new. Below it: the webhook to one job (task 2.2) and polling (task 2.1), kept for comparison.</p>
+  <p style="font-size:9pt"><b>Since task 2.5, a clock too.</b> One build a day starts with no event at all: the Jenkinsfile&#39;s <code>cron</code> trigger builds <code>main</code> every night at 02:47 UTC, and the log says <code>Started by timer</code> (section 07).</p>
   <h3>Now also: pull request events (task 2.4)</h3>
   <table>
     <tr><th style="width:26%">On GitHub</th><th style="width:42%">Multibranch Pipeline Events log (real)</th><th>What Jenkins does</th></tr>
@@ -617,7 +619,7 @@ Changes found<span class="m">4</span></pre>
     <tr><td>3</td><td>smee.io → smee container</td><td>The container opened a long-lived connection to the channel when it started (it&#39;s a <code>text/event-stream</code>). smee.io sends the event down it</td></tr>
     <tr><td>4</td><td>smee container → Jenkins</td><td>Re-sends the same headers and JSON as a POST to <code>http://jenkins:8080/github-webhook/</code> on the Docker network</td></tr>
     <tr><td>5</td><td>Jenkins</td><td>The GitHub plugin finds jobs for this repo with <code>githubPush()</code>, runs one <code>git ls-remote</code>, sees a new commit, clones it</td></tr>
-    <tr><td>6</td><td>Jenkins → Node container</td><td>The usual build (sections 07 to 10)</td></tr>
+    <tr><td>6</td><td>Jenkins → Node container</td><td>The usual build (sections 08 to 11)</td></tr>
   </table>
 
 
@@ -1039,7 +1041,7 @@ echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
     <span class="k">when</span> { branch <span class="s">'main'</span> }
     ...
 }</pre>
-      <p style="font-size:8.8pt;margin:2mm 0 0">The branch source starts builds. The full file is in section 12.</p>
+      <p style="font-size:8.8pt;margin:2mm 0 0">The branch source starts builds. The full file is in section 13.</p>
     </div>
   </div>
   <div class="callout important"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
@@ -1388,9 +1390,238 @@ Remove-Item github-app-pkcs8.pem</pre>
   </div>
 </section>
 
-<!-- ======================= 07 STEP BY STEP ======================= -->
+<!-- ======================= 07 NIGHTLY BUILDS ======================= -->
 <section class="page-break">
-  <h2><span class="num">07</span>One build, step by step</h2>
+  <h2><span class="num">07</span>Nightly builds (task 2.5)</h2>
+  <p class="lede">Push and PR builds must be <b>fast</b>: you wait for them. But some problems never come from a push: a security advisory published tonight for a package you installed months ago, an npm package that disappears, an expired token. Task 2.5 adds a second kind of build: <code>main</code> is built <b>every night by Jenkins&#39; clock</b>, with extra checks the fast builds skip.</p>
+  <table>
+    <tr><th style="width:18%"></th><th style="width:41%">Push / PR build</th><th>Nightly build</th></tr>
+    <tr><td><b>Goal</b></td><td>Feedback in minutes while you work</td><td>Catch what pushes can&#39;t</td></tr>
+    <tr><td><b>Started by</b></td><td>A webhook (push, PR)</td><td>The clock: <code>Started by timer</code></td></tr>
+    <tr><td><b>Runs</b></td><td>Install → Lint → Type-check → Test → Build</td><td>The same <b>plus</b> slow or external checks (<code>npm audit</code>; E2E in task 3.5)</td></tr>
+    <tr><td><b>Deploys?</b></td><td><code>main</code> only (task 5.4)</td><td>Never: nothing changed, it only checks</td></tr>
+    <tr><td><b>Example catch</b></td><td>Your typo fails Lint</td><td>A dependency gets a new <b>security advisory</b>, with no change from you</td></tr>
+  </table>
+  <figure>
+<svg viewBox="0 0 660 272"><text x="317" y="18" text-anchor="middle" class="d-title" style="font-size:10.5px">The 5 checks: Install to Build</text><text x="478" y="18" text-anchor="middle" class="d-title" style="font-size:10.5px">Nightly checks</text><text x="600" y="18" text-anchor="middle" class="d-title" style="font-size:10.5px">Deploy</text><rect x="4" y="30" width="652" height="40" rx="9" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/><text x="14" y="47" class="d-title" style="font-size:11px">Push to a feature branch</text><text x="14" y="61" class="d-small" style="font-size:9px">every branch job</text><rect x="230" y="38" width="174" height="24" rx="12" fill="#059669"/><text x="317" y="54" text-anchor="middle" class="d-white" style="font-size:10.5px">runs</text><rect x="432" y="38" width="92" height="24" rx="12" fill="#fff" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/><text x="478" y="54" text-anchor="middle" class="d-small" style="font-size:10px">skipped</text><rect x="552" y="38" width="96" height="24" rx="12" fill="#fff" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/><text x="600" y="54" text-anchor="middle" class="d-small" style="font-size:10px">skipped</text><rect x="4" y="77" width="652" height="40" rx="9" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/><text x="14" y="94" class="d-title" style="font-size:11px">Pull request</text><text x="14" y="108" class="d-small" style="font-size:9px">PR-2 #1 · 20:02:51</text><rect x="230" y="85" width="174" height="24" rx="12" fill="#059669"/><text x="317" y="101" text-anchor="middle" class="d-white" style="font-size:10.5px">runs</text><rect x="432" y="85" width="92" height="24" rx="12" fill="#fff" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/><text x="478" y="101" text-anchor="middle" class="d-small" style="font-size:10px">skipped</text><rect x="552" y="85" width="96" height="24" rx="12" fill="#fff" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/><text x="600" y="101" text-anchor="middle" class="d-small" style="font-size:10px">skipped</text><rect x="4" y="124" width="652" height="40" rx="9" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/><text x="14" y="141" class="d-title" style="font-size:11px">Push or merge to main</text><text x="14" y="155" class="d-small" style="font-size:9px">main #8 and #10</text><rect x="230" y="132" width="174" height="24" rx="12" fill="#059669"/><text x="317" y="148" text-anchor="middle" class="d-white" style="font-size:10.5px">runs</text><rect x="432" y="132" width="92" height="24" rx="12" fill="#fff" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/><text x="478" y="148" text-anchor="middle" class="d-small" style="font-size:10px">skipped</text><rect x="552" y="132" width="96" height="24" rx="12" fill="#059669"/><text x="600" y="148" text-anchor="middle" class="d-white" style="font-size:10.5px">runs</text><rect x="4" y="171" width="652" height="40" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/><text x="14" y="188" class="d-title" style="font-size:11px">The nightly timer</text><text x="14" y="202" class="d-small" style="font-size:9px">main #9 · Started by timer</text><rect x="230" y="179" width="174" height="24" rx="12" fill="#059669"/><text x="317" y="195" text-anchor="middle" class="d-white" style="font-size:10.5px">runs</text><rect x="432" y="179" width="92" height="24" rx="12" fill="#059669"/><text x="478" y="195" text-anchor="middle" class="d-white" style="font-size:10.5px">runs</text><rect x="552" y="179" width="96" height="24" rx="12" fill="#fff" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/><text x="600" y="195" text-anchor="middle" class="d-small" style="font-size:10px">skipped</text><rect x="4" y="218" width="652" height="40" rx="9" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/><text x="14" y="235" class="d-title" style="font-size:11px">Build Now (a person)</text><text x="14" y="249" class="d-small" style="font-size:9px">by the when rules</text><rect x="230" y="226" width="174" height="24" rx="12" fill="#059669"/><text x="317" y="242" text-anchor="middle" class="d-white" style="font-size:10.5px">runs</text><rect x="432" y="226" width="92" height="24" rx="12" fill="#059669"/><text x="478" y="242" text-anchor="middle" class="d-white" style="font-size:10.5px">runs</text><rect x="552" y="226" width="96" height="24" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/><text x="600" y="242" text-anchor="middle" class="d-small" style="font-size:9.5px;fill:#92400e;font-weight:700">only on main</text></svg>
+<figcaption><b>Figure 22.</b> Which stages run, by what started the build. The five checks always run; the clock <b>adds</b> Nightly checks and <b>drops</b> Deploy. Real builds from task 2.5 (UTC). The Build Now row follows from the <code>when</code> rules; we haven&#39;t clicked it yet.</figcaption>
+</figure>
+
+  <h3>The three changes in the Jenkinsfile</h3>
+<pre style="font-size:8pt;white-space:pre-wrap"><span class="k">triggers</span> {<span class="m">1</span>
+    cron(env.BRANCH_NAME == <span class="s">'main'</span> ? <span class="s">'H 2 * * *'</span> : <span class="s">''</span>)<span class="m">2</span>
+}
+<span class="c">// … Install, Lint, Type-check, Test, Build: unchanged …</span>
+<span class="k">stage</span>(<span class="s">'Nightly checks'</span>) {<span class="m">3</span>
+    <span class="k">when</span> {
+        <span class="k">anyOf</span> {<span class="m">4</span>
+            triggeredBy <span class="s">'TimerTrigger'</span>
+            triggeredBy cause: <span class="s">'UserIdCause'</span>
+        }
+    }
+    <span class="k">steps</span> { sh <span class="s">'npm audit --audit-level=high'</span> }<span class="m">5</span>
+}
+<span class="k">stage</span>(<span class="s">'Deploy'</span>) {
+    <span class="k">when</span> {
+        branch <span class="s">'main'</span>
+        <span class="k">not</span> { triggeredBy <span class="s">'TimerTrigger'</span> }<span class="m">6</span>
+    }
+    <span class="k">steps</span> { echo <span class="s">'main only: this is where staging deploys will run (task 5.4).'</span> }
+}</pre>
+  <div class="legend">
+    <div><span class="m">1</span><span>The <b>only</b> trigger in the file. Pushes and PRs need none: the branch source gets the webhook (section 05)</span></div>
+    <div><span class="m">2</span><span>A schedule on <code>main</code> only. <code>a ? b : c</code> works like in JS: other branches get <code>''</code>, an empty schedule that never fires</span></div>
+    <div><span class="m">3</span><span>New stage after Build, for slower or external checks. E2E tests join it in task 3.5</span></div>
+    <div><span class="m">4</span><span>Runs only for the nightly timer (<code>TimerTrigger</code>) or a person&#39;s Build Now (<code>UserIdCause</code>). Push and PR builds skip it</span></div>
+    <div><span class="m">5</span><span>Fails if any dependency has a known <b>high</b> or <b>critical</b> vulnerability</span></div>
+    <div><span class="m">6</span><span>Deploy is skipped on nightly builds: nothing changed overnight, so there&#39;s nothing new to ship</span></div>
+  </div>
+  <div class="callout warn"><svg class="ic" viewBox="0 0 16 16"><path d="M8 1.2L15.3 14.3H.7z" fill="#d97706"/><rect x="7.15" y="5.6" width="1.7" height="4.6" rx=".85" fill="#fff"/><circle cx="8" cy="12.1" r="1" fill="#fff"/></svg>
+    <div><span class="lbl">Warning: why the condition in (2)</span>
+      <p>In a Multibranch Pipeline every branch job and every PR job runs <b>this same file</b>. A plain <code>cron('H 2 * * *')</code> would build <b>every</b> feature branch and every open PR every night: 20 open branches, 20 nightly builds of code nobody will merge as-is. <code>env.BRANCH_NAME == 'main'</code> keeps the schedule on <code>main</code>.</p>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card term"><div class="t">cron</div><div class="d">A schedule in 5 fields: minute, hour, day of month, month, day of week. From Unix; Jenkins adds <code>H</code>.</div><div class="fe">FE: GitHub Actions&#39; <code>on: schedule</code> uses the same 5 fields</div></div>
+    <div class="card term"><div class="t">H (hash)</div><div class="d">&quot;Jenkins, pick a value.&quot; Worked out from the job&#39;s name: the same every night for one job, different across jobs.</div><div class="fe">FE: like a stable hash used as a cache key</div></div>
+    <div class="card term"><div class="t">TimerTrigger</div><div class="d">Jenkins core&#39;s cron trigger, no plugin needed. A build it starts logs <code>Started by timer</code>.</div><div class="fe">FE: <code>setInterval</code> that survives restarts</div></div>
+    <div class="card term"><div class="t">triggeredBy</div><div class="d">A <code>when</code> condition: true if the build was started by this <b>cause</b>. From Pipeline: Declarative.</div><div class="fe">FE: checking <code>event.type</code> in a handler</div></div>
+    <div class="card term"><div class="t">UserIdCause</div><div class="d">The cause when a person clicks <b>Build Now</b>. The log says <code>Started by user …</code>.</div><div class="fe">FE: a click event vs a timer event</div></div>
+    <div class="card term"><div class="t">npm audit</div><div class="d">Checks <code>package-lock.json</code> against GitHub&#39;s advisory database. <code>--audit-level=high</code>: exit 1 only for high or critical.</div><div class="fe">FE: the warning <code>npm install</code> prints, as a gate</div></div>
+  </div>
+
+  <h3>Reading <code>H 2 * * *</code></h3>
+  <figure>
+<svg viewBox="0 0 660 214"><rect x="20" y="14" width="100" height="58" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="70" y="54" text-anchor="middle" class="d-mono" style="font-size:28px;font-weight:700;fill:#7c3aed">H</text><text x="70" y="92" text-anchor="middle" class="d-title" style="font-size:11.5px">minute</text><text x="70" y="108" text-anchor="middle" class="d-small" style="font-size:9px">0-59</text><text x="70" y="124" text-anchor="middle" class="d-text" style="font-size:10px;fill:#7c3aed;font-weight:600">one fixed minute</text><rect x="148" y="14" width="100" height="58" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="198" y="54" text-anchor="middle" class="d-mono" style="font-size:28px;font-weight:700;fill:#2563eb">2</text><text x="198" y="92" text-anchor="middle" class="d-title" style="font-size:11.5px">hour</text><text x="198" y="108" text-anchor="middle" class="d-small" style="font-size:9px">0-23</text><text x="198" y="124" text-anchor="middle" class="d-text" style="font-size:10px;fill:#2563eb;font-weight:600">the 02:00 hour</text><rect x="276" y="14" width="100" height="58" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/><text x="326" y="54" text-anchor="middle" class="d-mono" style="font-size:28px;font-weight:700;fill:#64748b">*</text><text x="326" y="92" text-anchor="middle" class="d-title" style="font-size:11.5px">day of month</text><text x="326" y="108" text-anchor="middle" class="d-small" style="font-size:9px">1-31</text><text x="326" y="124" text-anchor="middle" class="d-text" style="font-size:10px;fill:#64748b;font-weight:600">every day</text><rect x="404" y="14" width="100" height="58" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/><text x="454" y="54" text-anchor="middle" class="d-mono" style="font-size:28px;font-weight:700;fill:#64748b">*</text><text x="454" y="92" text-anchor="middle" class="d-title" style="font-size:11.5px">month</text><text x="454" y="108" text-anchor="middle" class="d-small" style="font-size:9px">1-12</text><text x="454" y="124" text-anchor="middle" class="d-text" style="font-size:10px;fill:#64748b;font-weight:600">every month</text><rect x="532" y="14" width="100" height="58" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/><text x="582" y="54" text-anchor="middle" class="d-mono" style="font-size:28px;font-weight:700;fill:#64748b">*</text><text x="582" y="92" text-anchor="middle" class="d-title" style="font-size:11.5px">day of week</text><text x="582" y="108" text-anchor="middle" class="d-small" style="font-size:9px">0-7, Sunday = 0 or 7</text><text x="582" y="124" text-anchor="middle" class="d-text" style="font-size:10px;fill:#64748b;font-weight:600">any weekday</text><rect x="20" y="142" width="612" height="58" rx="10" fill="#0f172a"/><text x="326" y="166" text-anchor="middle" class="d-white" style="font-size:11.5px">For our job, Jenkins turned H into 47</text><text x="326" y="186" text-anchor="middle" class="d-mono" style="font-size:10.5px;fill:#c4b5fd">task-tracker-multibranch/main  =  02:47 UTC, every night</text></svg>
+<figcaption><b>Figure 23.</b> Five fields, read left to right. <code>H 2 * * *</code> means once a day, at one minute in the 02:00 hour, on Jenkins&#39; clock. Jenkins runs on <b>UTC</b>.</figcaption>
+</figure>
+  <table style="font-size:8.6pt;break-inside:avoid">
+    <tr><th style="width:24%">Schedule</th><th style="width:40%">Means</th><th>Typical use</th></tr>
+    <tr><td><code>H 2 * * *</code></td><td>Once a night, 02:00 to 02:59 (<b>ours</b>)</td><td>Nightly build</td></tr>
+    <tr><td><code>H/15 * * * *</code></td><td>Every 15 minutes, from a hashed start minute</td><td>Polling (task 2.1 used <code>H/2</code>)</td></tr>
+    <tr><td><code>H H(0-5) * * 1-5</code></td><td>Once between 00:00 and 05:59, Monday to Friday</td><td>Work-day nightly, quiet weekends</td></tr>
+    <tr><td><code>H 6 * * 1</code></td><td>Mondays, 06:xx</td><td>Weekly dependency report</td></tr>
+    <tr><td><code>@midnight</code></td><td>Once between 00:00 and 02:59 (Jenkins&#39; alias, hashed too)</td><td>Same idea, less control</td></tr>
+    <tr><td><code>0 20 * * *</code></td><td>20:00:00 sharp, no hashing</td><td>Our <b>temporary test</b> (below)</td></tr>
+  </table>
+
+  <h3 style="break-before:page">Why <code>H</code> and not a fixed minute</h3>
+  <figure>
+<svg viewBox="0 0 660 236"><text x="108" y="44" text-anchor="end" class="d-mono" style="font-size:11px;font-weight:700">0 2 * * *</text><text x="108" y="58" text-anchor="end" class="d-small" style="font-size:9px">fixed minute</text><line x1="120" y1="96" x2="636" y2="96" stroke="#cbd5e1" stroke-width="1.5"/><rect x="113" y="86" width="14" height="7" rx="2" fill="#dc2626"/><rect x="113" y="77" width="14" height="7" rx="2" fill="#dc2626"/><rect x="113" y="68" width="14" height="7" rx="2" fill="#dc2626"/><rect x="113" y="59" width="14" height="7" rx="2" fill="#dc2626"/><rect x="113" y="50" width="14" height="7" rx="2" fill="#dc2626"/><rect x="113" y="41" width="14" height="7" rx="2" fill="#dc2626"/><rect x="113" y="32" width="14" height="7" rx="2" fill="#dc2626"/><rect x="113" y="23" width="14" height="7" rx="2" fill="#dc2626"/><rect x="113" y="14" width="14" height="7" rx="2" fill="#dc2626"/><text x="136" y="30" class="d-title" style="font-size:11px;fill:#b91c1c">All 9 jobs at 02:00:00</text><text x="136" y="45" class="d-small" style="font-size:9px">CPU, disk, npm and the GitHub API all hit at the same second; 02:01 to 02:59 sit idle</text><text x="108" y="160" text-anchor="end" class="d-mono" style="font-size:11px;font-weight:700">H 2 * * *</text><text x="108" y="174" text-anchor="end" class="d-small" style="font-size:9px">hashed minute</text><line x1="120" y1="176" x2="636" y2="176" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="524.2" cy="166" r="6.5" fill="#7c3aed"/><text x="524.2" y="152" text-anchor="middle" class="d-small" style="font-size:9.5px;fill:#6d28d9;font-weight:700">ours: 02:47</text><circle cx="541.4" cy="166" r="5" fill="#2563eb"/><circle cx="481.2" cy="166" r="5" fill="#2563eb"/><circle cx="283.4" cy="166" r="5" fill="#2563eb"/><circle cx="352.2" cy="166" r="5" fill="#2563eb"/><circle cx="618.8" cy="166" r="5" fill="#2563eb"/><circle cx="352.2" cy="153" r="5" fill="#2563eb"/><circle cx="257.6" cy="166" r="5" fill="#2563eb"/><circle cx="489.8" cy="166" r="5" fill="#2563eb"/><text x="352.2" y="133" text-anchor="middle" class="d-small" style="font-size:9px">2 jobs: 02:27</text><line x1="120.0" y1="176" x2="120.0" y2="181" stroke="#94a3b8" stroke-width="1.3"/><text x="120.0" y="194" text-anchor="middle" class="d-small" style="font-size:9px">02:00</text><line x1="249.0" y1="176" x2="249.0" y2="181" stroke="#94a3b8" stroke-width="1.3"/><text x="249.0" y="194" text-anchor="middle" class="d-small" style="font-size:9px">02:15</text><line x1="378.0" y1="176" x2="378.0" y2="181" stroke="#94a3b8" stroke-width="1.3"/><text x="378.0" y="194" text-anchor="middle" class="d-small" style="font-size:9px">02:30</text><line x1="507.0" y1="176" x2="507.0" y2="181" stroke="#94a3b8" stroke-width="1.3"/><text x="507.0" y="194" text-anchor="middle" class="d-small" style="font-size:9px">02:45</text><line x1="636.0" y1="176" x2="636.0" y2="181" stroke="#94a3b8" stroke-width="1.3"/><text x="636.0" y="194" text-anchor="middle" class="d-small" style="font-size:9px">03:00</text><text x="10" y="222" class="d-small" style="font-size:9px">Minutes computed with Jenkins&#39; own cron code (jenkins-core 2.580.3) for our job and 8 example job names. Two names can still share a minute.</text></svg>
+<figcaption><b>Figure 24.</b> The same nine nightly jobs, written two ways. With a fixed <code>0</code>, they all start in the same second. With <code>H</code>, each job keeps its own minute every night, and the load spreads over the hour.</figcaption>
+</figure>
+  <div class="callout important"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Important</span>
+      <p>If 500 jobs said <code>0 2 * * *</code>, they would all hit the server at exactly 02:00. <code>H</code> replaces the fixed minute with one <b>derived from the job&#39;s name</b> (<code>task-tracker-multibranch/main</code> → <b>47</b>). Jobs spread out across the hour, and each job keeps the same minute every night, so its build times stay comparable.</p>
+    </div>
+  </div>
+
+  <h3>The clock is UTC</h3>
+  <p style="font-size:9pt">The <code>jenkins/jenkins</code> image runs in <b>UTC</b>, and every cron schedule is read on that clock. Check it with <code>docker exec jenkins date</code>; during the test it printed <code>Wed Dec  2 19:52:43 UTC 2026</code>.</p>
+  <table style="font-size:8.6pt;break-inside:avoid">
+    <tr><th style="width:34%">Your clock</th><th>Our nightly build (02:47 UTC) starts at</th></tr>
+    <tr><td>UTC+0 (London, winter)</td><td>02:47</td></tr>
+    <tr><td>UTC+1 (Berlin, winter)</td><td>03:47</td></tr>
+    <tr><td>UTC+5</td><td><b>07:47</b>: around 07:00 in the morning</td></tr>
+    <tr><td>UTC+5:30 (India)</td><td>08:17</td></tr>
+    <tr><td>UTC−5 (New York, winter)</td><td>21:47, the evening <b>before</b></td></tr>
+  </table>
+  <div class="callout tip"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#059669"/><path d="M8 3.5a3 3 0 0 0-1.7 5.5v1.3h3.4V9A3 3 0 0 0 8 3.5zM6.6 11.4h2.8v1.1H6.6z" fill="#fff"/></svg>
+    <div><span class="lbl">Tip</span>
+      <p>Need local time? Put a time zone in the first line of the schedule: <code>cron('TZ=Europe/Berlin\nH 2 * * *')</code>. Most teams keep servers on UTC anyway: no daylight-saving jumps, where a 02:xx job can run twice or not at all, and one clock for teams in several countries.</p>
+    </div>
+  </div>
+
+  <h3>How the schedule gets into Jenkins</h3>
+  <figure>
+<svg viewBox="0 0 660 214"><defs><marker id="t5g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs><rect x="2" y="14" width="114" height="74" rx="10" fill="#fff" stroke="#475569" stroke-width="1.8"/><text x="59" y="38" text-anchor="middle" class="d-title" style="font-size:11.5px">Jenkinsfile</text><text x="59" y="56" text-anchor="middle" class="d-mono" style="font-size:9px">cron(...) line</text><text x="59" y="70" text-anchor="middle" class="d-small" style="font-size:9px">in Git, every branch</text><line x1="118" y1="51" x2="132" y2="51" stroke="#475569" stroke-width="1.8" marker-end="url(#t5g)"/><rect x="134" y="14" width="114" height="74" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/><text x="191" y="38" text-anchor="middle" class="d-title" style="font-size:11.5px">main runs it</text><text x="191" y="56" text-anchor="middle" class="d-small" style="font-size:9px">a push, merge or</text><text x="191" y="70" text-anchor="middle" class="d-small" style="font-size:9px">Build Now on main</text><line x1="250" y1="51" x2="264" y2="51" stroke="#475569" stroke-width="1.8" marker-end="url(#t5g)"/><rect x="266" y="14" width="114" height="74" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/><text x="323" y="38" text-anchor="middle" class="d-title" style="font-size:11.5px">Schedule saved</text><text x="323" y="56" text-anchor="middle" class="d-mono" style="font-size:9px">branches/main/</text><text x="323" y="70" text-anchor="middle" class="d-mono" style="font-size:9px">config.xml &lt;spec&gt;</text><line x1="382" y1="51" x2="396" y2="51" stroke="#475569" stroke-width="1.8" marker-end="url(#t5g)"/><rect x="398" y="14" width="114" height="74" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/><text x="455" y="38" text-anchor="middle" class="d-title" style="font-size:11.5px">Jenkins&#39; clock</text><text x="455" y="56" text-anchor="middle" class="d-small" style="font-size:9px">checks every minute</text><text x="455" y="70" text-anchor="middle" class="d-small" style="font-size:9px">02:47 UTC matches</text><line x1="514" y1="51" x2="528" y2="51" stroke="#475569" stroke-width="1.8" marker-end="url(#t5g)"/><rect x="530" y="14" width="114" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/><text x="587" y="38" text-anchor="middle" class="d-title" style="font-size:11.5px">New build</text><text x="587" y="56" text-anchor="middle" class="d-small" style="font-size:9px">Started by timer</text><text x="587" y="70" text-anchor="middle" class="d-small" style="font-size:9px">e.g. main #9</text><rect x="2" y="106" width="246" height="92" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5 3"/><text x="14" y="128" class="d-title" style="font-size:11px;fill:#92400e">Edit the schedule, then nothing happens</text><text x="14" y="146" class="d-small" style="font-size:9.5px">until main runs the new file. Jenkins learns</text><text x="14" y="160" class="d-small" style="font-size:9.5px">triggers by running the Jenkinsfile, not by</text><text x="14" y="174" class="d-small" style="font-size:9.5px">reading Git. Test: #8 saved 0 20; #10 saved H 2.</text><rect x="266" y="106" width="246" height="92" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 3"/><text x="278" y="128" class="d-title" style="font-size:11px">Other branches and PRs</text><text x="278" y="146" class="d-small" style="font-size:9.5px">run the same file but get an empty schedule:</text><text x="278" y="162" class="d-mono" style="font-size:9.5px">&lt;spec&gt;&lt;/spec&gt;</text><text x="278" y="178" class="d-small" style="font-size:9.5px">It never fires. They build only on push.</text><rect x="530" y="106" width="128" height="92" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/><text x="594" y="128" text-anchor="middle" class="d-title" style="font-size:11px">Missed a run?</text><text x="594" y="146" text-anchor="middle" class="d-small" style="font-size:9.5px">Jenkins down at 02:47:</text><text x="594" y="160" text-anchor="middle" class="d-small" style="font-size:9.5px">no catch-up build.</text><text x="594" y="174" text-anchor="middle" class="d-small" style="font-size:9.5px">Next try: tomorrow.</text></svg>
+<figcaption><b>Figure 25.</b> The schedule lives in Git, but Jenkins only acts on the copy saved in the branch job. That copy is updated each time <code>main</code> runs the Jenkinsfile.</figcaption>
+</figure>
+  <table style="font-size:8.6pt;break-inside:avoid">
+    <tr><th style="width:20%"></th><th style="width:40%"><code>pollSCM('H/2 * * * *')</code> (task 2.1)</th><th><code>cron('H 2 * * *')</code> (task 2.5)</th></tr>
+    <tr><td><b>Asks</b></td><td>&quot;Is there a new commit?&quot; (<code>git ls-remote</code>)</td><td>Nothing: when the time comes, it builds</td></tr>
+    <tr><td><b>Builds</b></td><td>Only if a new commit appeared</td><td><b>Always</b>, even with no change</td></tr>
+    <tr><td><b>Purpose</b></td><td>Notice pushes (replaced by the webhook)</td><td>Catch drift: things that break while the code stays the same</td></tr>
+    <tr><td><b>Log says</b></td><td><code>Started by an SCM change</code></td><td><code>Started by timer</code></td></tr>
+  </table>
+
+  <h3>The test: a nightly build at 20:00 UTC</h3>
+  <p style="font-size:9pt;margin:0 0 2mm">Waiting until 02:47 to see whether it works is slow. Instead we set a schedule 8 minutes ahead, watched the timer fire, and put the real one back. All times UTC, from Jenkins and GitHub.</p>
+  <div class="journey">
+    <div class="phase">
+      <div class="tag" style="background:#d97706">SET UP</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#d97706">1</div><div><div class="ti">19:52 · Temporary schedule</div><div class="de"><code>'H 2 * * *'</code> → <code>'0 20 * * *'</code>: 20:00 sharp, 8 minutes away. A fixed minute on purpose: <code>H</code> could pick any minute of the hour.</div></div><span class="chip">Jenkinsfile</span></div>
+        <div class="step"><div class="n" style="background:#d97706">2</div><div><div class="ti">19:54:14 · Pushed straight to main</div><div class="de"><code>04f51ce</code>. A PR, a review and a merge wouldn&#39;t fit in 8 minutes, so the admin bypass was used; GitHub printed <code>Required status check … is expected</code> and let it through.</div></div><span class="chip">you</span></div>
+        <div class="step"><div class="n" style="background:#d97706">3</div><div><div class="ti">19:54:31 · main #8 saves the schedule</div><div class="de"><code>Push event to branch main</code>. Running the file saved <code>&lt;spec&gt;0 20 * * *&lt;/spec&gt;</code>; <code>feature-multibranch-demo</code> got <code>&lt;spec&gt;&lt;/spec&gt;</code>. Nightly checks skipped, Deploy ran. 94 s.</div></div><span class="chip">Jenkins</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#059669">FIRES</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#059669">4</div><div><div class="ti">20:00:21 · main #9, Started by timer</div><div class="de">No push, no click. Nightly checks ran <code>npm audit</code>: <code>found 0 vulnerabilities</code>. Deploy skipped. SUCCESS in 82 s.</div></div><span class="chip">Jenkins&#39; clock</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#7c3aed">RESTORE</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#7c3aed">5</div><div><div class="ti">20:02:51 · PR #2 puts H 2 back</div><div class="de"><code>PR-2 #1</code> built <code>7ae0b55</code> merged with <code>04f51ce</code>. Nightly checks <b>and</b> Deploy skipped; status <b>success</b>; <code>PR-2</code> got no schedule.</div></div><span class="chip">you + Jenkins</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">6</div><div><div class="ti">20:06:46 · main #10 saves the real schedule</div><div class="de">Merge <code>2caca7b</code>. <code>&lt;spec&gt;H 2 * * *&lt;/spec&gt;</code>. First real nightly build: 02:47 UTC.</div></div><span class="chip">Jenkins</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2">
+<pre style="font-size:7.2pt;margin:0;white-space:pre-wrap"><span class="c">main #9 (the timer)</span>
+Started by timer
+Obtained Jenkinsfile from 04f51ce…
+[Pipeline] { (Nightly checks)
++ npm audit '--audit-level=high'
+found 0 vulnerabilities
+[Pipeline] { (Deploy)
+Stage "Deploy" skipped due to when conditional
+Finished: SUCCESS</pre>
+<pre style="font-size:7.2pt;margin:0;white-space:pre-wrap"><span class="c">PR-2 #1 (a pull request)</span>
+Merging remotes/origin/main commit 04f51ce…
+  into PR head commit 7ae0b55…
+[Pipeline] { (Nightly checks)
+Stage "Nightly checks" skipped due to when conditional
+[Pipeline] { (Deploy)
+Stage "Deploy" skipped due to when conditional
+Finished: SUCCESS</pre>
+  </div>
+  <div class="callout tip"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#059669"/><path d="M8 3.5a3 3 0 0 0-1.7 5.5v1.3h3.4V9A3 3 0 0 0 8 3.5zM6.6 11.4h2.8v1.1H6.6z" fill="#fff"/></svg>
+    <div><span class="lbl">Tip: test a schedule in minutes, not overnight</span>
+      <p>Set a fixed time a few minutes ahead <b>on Jenkins&#39; clock</b>, make sure <code>main</code> runs the file, watch for <code>Started by timer</code>, then put the real schedule back. The one thing people forget is the last step, and the test time keeps firing every day.</p>
+    </div>
+  </div>
+
+  <h3>What real teams run at night</h3>
+  <table style="font-size:8.6pt;break-inside:avoid">
+    <tr><th style="width:36%">Check</th><th>Why not on every push</th></tr>
+    <tr><td>Full E2E suite, every browser</td><td>Often 20 to 60 minutes (typical); PRs run a short smoke set</td></tr>
+    <tr><td>Dependency audit (<code>npm audit</code>, Snyk, Dependabot)</td><td>New advisories appear <b>without</b> any code change</td></tr>
+    <tr><td>Rebuild Docker images on a fresh base</td><td>Picks up OS security patches in <code>node:*-alpine</code></td></tr>
+    <tr><td>Performance and load tests</td><td>Need a quiet environment and a long run</td></tr>
+    <tr><td>Visual regression, broken-link crawl</td><td>Slow, and outside sites make them flaky</td></tr>
+    <tr><td>Cleanup: old artifacts, preview environments</td><td>Housekeeping, not a check</td></tr>
+  </table>
+  <div class="callout field"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#475569"/><path d="M4.5 8.5l2.2 2.2L11.5 5.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><span class="lbl">From the field</span>
+      <p>A typical scenario: on Friday evening the team merges and goes home; on Sunday a critical advisory is published for a library deep in the dependency tree. Nobody pushes until Monday, so no push build runs. The nightly build goes red on Sunday night, and on Monday morning the fix is the first task, before any deploy.</p>
+    </div>
+  </div>
+  <div class="callout best"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#7c3aed"/><path d="M8 3.2l1.4 2.9 3.2.4-2.3 2.2.6 3.1L8 10.3l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z" fill="#fff"/></svg>
+    <div><span class="lbl">Best practice</span>
+      <p>A red nightly build that nobody reads is worth nothing. Teams send nightly failures to a channel or an owner (notifications are task 7.1), keep the nightly <b>on <code>main</code> only</b>, and never deploy from it. When a nightly check proves important and fast enough, it moves into the PR build.</p>
+    </div>
+  </div>
+
+  <h3>Runbook: add a nightly build to another project</h3>
+  <p style="font-size:9pt;margin:0 0 2mm">Before you start: a Multibranch job (task 2.3) whose <code>main</code> builds. For a single-branch Pipeline job, use <code>cron('H 2 * * *')</code> without the condition.</p>
+  <div class="journey">
+    <div class="phase">
+      <div class="tag" style="background:#2563eb">DECIDE</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#2563eb">1</div><div><div class="ti">Pick what runs at night</div><div class="de">Slow or external checks that don&#39;t need to block a PR: audit, E2E, image rebuilds. Everything else stays in the fast build.</div></div><span class="chip">team</span></div>
+        <div class="step"><div class="n" style="background:#2563eb">2</div><div><div class="ti">Pick the time, in UTC</div><div class="de">After the working day in every team&#39;s time zone, before the morning. Use <code>H</code> for the minute.</div></div><span class="chip">team</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#7c3aed">JENKINSFILE</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#7c3aed">3</div><div><div class="ti">Add the trigger</div><div class="de"><code>triggers { cron(env.BRANCH_NAME == 'main' ? 'H 2 * * *' : '') }</code></div></div><span class="chip">Git</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">4</div><div><div class="ti">Add the nightly stage</div><div class="de"><code>when { anyOf { triggeredBy 'TimerTrigger'; triggeredBy cause: 'UserIdCause' } }</code> around the slow steps.</div></div><span class="chip">Git</span></div>
+        <div class="step"><div class="n" style="background:#7c3aed">5</div><div><div class="ti">Keep deploys out of it</div><div class="de">Add <code>not { triggeredBy 'TimerTrigger' }</code> to every deploy stage&#39;s <code>when</code>.</div></div><span class="chip">Git</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="tag" style="background:#059669">VERIFY</div>
+      <div class="steps">
+        <div class="step"><div class="n" style="background:#059669">6</div><div><div class="ti">Merge, and let main build</div><div class="de">Through a PR: its build proves the file is valid, and skips both new <code>when</code> stages. The merge build on <code>main</code> saves the schedule.</div></div><span class="chip">you + Jenkins</span></div>
+        <div class="step"><div class="n" style="background:#059669">7</div><div><div class="ti">Check the saved schedule</div><div class="de"><code>docker exec jenkins grep -o "&lt;spec&gt;[^&lt;]*&lt;/spec&gt;" /var/jenkins_home/jobs/&lt;job&gt;/branches/main/config.xml</code> → <code>&lt;spec&gt;H 2 * * *&lt;/spec&gt;</code></div></div><span class="chip">you</span></div>
+        <div class="step"><div class="n" style="background:#059669">8</div><div><div class="ti">See it fire</div><div class="de">Either a temporary near time (as in our test, then restore), or next morning: a build with <code>Started by timer</code>. Click <b>Build Now</b> to run the nightly stage on demand.</div></div><span class="chip">you</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Troubleshooting</h3>
+  <table style="font-size:8.5pt">
+    <tr><th style="width:30%">Symptom</th><th style="width:33%">Cause</th><th>Fix</th></tr>
+    <tr><td>No build at the scheduled time</td><td><code>main</code> hasn&#39;t run the new Jenkinsfile, so the schedule isn&#39;t saved</td><td>Push or Build Now on <code>main</code>; check <code>&lt;spec&gt;</code> in its <code>config.xml</code></td></tr>
+    <tr><td>It ran hours off</td><td>The schedule is read in UTC, not your local time</td><td><code>docker exec jenkins date</code>; convert, or add a <code>TZ=</code> line</td></tr>
+    <tr><td>Every branch and PR builds at night</td><td>Plain <code>cron('…')</code> without the <code>BRANCH_NAME</code> condition</td><td>Use the <code>? :</code> form; the next build of each branch clears it</td></tr>
+    <tr><td>The test time keeps firing</td><td>The temporary schedule was never restored</td><td>Put the real one back and let <code>main</code> build</td></tr>
+    <tr><td>Nightly checks skipped on the timer build</td><td>A <code>when</code> condition that doesn&#39;t match the cause</td><td>Exactly <code>triggeredBy 'TimerTrigger'</code>; check the log&#39;s first line</td></tr>
+    <tr><td>Deploy ran at 02:47</td><td>No <code>not { triggeredBy 'TimerTrigger' }</code> on Deploy</td><td>Add it to every deploy stage</td></tr>
+    <tr><td>Jenkins was off at 02:47, no build</td><td>Jenkins doesn&#39;t catch up missed schedules</td><td>Build Now, or wait for the next night</td></tr>
+    <tr><td>Red every night, nobody noticed</td><td>No one is told</td><td>Notifications (task 7.1)</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 08 STEP BY STEP ======================= -->
+<section class="page-break">
+  <h2><span class="num">08</span>One build, step by step</h2>
   <p class="lede">What happens from your push to the green result. The chip shows which part does the work.</p>
   <div class="journey">
     <div class="phase">
@@ -1485,13 +1716,13 @@ Remove-Item github-app-pkcs8.pem</pre>
       <rect x="566" y="111" width="88" height="26" rx="13" fill="#dc2626"/>
       <text x="610" y="128" text-anchor="middle" class="d-white" style="font-size:10.5px;font-weight:800">FAILURE</text>
     </svg>
-    <figcaption><b>Figure 22.</b> Fail fast. Build #4 had a <code>debugger</code> line: Lint exited 1, the build stopped there, and Type-check, Test and Build never ran. Cheap checks first means a typo fails in seconds.</figcaption>
+    <figcaption><b>Figure 26.</b> Fail fast. Build #4 had a <code>debugger</code> line: Lint exited 1, the build stopped there, and Type-check, Test and Build never ran. Cheap checks first means a typo fails in seconds.</figcaption>
   </figure>
 </section>
 
 <!-- ======================= 06 LIFECYCLE ======================= -->
 <section>
-  <h2><span class="num">08</span>The container lifecycle</h2>
+  <h2><span class="num">09</span>The container lifecycle</h2>
   <p class="lede">The Node container is <b>created when the build starts</b> and <b>removed when the build ends</b>. Every build gets a brand-new one.</p>
   <figure>
     <svg viewBox="0 0 660 210">
@@ -1530,7 +1761,7 @@ Remove-Item github-app-pkcs8.pem</pre>
       <text x="10" y="80" class="d-small">(the controller)</text>
       <text x="395" y="204" text-anchor="middle" class="d-small">time during one build →</text>
     </svg>
-    <figcaption><b>Figure 23.</b> One build on a timeline. Only the Node container comes and goes; Jenkins and the image stay.</figcaption>
+    <figcaption><b>Figure 27.</b> One build on a timeline. Only the Node container comes and goes; Jenkins and the image stay.</figcaption>
   </figure>
   <div class="grid2">
     <div class="card good"><h4>Build starts → container UP</h4><ul>
@@ -1554,7 +1785,7 @@ Remove-Item github-app-pkcs8.pem</pre>
 
 <!-- ======================= 07 IMAGE VS CONTAINER ======================= -->
 <section>
-  <h2><span class="num">09</span>Image vs container</h2>
+  <h2><span class="num">10</span>Image vs container</h2>
   <p class="lede">The image <b>downloads only once</b>. After that, each build just starts a new container from the image already on your machine. Nothing is ever installed.</p>
   <table>
     <tr><th style="width:18%"></th><th>Image <code>node:22.23.5-alpine3.24</code></th><th>Container</th></tr>
@@ -1587,7 +1818,7 @@ Remove-Item github-app-pkcs8.pem</pre>
       <text x="551" y="25" text-anchor="middle" class="d-mono" style="font-weight:700">docker run</text>
       <text x="551" y="41" text-anchor="middle" class="d-small">new container in about 1 s</text>
     </svg>
-    <figcaption><b>Figure 24.</b> Node is <b>not installed</b> at any point. It's already inside the image, like an app inside a zip file. "Starting the container" just means running what's already there.</figcaption>
+    <figcaption><b>Figure 28.</b> Node is <b>not installed</b> at any point. It's already inside the image, like an app inside a zip file. "Starting the container" just means running what's already there.</figcaption>
   </figure>
 
   <h3>When does it download again?</h3>
@@ -1623,8 +1854,8 @@ Remove-Item github-app-pkcs8.pem</pre>
 
 <!-- ======================= 08 REAL LOG ======================= -->
 <section class="page-break">
-  <h2><span class="num">10</span>The real build log, annotated</h2>
-  <p class="lede"><code>feature/multibranch-demo</code> #1, trimmed: the first build of a branch job, created by a push. Every step from section 07 is visible in the console output.</p>
+  <h2><span class="num">11</span>The real build log, annotated</h2>
+  <p class="lede"><code>feature/multibranch-demo</code> #1, trimmed: the first build of a branch job, created by a push. Every step from section 08 is visible in the console output.</p>
 <pre style="font-size:7.4pt;white-space:pre-wrap">Push event to branch feature/multibranch-demo<span class="m">1</span>
 Connecting to https://api.github.com using &lt;User&gt;/******
 Obtained Jenkinsfile from 4d659864a8ad…<span class="m">2</span>
@@ -1679,11 +1910,12 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 09 WHERE THINGS LIVE ======================= -->
 <section>
-  <h2><span class="num">11</span>Where everything lives</h2>
+  <h2><span class="num">12</span>Where everything lives</h2>
   <table>
     <tr><th style="width:28%">Thing</th><th style="width:38%">Location</th><th>Survives</th></tr>
     <tr><td>Pipeline code</td><td><code>Jenkinsfile</code> in Git, one per branch</td><td class="yes">Everything: it's in Git</td></tr>
-    <tr><td>Trigger</td><td>The multibranch job&#39;s <b>GitHub branch source</b>; no <code>triggers</code> block since task 2.3</td><td>Container restarts (in the volume)</td></tr>
+    <tr><td>Trigger: push and PR</td><td>The multibranch job&#39;s <b>GitHub branch source</b></td><td>Container restarts (in the volume)</td></tr>
+    <tr><td>Trigger: nightly</td><td><code>cron</code> in the Jenkinsfile; saved by each build in <code>…/branches/main/config.xml</code> (<code>&lt;spec&gt;H 2 * * *&lt;/spec&gt;</code>)</td><td>Container restarts; replaced when <code>main</code> runs a new Jenkinsfile</td></tr>
     <tr><td>Multibranch job config (source, credential ID, behaviours)</td><td><code>jobs/task-tracker-multibranch/config.xml</code></td><td>Container restarts</td></tr>
     <tr><td>Branch jobs</td><td><code>jobs/task-tracker-multibranch/branches/&lt;branch&gt;/</code></td><td>Until the branch is deleted (Discard old items)</td></tr>
     <tr><td>Pull request jobs</td><td><code>…/branches/PR-&lt;n&gt;/</code></td><td>Until the PR is closed and the next scan runs</td></tr>
@@ -1714,19 +1946,64 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 11 JENKINSFILE ======================= -->
 <section class="page-break">
-  <h2><span class="num">12</span>The Jenkinsfile today</h2>
-  <p class="lede">Three versions so far. The stages stayed the same; what changed is <b>what starts a build</b>, and since task 2.3 a stage that only runs on <code>main</code>.</p>
-  <div class="comp">
+  <h2><span class="num">13</span>The Jenkinsfile today</h2>
+  <p class="lede">Four versions so far. The five checks stayed the same; what changed is <b>what starts a build</b>. Since task 2.3 a stage runs only on <code>main</code>; since task 2.5 one runs only at night.</p>
+  <div class="comp" style="grid-template-columns:repeat(4,1fr)">
     <div class="card"><div class="hd"><span class="b" style="background:#d97706">1</span>Task 2.1: Jenkins asks</div><div class="d"><code>pollSCM('H/2 * * * *')</code></div><div class="ex">builds #10 to #12 · up to 2 minutes&#39; wait</div></div>
     <div class="card"><div class="hd"><span class="b" style="background:#7c3aed">2</span>Task 2.2: GitHub tells the job</div><div class="d"><code>githubPush()</code></div><div class="ex">builds #13 to #15 · about 9 s</div></div>
-    <div class="card dark"><div class="hd"><span class="b" style="background:#4f46e5">3</span>Task 2.3: the branch source</div><div class="d">no <code>triggers</code> block at all</div><div class="ex">every branch, new branches too</div></div>
+    <div class="card"><div class="hd"><span class="b" style="background:#4f46e5">3</span>Task 2.3: the branch source</div><div class="d">no <code>triggers</code> block at all</div><div class="ex">every branch, new branches too</div></div>
+    <div class="card dark"><div class="hd"><span class="b" style="background:#059669">4</span>Task 2.5: + a clock</div><div class="d"><code>cron(…)</code> on <code>main</code> only</div><div class="ex">pushes still go through the branch source</div></div>
   </div>
+  <h3>Now: task 2.5, the nightly build</h3>
+<pre style="font-size:8pt;white-space:pre-wrap"><span class="k">pipeline</span> {
+    <span class="k">agent</span> {<span class="m">1</span>
+        <span class="k">docker</span> { image <span class="s">'node:22.23.5-alpine3.24'</span> }
+    }
+    <span class="k">triggers</span> {<span class="m">2</span>
+        cron(env.BRANCH_NAME == <span class="s">'main'</span> ? <span class="s">'H 2 * * *'</span> : <span class="s">''</span>)
+    }
+    <span class="k">stages</span> {<span class="m">3</span>
+        <span class="k">stage</span>(<span class="s">'Install'</span>) {
+            <span class="k">steps</span> {
+                echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
+                sh <span class="s">'node -v &amp;&amp; npm -v'</span>
+                sh <span class="s">'npm ci'</span>
+            }
+        }
+        <span class="k">stage</span>(<span class="s">'Lint'</span>) {
+            <span class="k">steps</span> {
+                sh <span class="s">'npm run lint'</span>
+                sh <span class="s">'npm run format:check'</span>
+            }
+        }
+        <span class="k">stage</span>(<span class="s">'Type-check'</span>) { <span class="k">steps</span> { sh <span class="s">'npm run typecheck'</span> } }
+        <span class="k">stage</span>(<span class="s">'Test'</span>)       { <span class="k">steps</span> { sh <span class="s">'npm test'</span> } }
+        <span class="k">stage</span>(<span class="s">'Build'</span>)      { <span class="k">steps</span> { sh <span class="s">'npm run build'</span> } }
+        <span class="k">stage</span>(<span class="s">'Nightly checks'</span>) {<span class="m">4</span>
+            <span class="k">when</span> { <span class="k">anyOf</span> { triggeredBy <span class="s">'TimerTrigger'</span>; triggeredBy cause: <span class="s">'UserIdCause'</span> } }
+            <span class="k">steps</span> { sh <span class="s">'npm audit --audit-level=high'</span> }
+        }
+        <span class="k">stage</span>(<span class="s">'Deploy'</span>) {<span class="m">5</span>
+            <span class="k">when</span> { branch <span class="s">'main'</span>; <span class="k">not</span> { triggeredBy <span class="s">'TimerTrigger'</span> } }
+            <span class="k">steps</span> { echo <span class="s">'main only: this is where staging deploys will run (task 5.4).'</span> }
+        }
+    }
+}</pre>
+  <div class="legend">
+    <div><span class="m">1</span><span><b>Where:</b> a pinned Node container (steps 4, 5, 7)</span></div>
+    <div><span class="m">2</span><span><b>When, besides pushes:</b> every night on <code>main</code>, 02:47 UTC (section 07)</span></div>
+    <div><span class="m">3</span><span>Stages run in order and stop at the first failure (step 6)</span></div>
+    <div><span class="m">4</span><span>New: only on the timer or Build Now; <code>npm audit</code> fails on high or critical</span></div>
+    <div><span class="m">5</span><span>Only on <code>main</code>, and never on the nightly build</span></div>
+  </div>
+  <p style="font-size:9pt;margin-top:3mm">Condensed: in the real file each <code>when</code> condition sits on its own line, and comments explain each part. Commits <code>04f51ce</code> (with the test time) and <code>7ae0b55</code> (schedule restored).</p>
+
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
-    <div><span class="lbl">Task 2.4 didn&#39;t change this file</span>
+    <div><span class="lbl">Task 2.4 didn&#39;t change the file</span>
       <p>Pull request builds need no Jenkinsfile change. In a PR job <code>BRANCH_NAME</code> is <code>PR-1</code>, so <code>when { branch &#39;main&#39; }</code> already skips Deploy, and the status goes back to GitHub without any step in the file.</p>
     </div>
   </div>
-  <h3>Now: task 2.3, Multibranch (unchanged in task 2.4)</h3>
+  <h3>Before: task 2.3, Multibranch (also used in task 2.4)</h3>
 <pre style="font-size:8pt;white-space:pre-wrap"><span class="k">pipeline</span> {
     <span class="k">agent</span> {<span class="m">1</span>
         <span class="k">docker</span> { image <span class="s">'node:22.23.5-alpine3.24'</span> }
@@ -1839,7 +2116,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 11 WHEN A BUILD FAILS ======================= -->
 <section class="page-break">
-  <h2><span class="num">13</span>When a build fails</h2>
+  <h2><span class="num">14</span>When a build fails</h2>
   <p class="lede">Task 1.6 didn't change the pipeline; it added the tools to debug it. A planted typo (<code>npm run tset</code>) made build #6 fail at Test.</p>
   <figure>
     <svg viewBox="0 0 660 176">
@@ -1858,7 +2135,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
       <text x="170" y="128" text-anchor="middle" class="d-title" style="font-size:13px;fill:#2563eb">Replay = try.</text>
       <text x="170" y="148" text-anchor="middle" class="d-title" style="font-size:13px;fill:#7c3aed">Git = keep.</text>
     </svg>
-    <figcaption><b>Figure 25.</b> Debugging a red build in task 1.6. The dashed box is temporary: without the commit, the next build from Git fails again.</figcaption>
+    <figcaption><b>Figure 29.</b> Debugging a red build in task 1.6. The dashed box is temporary: without the commit, the next build from Git fails again.</figcaption>
   </figure>
   <table style="break-inside:avoid">
     <tr><th style="width:22%">Tool</th><th style="width:30%">Where</th><th>Use it to</th></tr>
@@ -1867,7 +2144,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td><b>Replay</b></td><td>Build → Replay</td><td>Edit the Jenkinsfile <b>for one run</b> and rerun. Nothing is committed</td></tr>
     <tr><td><b>Restart from stage</b></td><td>Build → Restart from Stage</td><td>Rerun from one stage; earlier stages are skipped</td></tr>
     <tr><td><b>Build history</b></td><td>Job page</td><td>Compare builds: result, trigger, duration, changes</td></tr>
-    <tr><td><b>Workspace browser</b></td><td>Build → Workspaces</td><td>See the files the builds left (section 11)</td></tr>
+    <tr><td><b>Workspace browser</b></td><td>Build → Workspaces</td><td>See the files the builds left (section 12)</td></tr>
   </table>
   <table>
     <tr><th style="width:10%">Build</th><th style="width:44%">Where the pipeline came from</th><th>Result</th></tr>
@@ -1890,11 +2167,11 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 13 PLUGINS ======================= -->
 <section>
-  <h2><span class="num">14</span>The plugins behind it</h2>
+  <h2><span class="num">15</span>The plugins behind it</h2>
   <p class="lede">Jenkins core is small: a job queue, executors, a web UI and logins. Almost every feature we used comes from a <b>plugin</b>. These are the 19 that do the work in our pipeline today, out of 95 installed.</p>
   <figure>
 <svg viewBox="0 0 660 378"><defs><marker id="pl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><rect x="4" y="6" width="168" height="42" rx="9" fill="#7c3aed"/><text x="14" y="24" class="d-white" style="font-size:11px;font-weight:700">1 · Event arrives</text><text x="14" y="39" class="d-small" style="fill:#e2e8f0;font-size:9px">push → /github-webhook/</text><rect x="178" y="6" width="478" height="42" rx="9" fill="#f5f3ff"/><rect x="188" y="14" width="57" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="216" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub</text><rect x="253" y="14" width="82" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="294" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub API</text><rect x="343" y="14" width="144" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="415" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub Branch Source</text><line x1="88" y1="49" x2="88" y2="59" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="60" width="168" height="42" rx="9" fill="#4f46e5"/><text x="14" y="78" class="d-white" style="font-size:11px;font-weight:700">2 · Find the branch job</text><text x="14" y="93" class="d-small" style="fill:#e2e8f0;font-size:9px">Multibranch</text><rect x="178" y="60" width="478" height="42" rx="9" fill="#eef2ff"/><rect x="188" y="68" width="150" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="263" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Multibranch</text><rect x="346" y="68" width="82" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="387" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Branch API</text><rect x="436" y="68" width="63" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="468" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">SCM API</text><rect x="507" y="68" width="63" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="538" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Folders</text><line x1="88" y1="103" x2="88" y2="113" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="114" width="168" height="42" rx="9" fill="#2563eb"/><text x="14" y="132" class="d-white" style="font-size:11px;font-weight:700">3 · Run the Jenkinsfile</text><text x="14" y="147" class="d-small" style="fill:#e2e8f0;font-size:9px">stages, when, Replay</text><rect x="178" y="114" width="478" height="42" rx="9" fill="#eff6ff"/><rect x="188" y="122" width="100" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="238" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Job</text><rect x="296" y="122" width="119" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="356" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Groovy</text><rect x="423" y="122" width="150" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="498" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Declarative</text><line x1="88" y1="157" x2="88" y2="167" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="168" width="168" height="42" rx="9" fill="#d97706"/><text x="14" y="186" class="d-white" style="font-size:11px;font-weight:700">4 · Get the code</text><text x="14" y="201" class="d-small" style="fill:#e2e8f0;font-size:9px">Checkout SCM, token</text><rect x="178" y="168" width="478" height="42" rx="9" fill="#fffbeb"/><rect x="188" y="176" width="38" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="207" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Git</text><rect x="234" y="176" width="82" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="275" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Git client</text><rect x="324" y="176" width="88" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="368" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Credentials</text><line x1="88" y1="211" x2="88" y2="221" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="222" width="168" height="42" rx="9" fill="#0891b2"/><text x="14" y="240" class="d-white" style="font-size:11px;font-weight:700">5 · Start the container</text><text x="14" y="255" class="d-small" style="fill:#e2e8f0;font-size:9px">agent { docker }</text><rect x="178" y="222" width="478" height="42" rx="9" fill="#ecfeff"/><rect x="188" y="230" width="113" height="26" rx="13" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><text x="244" y="247" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Docker Pipeline</text><rect x="309" y="230" width="106" height="26" rx="13" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><text x="362" y="247" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Docker Commons</text><line x1="88" y1="265" x2="88" y2="275" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="276" width="168" height="42" rx="9" fill="#059669"/><text x="14" y="294" class="d-white" style="font-size:11px;font-weight:700">6 · Run each sh step</text><text x="14" y="309" class="d-small" style="fill:#e2e8f0;font-size:9px">workspace, exit codes</text><rect x="178" y="276" width="478" height="42" rx="9" fill="#ecfdf5"/><rect x="188" y="284" width="199" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1.5"/><text x="288" y="301" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Nodes and Processes</text><rect x="395" y="284" width="94" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1.5"/><text x="442" y="301" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Durable Task</text><line x1="88" y1="319" x2="88" y2="329" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="330" width="168" height="42" rx="9" fill="#475569"/><text x="14" y="348" class="d-white" style="font-size:11px;font-weight:700">7 · Show the result</text><text x="14" y="363" class="d-small" style="fill:#e2e8f0;font-size:9px">Stages view</text><rect x="178" y="330" width="478" height="42" rx="9" fill="#f8fafc"/><rect x="188" y="338" width="137" height="26" rx="13" fill="#fff" stroke="#475569" stroke-width="1.5"/><text x="256" y="355" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline Graph View</text></svg>
-<figcaption><b>Figure 26.</b> Which plugins do the work at each point of one build, in order. Jenkins core adds the queue, the executors and the quiet period.</figcaption>
+<figcaption><b>Figure 30.</b> Which plugins do the work at each point of one build, in order. Jenkins core adds the queue, the executors and the quiet period.</figcaption>
 </figure>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">Front-end analogy</span>
@@ -1908,7 +2185,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td><b>Pipeline</b><br><code style="font-size:7.6pt">workflow-aggregator</code></td><td>A bundle: installing it installs all the Pipeline plugins below.</td><td>Without it Jenkins only has Freestyle jobs, configured by clicking and not stored in Git.</td><td>0.4</td></tr>
     <tr><td><b>Pipeline: Job</b><br><code style="font-size:7.6pt">workflow-job</code></td><td>The <b>Pipeline</b> job type: runs a pipeline script, keeps each build&#39;s log and history.</td><td>A home for pipeline-as-code. A Freestyle job can&#39;t run a Jenkinsfile.</td><td>1.2</td></tr>
     <tr><td><b>Pipeline: Groovy</b><br><code style="font-size:7.6pt">workflow-cps</code></td><td>Runs the Jenkinsfile step by step in a sandbox and saves its progress, so a build can survive a controller restart. <b>Replay</b> comes from here.</td><td>A pipeline is code, so something has to execute it safely and resumably.</td><td>1.2, Replay 1.6</td></tr>
-    <tr><td><b>Pipeline: Declarative</b><br><code style="font-size:7.6pt">pipeline-model-definition</code></td><td>The <code>pipeline { agent · stages · when }</code> syntax and its checks, the automatic <b>Checkout SCM</b> stage, <b>Restart from Stage</b>.</td><td>A fixed structure is easier to read and review than free Groovy, and mistakes are caught before the build runs.</td><td>1.2, <code>when</code> 2.3</td></tr>
+    <tr><td><b>Pipeline: Declarative</b><br><code style="font-size:7.6pt">pipeline-model-definition</code></td><td>The <code>pipeline { agent · stages · when }</code> syntax and its checks, the automatic <b>Checkout SCM</b> stage, <b>Restart from Stage</b>.</td><td>A fixed structure is easier to read and review than free Groovy, and mistakes are caught before the build runs.</td><td>1.2, <code>when</code> 2.3, <code>triggeredBy</code> 2.5</td></tr>
     <tr><td><b>Pipeline: Nodes and Processes</b><br><code style="font-size:7.6pt">workflow-durable-task-step</code></td><td>The <code>node</code> and <code>sh</code> steps and the <b>workspace</b>: where and how steps run.</td><td>Gives each build a directory and a way to run shell commands in it.</td><td>1.2</td></tr>
     <tr><td><b>Durable Task</b><br><code style="font-size:7.6pt">durable-task</code></td><td>Runs each <code>sh</code> command as its own process and keeps collecting its output and <b>exit code</b>.</td><td>A long <code>npm ci</code> keeps going if Jenkins restarts or the connection drops; the exit code decides pass or fail.</td><td>1.2</td></tr>
   </table>
@@ -1950,6 +2227,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><th style="width:21%">Plugin</th><th style="width:33%">What it does</th><th style="width:34%">Why we need it: the problem it solves</th><th>Since task</th></tr>
     <tr><td><b>Pipeline Graph View</b><br><code style="font-size:7.6pt">pipeline-graph-view</code></td><td>The <b>Stages</b> view: each stage as a box; click one to see only its log.</td><td>Find the failing stage at a glance instead of scrolling a long console log.</td><td>1.6</td></tr>
   </table>
+  <p style="font-size:9pt">The nightly schedule needs <b>no plugin</b>: <code>cron</code> (TimerTrigger) is part of Jenkins core. <code>triggers</code> and <code>triggeredBy</code> come from Pipeline: Declarative.</p>
   <p style="font-size:9pt">Installed but not used yet: <b>JUnit</b> (test reports, task 3.1), <b>Credentials Binding</b> (<code>withCredentials</code>, task 4.3), <b>Workspace Cleanup</b> (task 3.6), <b>Timestamper</b> (times in the log).</p>
   <div class="callout warn"><svg class="ic" viewBox="0 0 16 16"><path d="M8 1.2L15.3 14.3H.7z" fill="#d97706"/><rect x="7.15" y="5.6" width="1.7" height="4.6" rx=".85" fill="#fff"/><circle cx="8" cy="12.1" r="1" fill="#fff"/></svg>
     <div><span class="lbl">Warning</span>
@@ -1970,7 +2248,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 14 HOW IT GROWS ======================= -->
 <section>
-  <h2><span class="num">15</span>How the pipeline grows</h2>
+  <h2><span class="num">16</span>How the pipeline grows</h2>
   <p class="lede">Each task adds one piece to the flow. This table is updated whenever the pipeline changes.</p>
   <table style="font-size:8.5pt">
     <tr><th style="width:9%">Task</th><th style="width:30%">Change</th><th>What it added to the flow</th></tr>
@@ -1984,11 +2262,13 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td>2.2</td><td>GitHub webhook via smee</td><td><code>githubPush()</code>: GitHub tells Jenkins on push, relayed by the <b>smee container</b>. Build starts in about 9 s; polling removed</td></tr>
     <tr><td>2.3</td><td>Multibranch Pipeline</td><td><b>One job per branch</b>, created by a scan or a push; <code>BRANCH_NAME</code>; a <b>Deploy</b> stage only on <code>main</code> (<code>when</code>); <code>triggers</code> removed</td></tr>
     <tr><td>2.4</td><td>PR builds + status checks</td><td>A <code>PR-&lt;n&gt;</code> job per pull request, built <b>merged with <code>main</code></b>; result sent to GitHub by a <b>GitHub App</b>; the <b>ruleset</b> blocks merging until it&#39;s green</td></tr>
+    <tr><td>2.5</td><td>Nightly build</td><td><code>cron</code> on <code>main</code> only (<code>H 2 * * *</code>, 02:47 UTC); a <b>Nightly checks</b> stage (<code>npm audit</code>) only for the timer or Build Now; no Deploy at night</td></tr>
   </table>
   <h3>Coming next</h3>
   <table style="font-size:8.5pt">
     <tr><th style="width:9%">Task</th><th style="width:30%">Change</th><th>What it will add</th></tr>
-    <tr><td>2.5</td><td>Scheduled builds</td><td>A <code>cron</code> trigger: <code>main</code> is built on a timetable, even without a push</td></tr>
+    <tr><td>3.1</td><td>JUnit test reports</td><td>Test results and trends on the build page; failed tests turn the build <b>unstable</b> (yellow)</td></tr>
+    <tr><td>3.5</td><td>E2E tests</td><td>Playwright in its own container; the full suite joins <b>Nightly checks</b></td></tr>
     <tr><td>3.4</td><td>Parallel stages</td><td>Lint, Type-check and Test run at the same time</td></tr>
     <tr><td>4.4</td><td>Artifacts</td><td>Keep <code>dist/</code> after the container is gone</td></tr>
     <tr><td>4.5</td><td>Speed</td><td>Cache npm downloads between builds</td></tr>
@@ -1999,7 +2279,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 13 TAKEAWAYS ======================= -->
 <section class="page-break">
-  <h2><span class="num">16</span>Key takeaways</h2>
+  <h2><span class="num">17</span>Key takeaways</h2>
   <div class="takeaways">
     <h3>Remember</h3>
     <ol>
@@ -2007,6 +2287,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
       <li><b>A push starts a build in seconds.</b> GitHub sends a webhook to smee.io; our smee container, connected <b>out</b>, passes it to Jenkins, which checks Git once and builds a new commit. Jenkins is never exposed. (Before: polling every 2 minutes.)</li>
       <li><b>One job per branch.</b> The Multibranch Pipeline&#39;s branch source handles the event and creates a job for every branch with a Jenkinsfile, each with its own history and workspace. No <code>triggers</code> block. <code>when { branch 'main' }</code> keeps deploy stages on <code>main</code>.</li>
       <li><b>Nothing reaches <code>main</code> red.</b> Every PR is built merged with <code>main</code>; a GitHub App posts the result; the ruleset blocks the merge until that check is green.</li>
+      <li><b>Fast builds on push, thorough builds at night.</b> <code>cron</code> builds <code>main</code> every night (<code>H</code> = a fixed minute from the job&#39;s name, on Jenkins&#39; UTC clock) with extra checks like <code>npm audit</code>, and never deploys. Jenkins learns a schedule only when <code>main</code> runs the Jenkinsfile.</li>
       <li><b>Jenkins clones first</b> (with its own git), then hands the work to a container.</li>
       <li><b>Image = template, downloaded once. Container = a running copy, new every build.</b></li>
       <li><b>Container up when the build starts, removed when it ends</b>, even on failure. The workspace and image stay.</li>
@@ -2018,8 +2299,8 @@ Finished: SUCCESS<span class="m">10</span></pre>
     </ol>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
-    <div><span class="lbl">Up next: task 2.5</span>
-      <p>Scheduled builds: a <code>cron</code> trigger builds <code>main</code> on a timetable (for example every night), so problems that don&#39;t come from a push still show up: an expired token, a broken npm package, a full disk.</p>
+    <div><span class="lbl">Up next: task 3.1</span>
+      <p>JUnit test reports: Vitest writes its results as JUnit XML and the <code>junit</code> step shows them on the build page, with a trend graph and the names of failed tests. A failing test turns the build <b>unstable</b> (yellow) instead of failed (red).</p>
     </div>
   </div>
 </section>
