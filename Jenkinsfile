@@ -11,9 +11,8 @@ pipeline {
     // The only trigger is a nightly build of main. It catches problems that appear without any code
     // change, like a new security issue in a dependency. Other branches get '' (no schedule).
     // 'H 2 * * *' = every day at 2 AM UTC. 'H' lets Jenkins pick the minute, so jobs don't all start together.
-    // TEMPORARY test: '0 20 * * *' fires once at 20:00 UTC. Switch back to 'H 2 * * *' after the test.
     triggers {
-        cron(env.BRANCH_NAME == 'main' ? '0 20 * * *' : '')
+        cron(env.BRANCH_NAME == 'main' ? 'H 2 * * *' : '')
     }
 
     // Stages run in order. The first command that exits non-zero fails its stage,
