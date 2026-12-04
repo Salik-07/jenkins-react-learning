@@ -15,7 +15,8 @@ The user is an experienced front-end engineer and new to Jenkins. The pipeline i
 - Vite + React + TypeScript, Node 22 (`.nvmrc`), oxlint, Prettier (pinned exact version), localStorage persistence.
 - Todo logic lives in a pure reducer: `src/todos/todosReducer.ts`. State + persistence: `src/todos/useTodos.ts`.
 - Tests: Vitest + React Testing Library + jsdom, configured in `vite.config.ts` (`test` block), setup in `src/test/setup.ts`. Tests sit next to the code (`*.test.ts(x)`). jsdom stays on v29 while local Node is below 22.22.2 (v30+ requires it).
-- Scripts: `npm run dev | lint | typecheck | format | format:check | test | test:watch | build | preview`. Pipelines use `npm ci`, never `npm install`.
+- Scripts: `npm run dev | lint | typecheck | format | format:check | test | test:ci | test:watch | build | preview`. `test:ci` = `vitest run --mode ci`: mode `ci` adds the JUnit reporter (`reports/junit.xml`, gitignored) in `vite.config.ts`.
+- On Windows, run Vitest from a path with an uppercase drive letter (`C:\...`); from `c:\...` every test file fails with "Vitest failed to find the current suite". Pipelines use `npm ci`, never `npm install`.
 - Quality checks must exit non-zero on any problem (`lint` uses `--deny-warnings`). Run `npm run format` after editing files, or `format:check` fails.
 
 ## Decisions
@@ -27,4 +28,5 @@ The user is an experienced front-end engineer and new to Jenkins. The pipeline i
 - Jenkins job: Multibranch Pipeline `task-tracker-multibranch` with a GitHub branch source (GitHub Branch Source plugin, credential `github-app`: a GitHub App with Commit statuses write, Contents/Pull requests read, its own webhook off). Discovers branches (excluding those filed as PRs) and PRs from origin as merge builds; fork PRs are not built. Results go back as the `continuous-integration/jenkins/pr-merge` status. The repo webhook sends Pushes + Pull requests. The `github-pat` credential is now only used by the old job. The branch source gets the webhook, so the Jenkinsfile has no `triggers` block. The old single-branch job `task-tracker` is disabled, not deleted.
 - `main` is protected by the ruleset `protect-main`: PR required (0 approvals), required check `continuous-integration/jenkins/pr-merge` from the App, no force pushes or deletion. Repository admin can bypass, so docs commits can still be pushed straight to `main`.
 - Nightly build: the Jenkinsfile's only trigger is `cron(env.BRANCH_NAME == 'main' ? 'H 2 * * *' : '')` (Jenkins' clock is UTC). Stage `Nightly checks` (`npm audit --audit-level=high`, later E2E) runs only when `triggeredBy 'TimerTrigger'` or a user's Build Now; Deploy is skipped on timer builds.
+- Test reports: the Test stage runs `npm run test:ci` and `post { always { junit 'reports/junit.xml' } }` (JUnit plugin). Test classes are named `src.<folder>.<file>` so Jenkins groups them by folder. A failing test fails the build (red), not UNSTABLE (yellow), so it never reaches Deploy.
 - Deploy targets: local Docker staging (`:8081`) and production (`:8082`) first, Netlify later.
