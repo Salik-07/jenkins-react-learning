@@ -30,6 +30,7 @@ dist-ssr
 
 # Test output
 coverage
+reports
 
 # Claude Code personal settings
 .claude/settings.local.json

@@ -40,7 +40,17 @@ pipeline {
         }
         stage('Test') {
             steps {
-                sh 'npm test'
+                // The same tests as `npm test`, plus a JUnit XML report in reports/junit.xml.
+                sh 'npm run test:ci'
+            }
+            post {
+                // 'always': read the report even when tests fail; that's when we need it most.
+                // The junit step (JUnit plugin) shows the results on the build page, with a trend graph
+                // and the name and error of each failed test. A failing test still fails this stage
+                // (red, not yellow), so a build with broken tests never reaches Deploy.
+                always {
+                    junit 'reports/junit.xml'
+                }
             }
         }
         stage('Build') {
