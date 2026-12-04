@@ -16,7 +16,7 @@ describe('todosReducer', () => {
 
   it('toggles only the matching todo', () => {
     const result = todosReducer([todo('1'), todo('2')], { type: 'toggled', id: '2' })
-    expect(result.map((t) => t.completed)).toEqual([true, true])
+    expect(result.map((t) => t.completed)).toEqual([false, true])
   })
 
   it('removes a todo', () => {
