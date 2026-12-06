@@ -134,9 +134,9 @@ _Turn raw test output into dashboards, trends and quality gates._
   - ~~Concepts: test result trends; "unstable" (yellow) vs "failed" (red) builds.~~
   - ~~Done when: the build page shows a test results graph and failed test names.~~
 
-- [ ] **3.2 Code coverage + quality gate**
-  - Coverage plugin reading Vitest's Cobertura/LCOV output; the build fails below a threshold.
-  - Done when: deleting a test drops coverage and blocks the build.
+- [x] ~~**3.2 Code coverage + quality gate**~~
+  - ~~Coverage plugin reading Vitest's Cobertura/LCOV output; the build fails below a threshold.~~
+  - ~~Done when: deleting a test drops coverage and blocks the build.~~
 
 - [ ] **3.3 Lint reports** (Warnings Next Generation)
   - oxlint output in checkstyle format (`oxlint --format checkstyle`), with warnings shown per file and line in Jenkins.

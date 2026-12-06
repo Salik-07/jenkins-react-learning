@@ -29,8 +29,20 @@ pipeline {
         }
         stage('Lint') {
             steps {
+                // Checks the code. Any warning fails this stage. Problems are shown in the log.
                 sh 'npm run lint'
                 sh 'npm run format:check'
+            }
+            post {
+                always {
+                    // Runs oxlint again and saves the results to an XML file for the report below.
+                    // returnStatus: true = don't fail on this command; `npm run lint` already decided pass/fail.
+                    sh script: 'mkdir -p reports && npx oxlint --format checkstyle > reports/oxlint-checkstyle.xml',
+                        returnStatus: true
+                    // Shows an "oxlint" page on the build: each problem with its file and line (Warnings NG plugin).
+                    recordIssues enabledForFailure: true,
+                        tools: [checkStyle(id: 'oxlint', name: 'oxlint', pattern: 'reports/oxlint-checkstyle.xml')]
+                }
             }
         }
         stage('Type-check') {
