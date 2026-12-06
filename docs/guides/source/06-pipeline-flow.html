@@ -1906,6 +1906,7 @@ coverage: {
   exclude: [<span class="s">'src/main.tsx'</span>, <span class="s">'src/test/**'</span>, <span class="s">'src/**/*.test.{ts,tsx}'</span>],
   reporter: [<span class="s">'text'</span>, <span class="s">'cobertura'</span>],<span class="m">4</span>
   reportsDirectory: <span class="s">'reports/coverage'</span>,
+  reportOnFailure: <span class="k">true</span>,<span class="m">9</span>
   thresholds: { statements: 94, branches: 100, functions: 94, lines: 93 },<span class="m">5</span>
 },</pre>
 <pre style="font-size:7.6pt;margin:0 0 3mm;white-space:pre-wrap"><span class="c">// Jenkinsfile, Test stage</span>
@@ -1929,6 +1930,7 @@ coverage: {
     <div><span class="m">6</span><span>Record coverage on red builds too (default: skipped, see the log below)</span></div>
     <div><span class="m">7</span><span>The Coverage plugin reads Cobertura; it also knows JaCoCo, Cobertura, OpenCover, …</span></div>
     <div><span class="m">8</span><span>Pinned to Vitest&#39;s exact version: Vitest doesn&#39;t support mixed versions</span></div>
+    <div><span class="m">9</span><span>Added later (PR #6): write the report even when a test fails. Vitest&#39;s default: only when all tests pass</span></div>
   </div>
 
   <h3>Today, and with one test skipped</h3>
@@ -2027,6 +2029,20 @@ Finished: FAILURE</pre>
     </div>
   </div>
 
+  <h3>Found later: no coverage when a test fails</h3>
+  <p style="font-size:9pt;margin:0 0 2mm">The PR #4 demo <b>skipped</b> a test, so every test that ran passed. A demo with a <b>failed</b> test (PR #5) showed a gap: Vitest writes its coverage report only when all tests pass (<code>coverage.reportOnFailure</code> defaults to <code>false</code>). The build was correctly red, but had no Coverage page.</p>
+  <table style="font-size:8.6pt;break-inside:avoid">
+    <tr><th style="width:17%">Build</th><th style="width:30%">What it ran</th><th>Coverage plugin said</th></tr>
+    <tr><td>PR-5 #1</td><td>1 test failing on purpose</td><td><code>[Coverage] [-ERROR-] No files found for pattern 'reports/coverage/cobertura-coverage.xml'. Configuration error?</code></td></tr>
+    <tr><td>PR-6 #1</td><td>The fix: <code>reportOnFailure: true</code> (<code>2f5148c</code>, merged as <code>54f41d0</code>)</td><td><code>Line Coverage: 93.55% (29/31)</code>, all tests green, as before</td></tr>
+    <tr><td>PR-7 #1</td><td>The same failing test, on the fixed <code>main</code></td><td><code>Line Coverage: 93.55% (29/31)</code>: a Coverage page <b>and</b> a Test Result on one red build</td></tr>
+  </table>
+  <div class="callout tip"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#059669"/><path d="M8 3.5a3 3 0 0 0-1.7 5.5v1.3h3.4V9A3 3 0 0 0 8 3.5zM6.6 11.4h2.8v1.1H6.6z" fill="#fff"/></svg>
+    <div><span class="lbl">Tip: test the failure paths, not just the happy one</span>
+      <p>Every report has three cases worth one demo each: all green, a gate that fails (skipped test), and a test that fails. Each one turned up a different default: <code>enabledForFailure</code> in the Coverage plugin (PR-4 #2), <code>reportOnFailure</code> in Vitest (PR-5 #1). On a failed test, coverage stays at 93.55%: the broken test still runs the code, it just checks the wrong result.</p>
+    </div>
+  </div>
+
   <h3>The same gate in other tools</h3>
   <table style="font-size:8.6pt;break-inside:avoid">
     <tr><th style="width:18%">Tool</th><th style="width:44%">Gate</th><th>Report for Jenkins</th></tr>
@@ -2042,7 +2058,7 @@ Finished: FAILURE</pre>
       <div class="tag" style="background:#2563eb">MEASURE</div>
       <div class="steps">
         <div class="step"><div class="n" style="background:#2563eb">1</div><div><div class="ti">Add the coverage provider</div><div class="de"><code>npm install -D --save-exact @vitest/coverage-v8@&lt;your vitest version&gt;</code></div></div><span class="chip">Git</span></div>
-        <div class="step"><div class="n" style="background:#2563eb">2</div><div><div class="ti">Configure it for CI</div><div class="de"><code>include</code> all source, <code>exclude</code> entry and tests, reporters <code>text</code> + <code>cobertura</code>, into the gitignored report folder.</div></div><span class="chip">Git</span></div>
+        <div class="step"><div class="n" style="background:#2563eb">2</div><div><div class="ti">Configure it for CI</div><div class="de"><code>include</code> all source, <code>exclude</code> entry and tests, reporters <code>text</code> + <code>cobertura</code>, into the gitignored report folder, <code>reportOnFailure: true</code>.</div></div><span class="chip">Git</span></div>
         <div class="step"><div class="n" style="background:#2563eb">3</div><div><div class="ti">Read today&#39;s numbers</div><div class="de">Run the CI test script locally; note the four percentages.</div></div><span class="chip">you</span></div>
       </div>
     </div>
@@ -2072,6 +2088,7 @@ Finished: FAILURE</pre>
     <tr><th style="width:31%">Symptom</th><th style="width:32%">Cause</th><th>Fix</th></tr>
     <tr><td><code>No such DSL method 'recordCoverage'</code></td><td>The Coverage plugin isn&#39;t installed</td><td>Install it before pushing the Jenkinsfile</td></tr>
     <tr><td><code>Skipping execution of coverage recorder since overall result is 'FAILURE'</code></td><td>The default: no report on red builds</td><td><code>enabledForFailure: true</code></td></tr>
+    <tr><td>No Coverage page on a build with a failed test: <code>No files found for pattern …</code></td><td>Vitest writes coverage only when all tests pass</td><td><code>coverage.reportOnFailure: true</code></td></tr>
     <tr><td>Coverage dropped, build still green</td><td>No thresholds, or a plugin gate that only sets the result</td><td><code>coverage.thresholds</code> in Vitest</td></tr>
     <tr><td>Untested files don&#39;t appear at all</td><td>Only files that tests import are measured</td><td>Set <code>coverage.include</code></td></tr>
     <tr><td>Vitest warns about mixed versions</td><td><code>@vitest/coverage-v8</code> and <code>vitest</code> differ</td><td>Pin both to the same version</td></tr>
@@ -2082,7 +2099,7 @@ Finished: FAILURE</pre>
 </section>
 
 <!-- ======================= 10 STEP BY STEP ======================= -->
-<section class="page-break">
+<section>
   <h2><span class="num">10</span>One build, step by step</h2>
   <p class="lede">What happens from your push to the green result. The chip shows which part does the work.</p>
   <div class="journey">
@@ -2316,7 +2333,7 @@ Finished: FAILURE</pre>
 </section>
 
 <!-- ======================= 08 REAL LOG ======================= -->
-<section class="page-break">
+<section>
   <h2><span class="num">13</span>The real build log, annotated</h2>
   <p class="lede"><code>feature/multibranch-demo</code> #1, trimmed: the first build of a branch job, created by a push. Every step from section 10 is visible in the console output.</p>
 <pre style="font-size:7.4pt;white-space:pre-wrap">Push event to branch feature/multibranch-demo<span class="m">1</span>
@@ -2743,14 +2760,14 @@ Finished: SUCCESS<span class="m">10</span></pre>
 <!-- ======================= 13 PLUGINS ======================= -->
 <section>
   <h2><span class="num">17</span>The plugins behind it</h2>
-  <p class="lede">Jenkins core is small: a job queue, executors, a web UI and logins. Almost every feature we used comes from a <b>plugin</b>. These are the 21 that do the work in our pipeline today, out of 98 installed.</p>
+  <p class="lede">Jenkins core is small: a job queue, executors, a web UI and logins. Almost every feature we used comes from a <b>plugin</b>. These are the 21 that do the work in our pipeline today, out of 101 installed.</p>
   <figure>
 <svg viewBox="0 0 660 378"><defs><marker id="pl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><rect x="4" y="6" width="168" height="42" rx="9" fill="#7c3aed"/><text x="14" y="24" class="d-white" style="font-size:11px;font-weight:700">1 · Event arrives</text><text x="14" y="39" class="d-small" style="fill:#e2e8f0;font-size:9px">push → /github-webhook/</text><rect x="178" y="6" width="478" height="42" rx="9" fill="#f5f3ff"/><rect x="188" y="14" width="57" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="216" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub</text><rect x="253" y="14" width="82" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="294" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub API</text><rect x="343" y="14" width="144" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="415" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub Branch Source</text><line x1="88" y1="49" x2="88" y2="59" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="60" width="168" height="42" rx="9" fill="#4f46e5"/><text x="14" y="78" class="d-white" style="font-size:11px;font-weight:700">2 · Find the branch job</text><text x="14" y="93" class="d-small" style="fill:#e2e8f0;font-size:9px">Multibranch</text><rect x="178" y="60" width="478" height="42" rx="9" fill="#eef2ff"/><rect x="188" y="68" width="150" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="263" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Multibranch</text><rect x="346" y="68" width="82" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="387" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Branch API</text><rect x="436" y="68" width="63" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="468" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">SCM API</text><rect x="507" y="68" width="63" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="538" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Folders</text><line x1="88" y1="103" x2="88" y2="113" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="114" width="168" height="42" rx="9" fill="#2563eb"/><text x="14" y="132" class="d-white" style="font-size:11px;font-weight:700">3 · Run the Jenkinsfile</text><text x="14" y="147" class="d-small" style="fill:#e2e8f0;font-size:9px">stages, when, Replay</text><rect x="178" y="114" width="478" height="42" rx="9" fill="#eff6ff"/><rect x="188" y="122" width="100" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="238" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Job</text><rect x="296" y="122" width="119" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="356" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Groovy</text><rect x="423" y="122" width="150" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="498" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Declarative</text><line x1="88" y1="157" x2="88" y2="167" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="168" width="168" height="42" rx="9" fill="#d97706"/><text x="14" y="186" class="d-white" style="font-size:11px;font-weight:700">4 · Get the code</text><text x="14" y="201" class="d-small" style="fill:#e2e8f0;font-size:9px">Checkout SCM, token</text><rect x="178" y="168" width="478" height="42" rx="9" fill="#fffbeb"/><rect x="188" y="176" width="38" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="207" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Git</text><rect x="234" y="176" width="82" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="275" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Git client</text><rect x="324" y="176" width="88" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="368" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Credentials</text><line x1="88" y1="211" x2="88" y2="221" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="222" width="168" height="42" rx="9" fill="#0891b2"/><text x="14" y="240" class="d-white" style="font-size:11px;font-weight:700">5 · Start the container</text><text x="14" y="255" class="d-small" style="fill:#e2e8f0;font-size:9px">agent { docker }</text><rect x="178" y="222" width="478" height="42" rx="9" fill="#ecfeff"/><rect x="188" y="230" width="113" height="26" rx="13" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><text x="244" y="247" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Docker Pipeline</text><rect x="309" y="230" width="106" height="26" rx="13" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><text x="362" y="247" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Docker Commons</text><line x1="88" y1="265" x2="88" y2="275" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="276" width="168" height="42" rx="9" fill="#059669"/><text x="14" y="294" class="d-white" style="font-size:11px;font-weight:700">6 · Run each sh step</text><text x="14" y="309" class="d-small" style="fill:#e2e8f0;font-size:9px">workspace, exit codes</text><rect x="178" y="276" width="478" height="42" rx="9" fill="#ecfdf5"/><rect x="188" y="284" width="199" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1.5"/><text x="288" y="301" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Nodes and Processes</text><rect x="395" y="284" width="94" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1.5"/><text x="442" y="301" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Durable Task</text><line x1="88" y1="319" x2="88" y2="329" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="330" width="168" height="42" rx="9" fill="#475569"/><text x="14" y="348" class="d-white" style="font-size:11px;font-weight:700">7 · Show the result</text><text x="14" y="363" class="d-small" style="fill:#e2e8f0;font-size:9px">Stages, tests, coverage</text><rect x="178" y="330" width="478" height="42" rx="9" fill="#f8fafc"/><rect x="188" y="338" width="137" height="26" rx="13" fill="#fff" stroke="#475569" stroke-width="1.5"/><text x="256" y="355" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline Graph View</text><rect x="333" y="338" width="56" height="26" rx="13" fill="#fff" stroke="#475569" stroke-width="1.5"/><text x="361" y="355" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">JUnit</text><rect x="397" y="338" width="76" height="26" rx="13" fill="#fff" stroke="#475569" stroke-width="1.5"/><text x="435" y="355" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Coverage</text></svg>
 <figcaption><b>Figure 36.</b> Which plugins do the work at each point of one build, in order. Jenkins core adds the queue, the executors and the quiet period.</figcaption>
 </figure>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">Front-end analogy</span>
-      <p>Plugins are Jenkins&#39; <b>npm packages</b>. <b>Pipeline</b> is like a meta-package: one name, many dependencies. <b>Manage Jenkins → Plugins → Installed</b> lists each plugin and what it depends on, like <code>npm ls</code>. Most of ours came from <b>Install suggested plugins</b> in task 0.4; we added <b>Docker Pipeline</b> in task 1.4 and <b>Coverage</b> in task 3.2.</p>
+      <p>Plugins are Jenkins&#39; <b>npm packages</b>. <b>Pipeline</b> is like a meta-package: one name, many dependencies. <b>Manage Jenkins → Plugins → Installed</b> lists each plugin and what it depends on, like <code>npm ls</code>. Most of ours came from <b>Install suggested plugins</b> in task 0.4; we added <b>Docker Pipeline</b> in task 1.4, <b>Coverage</b> in task 3.2 and <b>Warnings Next Generation</b> for task 3.3.</p>
     </div>
   </div>
 
@@ -2803,8 +2820,10 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td><b>Pipeline Graph View</b><br><code style="font-size:7.6pt">pipeline-graph-view</code></td><td>The <b>Stages</b> view: each stage as a box; click one to see only its log.</td><td>Find the failing stage at a glance instead of scrolling a long console log.</td><td>1.6</td></tr>
     <tr><td><b>JUnit</b><br><code style="font-size:7.6pt">junit</code></td><td>The <code>junit</code> step: reads JUnit XML, saves results with the build, the <b>Test Result</b> page and the trend graph. Can mark a build UNSTABLE.</td><td>Failed tests by name, with error and history, instead of a line in the log. Reads the format every test tool writes.</td><td>3.1</td></tr>
     <tr><td><b>Coverage</b><br><code style="font-size:7.6pt">coverage</code></td><td>The <code>recordCoverage</code> step: reads Cobertura, JaCoCo and other coverage reports; a <b>Coverage</b> page per build with coloured source, and a trend. Installed by us, with Forensics API and Prism API.</td><td>See <b>which lines</b> lost their tests, not just a percentage. Replaces the old Code Coverage API and Cobertura plugins.</td><td>3.2</td></tr>
+    <tr><td><b>Warnings Next Generation</b><br><code style="font-size:7.6pt">warnings-ng</code></td><td>The <code>recordIssues</code> step: reads reports from 100+ tools (checkstyle, ESLint, SpotBugs, …); a page per tool with each issue by file and line, the source with the line marked, new vs fixed issues, and a trend. Installed by us, with Analysis Model API (the parsers) and Apache HttpComponents Client 5 API.</td><td>Lint problems by file and line on the build page, instead of a long log. Shows which issues a change <b>added</b> or <b>fixed</b>.</td><td>3.3 (installed, used from 3.3)</td></tr>
   </table>
   <p style="font-size:9pt">The nightly schedule needs <b>no plugin</b>: <code>cron</code> (TimerTrigger) is part of Jenkins core. <code>triggers</code> and <code>triggeredBy</code> come from Pipeline: Declarative.</p>
+  <p style="font-size:9pt">Installed with Coverage: Forensics API (finds reference builds), Prism API (source highlighting). Installed with Warnings NG: Analysis Model API, Apache HttpComponents Client 5 API. They work behind the plugins above.</p>
   <p style="font-size:9pt">Installed but not used yet: <b>Credentials Binding</b> (<code>withCredentials</code>, task 4.3), <b>Workspace Cleanup</b> (task 3.6), <b>Timestamper</b> (times in the log).</p>
   <div class="callout warn"><svg class="ic" viewBox="0 0 16 16"><path d="M8 1.2L15.3 14.3H.7z" fill="#d97706"/><rect x="7.15" y="5.6" width="1.7" height="4.6" rx=".85" fill="#fff"/><circle cx="8" cy="12.1" r="1" fill="#fff"/></svg>
     <div><span class="lbl">Warning</span>
@@ -2841,8 +2860,9 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td>2.4</td><td>PR builds + status checks</td><td>A <code>PR-&lt;n&gt;</code> job per pull request, built <b>merged with <code>main</code></b>; result sent to GitHub by a <b>GitHub App</b>; the <b>ruleset</b> blocks merging until it&#39;s green</td></tr>
     <tr><td>2.5</td><td>Nightly build</td><td><code>cron</code> on <code>main</code> only (<code>H 2 * * *</code>, 02:47 UTC); a <b>Nightly checks</b> stage (<code>npm audit</code>) only for the timer or Build Now; no Deploy at night</td></tr>
     <tr><td>3.1</td><td>JUnit test reports</td><td><code>npm run test:ci</code> writes JUnit XML; <code>junit</code> in <code>post { always }</code> shows failed tests by name and a <b>trend</b>. A failing test stays <b>red</b>, not yellow</td></tr>
-    <tr><td>3.2</td><td>Coverage + quality gate</td><td>V8 coverage in <code>test:ci</code>; <b>thresholds</b> make Vitest exit 1 below today&#39;s level; <code>recordCoverage</code> shows coloured source and a trend, also on red builds</td></tr>
+    <tr><td>3.2</td><td>Coverage + quality gate</td><td>V8 coverage in <code>test:ci</code>; <b>thresholds</b> make Vitest exit 1 below today&#39;s level; <code>recordCoverage</code> shows coloured source and a trend, also on red builds (<code>enabledForFailure</code>, and <code>reportOnFailure</code> for failed tests)</td></tr>
   </table>
+  <div style="break-inside:avoid">
   <h3>Coming next</h3>
   <table style="font-size:8.5pt">
     <tr><th style="width:9%">Task</th><th style="width:30%">Change</th><th>What it will add</th></tr>
@@ -2854,6 +2874,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td>5.4</td><td>Staging deploy</td><td>The <b>Deploy</b> stage deploys for real, still only from <code>main</code></td></tr>
     <tr><td>7.4</td><td>Dedicated agents</td><td>Builds move off the controller onto agent machines</td></tr>
   </table>
+  </div>
 </section>
 
 <!-- ======================= 13 TAKEAWAYS ======================= -->
