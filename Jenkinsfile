@@ -40,16 +40,21 @@ pipeline {
         }
         stage('Test') {
             steps {
-                // The same tests as `npm test`, plus a JUnit XML report in reports/junit.xml.
+                // The same tests as `npm test`, plus a JUnit XML report (reports/junit.xml) and code
+                // coverage (reports/coverage/). The coverage quality gate lives in vite.config.ts:
+                // below a threshold, Vitest exits 1, so this stage fails and nothing after it runs.
                 sh 'npm run test:ci'
             }
             post {
-                // 'always': read the report even when tests fail; that's when we need it most.
+                // 'always': read the reports even when tests fail; that's when we need them most.
                 // The junit step (JUnit plugin) shows the results on the build page, with a trend graph
                 // and the name and error of each failed test. A failing test still fails this stage
                 // (red, not yellow), so a build with broken tests never reaches Deploy.
                 always {
                     junit 'reports/junit.xml'
+                    // Coverage plugin: a Coverage page per build (each source file, line by line)
+                    // and a coverage trend on the job page. It only reports; Vitest is the gate.
+                    recordCoverage tools: [[parser: 'COBERTURA', pattern: 'reports/coverage/cobertura-coverage.xml']]
                 }
             }
         }
