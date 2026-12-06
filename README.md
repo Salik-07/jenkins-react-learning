@@ -19,7 +19,7 @@ npm run typecheck     # TypeScript type-check only, no output files
 npm run format        # rewrite files with Prettier
 npm run format:check  # fail if any file isn't Prettier-formatted (CI uses this)
 npm test              # run all tests once
-npm run test:ci       # the same, plus a JUnit XML report in reports/ (Jenkins uses this)
+npm run test:ci       # the same, plus a JUnit XML report and code coverage in reports/; fails below the coverage thresholds (Jenkins uses this)
 npm run test:watch    # re-run tests on save while developing
 npm run build         # type-check + production build into dist/
 ```

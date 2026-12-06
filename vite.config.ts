@@ -26,5 +26,23 @@ export default defineConfig(({ mode }) => ({
           ]
         : ['default'],
     outputFile: { junit: 'reports/junit.xml' },
+    // Code coverage, also only in mode 'ci': which lines of src/ the tests actually ran.
+    coverage: {
+      enabled: mode === 'ci',
+      provider: 'v8', // Node's built-in coverage (@vitest/coverage-v8), no code instrumentation
+      include: ['src/**/*.{ts,tsx}'], // every source file, even ones no test imports
+      exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.test.{ts,tsx}'], // entry point and tests
+      // 'text' prints a table in the log; 'cobertura' writes the XML the Jenkins Coverage plugin reads.
+      reporter: ['text', 'cobertura'],
+      reportsDirectory: 'reports/coverage',
+      // The quality gate: below any of these, Vitest exits 1 and the Test stage fails.
+      // Set at today's coverage, so a deleted or skipped test fails the build. Raise them as coverage grows.
+      thresholds: {
+        statements: 94,
+        branches: 100,
+        functions: 94,
+        lines: 93,
+      },
+    },
   },
 }))
