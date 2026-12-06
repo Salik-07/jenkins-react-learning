@@ -15,7 +15,7 @@ The user is an experienced front-end engineer and new to Jenkins. The pipeline i
 - Vite + React + TypeScript, Node 22 (`.nvmrc`), oxlint, Prettier (pinned exact version), localStorage persistence.
 - Todo logic lives in a pure reducer: `src/todos/todosReducer.ts`. State + persistence: `src/todos/useTodos.ts`.
 - Tests: Vitest + React Testing Library + jsdom, configured in `vite.config.ts` (`test` block), setup in `src/test/setup.ts`. Tests sit next to the code (`*.test.ts(x)`). jsdom stays on v29 while local Node is below 22.22.2 (v30+ requires it).
-- Scripts: `npm run dev | lint | typecheck | format | format:check | test | test:ci | test:watch | build | preview`. `test:ci` = `vitest run --mode ci`: mode `ci` adds the JUnit reporter (`reports/junit.xml`, gitignored) and V8 coverage (`@vitest/coverage-v8`, pinned to the exact Vitest version; Cobertura XML in `reports/coverage/`) in `vite.config.ts`.
+- Scripts: `npm run dev | lint | typecheck | format | format:check | test | test:ci | test:watch | build | preview`. `test:ci` = `vitest run --mode ci`: mode `ci` adds the JUnit reporter (`reports/junit.xml`, gitignored) and V8 coverage (`@vitest/coverage-v8`, pinned to the exact Vitest version; Cobertura XML in `reports/coverage/`, also when a test fails: `reportOnFailure: true`) in `vite.config.ts`.
 - On Windows, run Vitest from a path with an uppercase drive letter (`C:\...`); from `c:\...` every test file fails with "Vitest failed to find the current suite". Pipelines use `npm ci`, never `npm install`.
 - Quality checks must exit non-zero on any problem (`lint` uses `--deny-warnings`). Run `npm run format` after editing files, or `format:check` fails.
 

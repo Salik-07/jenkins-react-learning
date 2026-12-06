@@ -35,6 +35,9 @@ export default defineConfig(({ mode }) => ({
       // 'text' prints a table in the log; 'cobertura' writes the XML the Jenkins Coverage plugin reads.
       reporter: ['text', 'cobertura'],
       reportsDirectory: 'reports/coverage',
+      // Write the report even when a test fails (Vitest's default: only when all tests pass),
+      // so Jenkins' Coverage page exists on red builds too.
+      reportOnFailure: true,
       // The quality gate: below any of these, Vitest exits 1 and the Test stage fails.
       // Set at today's coverage, so a deleted or skipped test fails the build. Raise them as coverage grows.
       thresholds: {
