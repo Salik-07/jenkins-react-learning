@@ -54,7 +54,10 @@ pipeline {
                     junit 'reports/junit.xml'
                     // Coverage plugin: a Coverage page per build (each source file, line by line)
                     // and a coverage trend on the job page. It only reports; Vitest is the gate.
-                    recordCoverage tools: [[parser: 'COBERTURA', pattern: 'reports/coverage/cobertura-coverage.xml']]
+                    // enabledForFailure: by default it skips red builds, but when the gate fails, the
+                    // report is exactly what shows which lines lost their tests.
+                    recordCoverage enabledForFailure: true,
+                        tools: [[parser: 'COBERTURA', pattern: 'reports/coverage/cobertura-coverage.xml']]
                 }
             }
         }
