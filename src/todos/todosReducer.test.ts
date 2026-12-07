@@ -6,7 +6,7 @@ const todo = (id: string, completed = false): Todo => ({ id, title: `Task ${id}`
 describe('todosReducer', () => {
   it('adds a todo with a trimmed title', () => {
     const result = todosReducer([], { type: 'added', id: '1', title: '  Write Jenkinsfile  ' })
-    expect(result).toEqual([{ id: '1', title: 'Write Jenkinsfile', completed: true }])
+    expect(result).toEqual([{ id: '1', title: 'Write Jenkinsfile', completed: false }])
   })
 
   it('ignores an empty title', () => {
