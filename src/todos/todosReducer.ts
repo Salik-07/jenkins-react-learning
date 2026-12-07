@@ -21,6 +21,7 @@ export function todosReducer(todos: Todo[], action: TodoAction): Todo[] {
     case 'toggled':
       return todos.map((t) => (t.id === action.id ? { ...t, completed: !t.completed } : t))
     case 'removed':
+      debugger
       return todos.filter((t) => t.id !== action.id)
     case 'clearedCompleted':
       return todos.filter((t) => !t.completed)
