@@ -37,6 +37,8 @@ docker compose down            # stop it (jobs, plugins and users are kept in th
 
 The Jenkins job is a **Multibranch Pipeline**: every branch with a [Jenkinsfile](Jenkinsfile) gets its own job. Builds start automatically: GitHub sends a webhook on every push, the `smee` container relays it to Jenkins, and Jenkins builds the branch that changed (a new branch gets a new job). `main` is also built every night (02:00 to 02:59 UTC) with extra checks (`npm audit`); push and PR builds skip them to stay fast.
 
+Lint, type-check and tests run at the same time (a `parallel` stage); the production build runs only after all three pass.
+
 Every build page in Jenkins shows three reports: **Tests** (Vitest, JUnit XML), **Coverage** (Vitest, Cobertura XML) and **oxlint** (lint issues by file and line, checkstyle XML).
 
 ## Pull requests

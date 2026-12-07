@@ -138,8 +138,8 @@ _Turn raw test output into dashboards, trends and quality gates._
   - ~~Coverage plugin reading Vitest's Cobertura/LCOV output; the build fails below a threshold.~~
   - ~~Done when: deleting a test drops coverage and blocks the build.~~
 
-- [ ] **3.3 Lint reports** (Warnings Next Generation)
-  - oxlint output in checkstyle format (`oxlint --format checkstyle`), with warnings shown per file and line in Jenkins.
+- [x] ~~**3.3 Lint reports** (Warnings Next Generation)~~
+  - ~~oxlint output in checkstyle format (`oxlint --format checkstyle`), with warnings shown per file and line in Jenkins.~~
 
 - [ ] **3.4 Parallel stages**
   - Lint, unit tests and type-check run in parallel.
