@@ -141,9 +141,9 @@ _Turn raw test output into dashboards, trends and quality gates._
 - [x] ~~**3.3 Lint reports** (Warnings Next Generation)~~
   - ~~oxlint output in checkstyle format (`oxlint --format checkstyle`), with warnings shown per file and line in Jenkins.~~
 
-- [ ] **3.4 Parallel stages**
-  - Lint, unit tests and type-check run in parallel.
-  - Concepts: `parallel`, `failFast`; measuring the time saved.
+- [x] ~~**3.4 Parallel stages**~~
+  - ~~Lint, unit tests and type-check run in parallel.~~
+  - ~~Concepts: `parallel`, `failFast`; measuring the time saved.~~
 
 - [ ] **3.5 E2E tests with Playwright**
   - Run in the official Playwright Docker image; archive the HTML report, traces and screenshots **only on failure**.

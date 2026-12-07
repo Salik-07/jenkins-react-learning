@@ -31,6 +31,8 @@ dist-ssr
 # Test output
 coverage
 reports
+playwright-report
+test-results
 
 # Claude Code personal settings
 .claude/settings.local.json

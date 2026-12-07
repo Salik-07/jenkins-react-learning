@@ -91,7 +91,6 @@ pipeline {
         }
         // Slower or external checks that don't need to run on every push: they run in the nightly
         // build, or when someone clicks Build Now. Push and PR builds skip them to stay fast.
-        // E2E tests join this stage in task 3.5.
         stage('Nightly checks') {
             when {
                 anyOf {
@@ -99,9 +98,48 @@ pipeline {
                     triggeredBy cause: 'UserIdCause'
                 }
             }
-            steps {
-                // Fails if any dependency has a known high or critical vulnerability.
-                sh 'npm audit --audit-level=high'
+            // Two stages, one after the other, both under the 'when' above.
+            stages {
+                stage('Audit') {
+                    steps {
+                        // Fails if any dependency has a known high or critical vulnerability.
+                        sh 'npm audit --audit-level=high'
+                    }
+                }
+                // A real browser (Playwright) clicks through the production build from the Build stage.
+                stage('E2E') {
+                    // This stage has its own agent: the official Playwright image (Ubuntu with the
+                    // browsers installed) instead of the Node container above. Its version must match
+                    // @playwright/test in package.json exactly, or Playwright can't find its browsers.
+                    // reuseNode true: same machine and same workspace (dist/ is here); without it,
+                    // Jenkins would take a second executor and check the code out again.
+                    // --ipc=host: Chromium needs more shared memory than Docker's default 64 MB.
+                    agent {
+                        docker {
+                            image 'mcr.microsoft.com/playwright:v1.65.2-noble'
+                            reuseNode true
+                            args '--ipc=host'
+                        }
+                    }
+                    // Playwright checks CI: one retry per failed test, test.only not allowed (playwright.config.ts).
+                    environment {
+                        CI = 'true'
+                    }
+                    steps {
+                        // npm ci again: node_modules from the Alpine container holds Alpine builds of
+                        // Vite's native parts (rolldown, lightningcss), which don't run on Ubuntu.
+                        sh 'npm ci'
+                        sh 'npm run test:e2e'
+                    }
+                    post {
+                        // Only when E2E fails: keep the HTML report, the traces and the screenshots with
+                        // the build (Build Artifacts). A green run has nothing to look at, so nothing is kept.
+                        failure {
+                            archiveArtifacts artifacts: 'playwright-report/**, test-results/**',
+                                allowEmptyArchive: true
+                        }
+                    }
+                }
             }
         }
         // Every branch runs the checks above; only main goes further.
