@@ -6,6 +6,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [react()],
   test: {
     environment: 'jsdom', // fake browser DOM, so components can render in Node
+    include: ['src/**/*.test.{ts,tsx}'], // unit tests only; e2e/ belongs to Playwright
     setupFiles: ['./src/test/setup.ts'],
     // `npm run test:ci` (used by Jenkins) runs in mode 'ci' and also writes a JUnit XML report.
     // Jenkins reads it to show test results, trends and the names of failed tests.
