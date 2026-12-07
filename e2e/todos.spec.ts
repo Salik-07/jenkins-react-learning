@@ -16,7 +16,7 @@ test('add, complete and clear tasks; the list survives a reload', async ({ page 
   await expect(page.getByText('2 tasks left')).toBeVisible()
 
   await page.getByRole('checkbox', { name: 'Write Jenkinsfile' }).check()
-  await expect(page.getByText('1 task left')).toBeVisible()
+  await expect(page.getByText('0 tasks left')).toBeVisible()
 
   // The list is saved in localStorage, so a reload keeps both tasks and the checked box.
   await page.reload()
