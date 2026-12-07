@@ -305,7 +305,7 @@
 
   <div class="meta">
     <div><b>Jenkins CI/CD Learning Plan</b>Living document</div>
-    <div><b>Pipeline as of</b>Task 3.3 · Lint reports</div>
+    <div><b>Pipeline as of</b>Task 3.4 · Parallel stages</div>
     <div><b>Level</b>Beginner</div>
   </div>
 </div>
@@ -324,20 +324,21 @@
     <div><span class="n">08</span><span class="t">Test reports</span><span class="d">JUnit XML, the <code>junit</code> step, red vs yellow</span></div>
     <div><span class="n">09</span><span class="t">Code coverage + quality gate</span><span class="d">V8 coverage, thresholds, the Coverage plugin</span></div>
     <div><span class="n">10</span><span class="t">Lint reports</span><span class="d">oxlint problems by file and line</span></div>
-    <div><span class="n">11</span><span class="t">One build, step by step</span><span class="d">push to result</span></div>
-    <div><span class="n">12</span><span class="t">The container lifecycle</span><span class="d">up at start, removed at end</span></div>
-    <div><span class="n">13</span><span class="t">Image vs container</span><span class="d">downloaded once, run every build</span></div>
-    <div><span class="n">14</span><span class="t">The real build log, annotated</span><span class="d">a branch build</span></div>
-    <div><span class="n">15</span><span class="t">Where everything lives</span><span class="d">and what survives</span></div>
-    <div><span class="n">16</span><span class="t">The Jenkinsfile today</span><span class="d">and the six versions before it</span></div>
-    <div><span class="n">17</span><span class="t">When a build fails</span><span class="d">Replay, Restart from stage</span></div>
-    <div><span class="n">18</span><span class="t">The plugins behind it</span><span class="d">what each one does and why</span></div>
-    <div><span class="n">19</span><span class="t">How the pipeline grows</span><span class="d">done and coming next</span></div>
-    <div><span class="n">20</span><span class="t">Key takeaways</span><span class="d"></span></div>
+    <div><span class="n">11</span><span class="t">Parallel checks</span><span class="d">three checks at once, <code>failFast</code>, real times</span></div>
+    <div><span class="n">12</span><span class="t">One build, step by step</span><span class="d">push to result</span></div>
+    <div><span class="n">13</span><span class="t">The container lifecycle</span><span class="d">up at start, removed at end</span></div>
+    <div><span class="n">14</span><span class="t">Image vs container</span><span class="d">downloaded once, run every build</span></div>
+    <div><span class="n">15</span><span class="t">The real build log, annotated</span><span class="d">a branch build</span></div>
+    <div><span class="n">16</span><span class="t">Where everything lives</span><span class="d">and what survives</span></div>
+    <div><span class="n">17</span><span class="t">The Jenkinsfile today</span><span class="d">and the seven versions before it</span></div>
+    <div><span class="n">18</span><span class="t">When a build fails</span><span class="d">Replay, Restart from stage</span></div>
+    <div><span class="n">19</span><span class="t">The plugins behind it</span><span class="d">what each one does and why</span></div>
+    <div><span class="n">20</span><span class="t">How the pipeline grows</span><span class="d">what each task added</span></div>
+    <div><span class="n">21</span><span class="t">Key takeaways</span><span class="d"></span></div>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">How to use this document</span>
-      <p>This is the <b>map</b> of our pipeline. The task-by-task notes (guide 05) record how we got here; this one shows the flow as it works <b>today</b>. When a task changes the pipeline, this document is updated and section 19 records the change.</p>
+      <p>This is the <b>map</b> of our pipeline. The task-by-task notes (guide 05) record how we got here; this one shows the flow as it works <b>today</b>. When a task changes the pipeline, this document is updated and section 20 records the change.</p>
     </div>
   </div>
 </section>
@@ -622,7 +623,7 @@ Changes found<span class="m">4</span></pre>
     <tr><td>3</td><td>smee.io → smee container</td><td>The container opened a long-lived connection to the channel when it started (it&#39;s a <code>text/event-stream</code>). smee.io sends the event down it</td></tr>
     <tr><td>4</td><td>smee container → Jenkins</td><td>Re-sends the same headers and JSON as a POST to <code>http://jenkins:8080/github-webhook/</code> on the Docker network</td></tr>
     <tr><td>5</td><td>Jenkins</td><td>The GitHub plugin finds jobs for this repo with <code>githubPush()</code>, runs one <code>git ls-remote</code>, sees a new commit, clones it</td></tr>
-    <tr><td>6</td><td>Jenkins → Node container</td><td>The usual build (sections 11 to 12)</td></tr>
+    <tr><td>6</td><td>Jenkins → Node container</td><td>The usual build (sections 12 to 13)</td></tr>
   </table>
 
 
@@ -1044,7 +1045,7 @@ echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
     <span class="k">when</span> { branch <span class="s">'main'</span> }
     ...
 }</pre>
-      <p style="font-size:8.8pt;margin:2mm 0 0">The branch source starts builds. The full file is in section 16.</p>
+      <p style="font-size:8.8pt;margin:2mm 0 0">The branch source starts builds. The full file is in section 17.</p>
     </div>
   </div>
   <div class="callout important"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
@@ -2173,9 +2174,92 @@ Finished: FAILURE</pre>
   <p style="font-size:9pt"><b>For another project:</b> install Warnings NG, make the linter write checkstyle XML (ESLint: <code>--format checkstyle</code>, or the plugin&#39;s own <code>esLint()</code> tool), and add the <code>post { always }</code> block above to the Lint stage.</p>
 </section>
 
-<!-- ======================= 11 STEP BY STEP ======================= -->
+<!-- ======================= 11 PARALLEL CHECKS ======================= -->
+<section class="page-break">
+  <h2><span class="num">11</span>Parallel checks (task 3.4)</h2>
+  <p class="lede"><b>The problem:</b> Lint, Type-check and Test waited for each other, though none needs another&#39;s result. <b>The fix:</b> one <code>Checks</code> stage that runs all three at the same time. It takes as long as the slowest check, not all three added up.</p>
+  <figure>
+<svg viewBox="0 0 660 236"><text x="6" y="14" class="d-cap" style="fill:#475569">BEFORE · MAIN #25 · ONE AFTER ANOTHER</text><text x="140" y="38" text-anchor="end" class="d-title" style="font-size:13px">6.2 s</text><text x="140" y="51" text-anchor="end" class="d-small" style="font-size:9px">for the 3 checks</text><rect x="150" y="24" width="168" height="24" rx="4" fill="#2563eb"/><text x="234" y="40" text-anchor="middle" class="d-white" style="font-size:10px;font-weight:700">Lint 2.8 s</text><rect x="318" y="24" width="30" height="24" rx="4" fill="#7c3aed"/><rect x="348" y="24" width="174" height="24" rx="4" fill="#059669"/><text x="435" y="40" text-anchor="middle" class="d-white" style="font-size:10px;font-weight:700">Test 2.9 s</text><rect x="522" y="24" width="66" height="24" rx="4" fill="#94a3b8"/><text x="555" y="40" text-anchor="middle" class="d-white" style="font-size:10px;font-weight:700">Build</text><text x="333" y="63" text-anchor="middle" class="d-small" style="font-size:9px;fill:#6d28d9">Type-check 0.5 s</text><line x1="6" y1="78" x2="654" y2="78" stroke="#e2e8f0" stroke-width="1"/><text x="6" y="96" class="d-cap" style="fill:#475569">AFTER · PR-9 #3 · SIDE BY SIDE, IN ONE CHECKS STAGE</text><text x="140" y="148" text-anchor="end" class="d-title" style="font-size:13px">5.6 s</text><text x="140" y="161" text-anchor="end" class="d-small" style="font-size:9px">for the 3 checks</text><rect x="150" y="106" width="288" height="22" rx="4" fill="#2563eb"/><text x="294" y="121" text-anchor="middle" class="d-white" style="font-size:10px;font-weight:700">Lint 4.8 s</text><rect x="150" y="134" width="60" height="22" rx="4" fill="#7c3aed"/><text x="218" y="149" class="d-small" style="font-size:9.5px;fill:#6d28d9;font-weight:700">Type-check 1.0 s</text><rect x="150" y="162" width="330" height="22" rx="4" fill="#059669"/><text x="315" y="177" text-anchor="middle" class="d-white" style="font-size:10px;font-weight:700">Test 5.5 s</text><line x1="486" y1="102" x2="486" y2="190" stroke="#0f172a" stroke-width="1.3" stroke-dasharray="4 3"/><text x="494" y="121" class="d-small" style="font-size:9px;fill:#0f172a;font-weight:600">all 3 done: Build starts</text><rect x="486" y="134" width="90" height="22" rx="4" fill="#94a3b8"/><text x="531" y="149" text-anchor="middle" class="d-white" style="font-size:10px;font-weight:700">Build</text><line x1="150" y1="198" x2="630" y2="198" stroke="#cbd5e1" stroke-width="1.3"/><line x1="150" y1="198" x2="150" y2="203" stroke="#94a3b8" stroke-width="1.3"/><text x="150" y="214" text-anchor="middle" class="d-small" style="font-size:9px">0 s</text><line x1="270" y1="198" x2="270" y2="203" stroke="#94a3b8" stroke-width="1.3"/><text x="270" y="214" text-anchor="middle" class="d-small" style="font-size:9px">2 s</text><line x1="390" y1="198" x2="390" y2="203" stroke="#94a3b8" stroke-width="1.3"/><text x="390" y="214" text-anchor="middle" class="d-small" style="font-size:9px">4 s</text><line x1="510" y1="198" x2="510" y2="203" stroke="#94a3b8" stroke-width="1.3"/><text x="510" y="214" text-anchor="middle" class="d-small" style="font-size:9px">6 s</text><line x1="630" y1="198" x2="630" y2="203" stroke="#94a3b8" stroke-width="1.3"/><text x="630" y="214" text-anchor="middle" class="d-small" style="font-size:9px">8 s</text><text x="6" y="232" class="d-small" style="font-size:9px">Real stage times from Jenkins. Side by side, each check ran a little slower: they share the same CPUs (see below).</text></svg>
+<figcaption><b>Figure 33.</b> The same three checks, real times. Before, they ran one after another. Now they start together, and Build waits until all three have passed.</figcaption>
+  </figure>
+<pre style="font-size:8pt;white-space:pre-wrap"><span class="k">stage</span>(<span class="s">'Checks'</span>) {<span class="m">1</span>
+    <span class="k">failFast</span> <span class="k">false</span><span class="m">2</span>
+    <span class="k">parallel</span> {<span class="m">3</span>
+        <span class="k">stage</span>(<span class="s">'Lint'</span>)       { <span class="k">steps</span> { … }  <span class="k">post</span> { <span class="k">always</span> { … } } }
+        <span class="k">stage</span>(<span class="s">'Type-check'</span>) { <span class="k">steps</span> { sh <span class="s">'npm run typecheck'</span> } }
+        <span class="k">stage</span>(<span class="s">'Test'</span>)       { <span class="k">steps</span> { … }  <span class="k">post</span> { <span class="k">always</span> { … } } }
+    }
+}
+<span class="k">stage</span>(<span class="s">'Build'</span>) { <span class="k">steps</span> { sh <span class="s">'npm run build'</span> } }<span class="m">4</span></pre>
+  <div class="legend">
+    <div><span class="m">1</span><span>One stage holds the three checks. It fails if any of them fails</span></div>
+    <div><span class="m">2</span><span>When one check fails, the others still finish (the default, written out to show the choice)</span></div>
+    <div><span class="m">3</span><span>The three stages inside are unchanged (sections 08 to 10). They share one container and one workspace, so each writes its own file in <code>reports/</code></span></div>
+    <div><span class="m">4</span><span>Starts only when all three checks have passed</span></div>
+  </div>
+
+  <h3><code>failFast</code>: stop the others, or let them finish?</h3>
+  <table style="font-size:8.6pt;break-inside:avoid">
+    <tr><th style="width:22%"></th><th style="width:39%"><code>failFast false</code> (ours)</th><th><code>failFast true</code></th></tr>
+    <tr><td>Lint fails</td><td>Type-check and Test still finish</td><td>Type-check and Test are stopped at once</td></tr>
+    <tr><td>You see</td><td>Every problem, plus the test and coverage reports</td><td>Only the first problem; the stopped Test has no report</td></tr>
+    <tr><td>Good for</td><td>Checks that take seconds, like ours</td><td>Slow checks (say, 20 minutes of E2E): don&#39;t waste agents on a build that is already red</td></tr>
+  </table>
+
+  <h3>The demo: PR #9 (UTC)</h3>
+  <table style="font-size:8.6pt;break-inside:avoid">
+    <tr><th style="width:17%">Build</th><th style="width:30%">Change</th><th style="width:30%">Checks</th><th>Result</th></tr>
+    <tr><td>PR-9 #1 · 18:15</td><td>The <code>Checks</code> stage (<code>f60b56a</code>)</td><td>all passed · 10.7 s</td><td class="yes">SUCCESS</td></tr>
+    <tr><td>PR-9 #2 · 18:22</td><td>A <code>debugger</code> line <b>and</b> a broken test, on purpose (<code>3fdcf2e</code>)</td><td>Lint failed, Type-check passed, Test failed (1 of 8)</td><td class="no">FAILURE: Build and Deploy skipped</td></tr>
+    <tr><td>PR-9 #3 · 18:24</td><td>The revert (<code>fb9ef48</code>)</td><td>all passed · 5.6 s</td><td class="yes">SUCCESS</td></tr>
+    <tr><td>main #27 · 18:26</td><td>The merge (<code>8e73433</code>)</td><td>all passed · 10.4 s</td><td class="yes">SUCCESS, Deploy ran</td></tr>
+  </table>
+<pre style="font-size:7.4pt;white-space:pre-wrap"><span class="c">PR-9 #2: Lint fails first, but Test keeps going and its reports are still recorded</span>
+  ⚠ eslint(no-debugger): `debugger` statement is not allowed
+Found 1 warning and 0 errors.
+Failed in branch Lint
+ FAIL  src/todos/todosReducer.test.ts &gt; todosReducer &gt; adds a todo with a trimmed title
+      Tests  1 failed | 7 passed (8)
+Recording test results
+[Coverage] Recording coverage results
+Failed in branch Test
+Stage "Build" skipped due to earlier failure(s)
+Finished: FAILURE</pre>
+
+  <div style="break-inside:avoid">
+  <h3>Did it save time?</h3>
+  <table style="font-size:8.6pt">
+    <tr><th style="width:24%">Build</th><th style="width:38%">How the checks ran</th><th><code>Checks</code> time</th></tr>
+    <tr><td>main #25</td><td>one after another</td><td>6.2 s</td></tr>
+    <tr><td>main #26 (nightly)</td><td>one after another</td><td>12.9 s</td></tr>
+    <tr><td>PR-9 #1</td><td>side by side</td><td>10.7 s</td></tr>
+    <tr><td>PR-9 #3</td><td>side by side</td><td>5.6 s</td></tr>
+    <tr><td>main #27</td><td>side by side</td><td>10.4 s</td></tr>
+  </table>
+  </div>
+  <div class="callout important"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#dc2626"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.1" fill="#fff"/></svg>
+    <div><span class="lbl">Important: not faster here, and that&#39;s the lesson</span>
+      <p>Side by side, each step slowed down: <code>npm run test:ci</code> took 2.7 s alone (#25) and 10.3 s next to the others (PR-9 #1); <code>format:check</code> went from 1.3 s to 6.9 s. All three share <b>one container on one machine</b> (8 CPUs for Docker), and Vitest already keeps them busy with its workers. Three jobs on one laptop still go through one laptop. The run-to-run noise is bigger than the gain.</p>
+    </div>
+  </div>
+  <div class="callout best"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#7c3aed"/><path d="M8 3.2l1.4 2.9 3.2.4-2.3 2.2.6 3.1L8 10.3l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z" fill="#fff"/></svg>
+    <div><span class="lbl">Best Practice: measure first</span>
+      <p>Parallel pays off when each branch gets <b>its own agent</b> (task 7.4), or when the branches mostly <b>wait</b>: browsers, network, deploys. In our build, Install (<code>npm ci</code>) took 57 to 188 s, about ten times all the checks together, so caching npm (task 4.5) will save far more. We keep <code>parallel</code> for the other win: one build shows every failure.</p>
+    </div>
+  </div>
+
+  <h3>Common surprises</h3>
+  <table style="font-size:8.5pt;break-inside:avoid">
+    <tr><th style="width:34%">Symptom</th><th style="width:32%">Cause</th><th>Fix</th></tr>
+    <tr><td>The console log mixes lines from three checks</td><td>They print at the same time</td><td>Build → <b>Stages</b>, click one check to see only its log</td></tr>
+    <tr><td>A report is missing or wrong</td><td>Two branches wrote the same file in the shared workspace</td><td>One file per branch: <code>junit.xml</code>, <code>coverage/</code>, <code>oxlint-checkstyle.xml</code></td></tr>
+    <tr><td>Parallel isn&#39;t faster</td><td>The branches fight for the same CPUs</td><td>Separate agents, or speed up the slowest branch</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 12 STEP BY STEP ======================= -->
 <section>
-  <h2><span class="num">11</span>One build, step by step</h2>
+  <h2><span class="num">12</span>One build, step by step</h2>
   <p class="lede">What happens from your push to the green result. The chip shows which part does the work.</p>
   <div class="journey">
     <div class="phase">
@@ -2201,7 +2285,7 @@ Finished: FAILURE</pre>
     <div class="phase">
       <div class="tag" style="background:#059669">RUN STAGES</div>
       <div class="steps">
-        <div class="step"><div class="n" style="background:#059669">6</div><div><div class="ti">Install → Lint → Type-check → Test → Build → Deploy</div><div class="de">Each <code>sh</code> runs <b>inside</b> the Node container via <code>docker exec</code>, one stage after another. The first command that exits non-zero fails its stage, and the rest are skipped. After Lint, the oxlint report is recorded, even when Lint failed (section 10). If coverage drops below a threshold, Test fails too (section 09). After Test, <code>junit</code> records the test report and <code>recordCoverage</code> the coverage, even when Test failed (sections 08, 09). <b>Deploy</b> runs only on <code>main</code>.</div></div><span class="chip">container</span></div>
+        <div class="step"><div class="n" style="background:#059669">6</div><div><div class="ti">Install → Checks (Lint, Type-check, Test at once) → Build → Deploy</div><div class="de">Each <code>sh</code> runs <b>inside</b> the Node container via <code>docker exec</code>. Install first, then Lint, Type-check and Test <b>at the same time</b> (section 11), then Build. The first command that exits non-zero fails its stage and skips the stages after it; checks already running still finish. After Lint, the oxlint report is recorded, even when Lint failed (section 10). If coverage drops below a threshold, Test fails too (section 09). After Test, <code>junit</code> records the test report and <code>recordCoverage</code> the coverage, even when Test failed (sections 08, 09). <b>Deploy</b> runs only on <code>main</code>.</div></div><span class="chip">container</span></div>
       </div>
     </div>
     <div class="phase">
@@ -2214,16 +2298,16 @@ Finished: FAILURE</pre>
   </div>
   <div class="callout tip"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#059669"/><path d="M8 3.5a3 3 0 0 0-1.7 5.5v1.3h3.4V9A3 3 0 0 0 8 3.5zM6.6 11.4h2.8v1.1H6.6z" fill="#fff"/></svg>
     <div><span class="lbl">One sentence to remember</span>
-      <p>You push → GitHub&#39;s webhook reaches Jenkins → the branch source picks (or creates) that branch&#39;s job → Jenkins reads the branch&#39;s recipe → clones the exact commit → starts a pinned Node container → installs, lints, type-checks, tests and builds in it (and deploys, on <code>main</code> only) → removes the container → green or red from exit codes.</p>
+      <p>You push → GitHub&#39;s webhook reaches Jenkins → the branch source picks (or creates) that branch&#39;s job → Jenkins reads the branch&#39;s recipe → clones the exact commit → starts a pinned Node container → installs, then lints, type-checks and tests side by side, then builds in it (and deploys, on <code>main</code> only) → removes the container → green or red from exit codes.</p>
     </div>
   </div>
   <h3>The stages</h3>
   <table style="break-inside:avoid">
     <tr><th style="width:15%">Stage</th><th style="width:38%">Commands</th><th>Fails when</th></tr>
     <tr><td><b>Install</b></td><td><code>npm ci</code></td><td>Lockfile and <code>package.json</code> disagree</td></tr>
-    <tr><td><b>Lint</b></td><td><code>npm run lint</code>, <code>npm run format:check</code>, then the oxlint report (in <code>post</code>)</td><td>oxlint finds a problem (even a warning), or a file isn&#39;t formatted; the report is recorded anyway</td></tr>
-    <tr><td><b>Type-check</b></td><td><code>npm run typecheck</code></td><td>TypeScript errors</td></tr>
-    <tr><td><b>Test</b></td><td><code>npm run test:ci</code> (tests + coverage), then <code>junit</code> and <code>recordCoverage</code> (in <code>post</code>)</td><td>A test fails, or coverage drops below a threshold; the reports are recorded anyway</td></tr>
+    <tr><td><b>Lint</b><br><small>in Checks</small></td><td><code>npm run lint</code>, <code>npm run format:check</code>, then the oxlint report (in <code>post</code>)</td><td>oxlint finds a problem (even a warning), or a file isn&#39;t formatted; the report is recorded anyway</td></tr>
+    <tr><td><b>Type-check</b><br><small>in Checks</small></td><td><code>npm run typecheck</code></td><td>TypeScript errors</td></tr>
+    <tr><td><b>Test</b><br><small>in Checks</small></td><td><code>npm run test:ci</code> (tests + coverage), then <code>junit</code> and <code>recordCoverage</code> (in <code>post</code>)</td><td>A test fails, or coverage drops below a threshold; the reports are recorded anyway</td></tr>
     <tr><td><b>Build</b></td><td><code>npm run build</code></td><td>No production bundle</td></tr>
     <tr><td><b>Nightly checks</b></td><td><code>npm audit --audit-level=high</code></td><td>Runs only for the timer or Build Now; a high or critical advisory</td></tr>
     <tr><td><b>Deploy</b></td><td><code>echo</code> for now (real deploy: task 5.4)</td><td>Runs only on <code>main</code>, never at night; skipped elsewhere</td></tr>
@@ -2271,13 +2355,13 @@ Finished: FAILURE</pre>
       <rect x="566" y="111" width="88" height="26" rx="13" fill="#dc2626"/>
       <text x="610" y="128" text-anchor="middle" class="d-white" style="font-size:10.5px;font-weight:800">FAILURE</text>
     </svg>
-    <figcaption><b>Figure 33.</b> Fail fast. Build #4 had a <code>debugger</code> line: Lint exited 1, the build stopped there, and Type-check, Test and Build never ran. Cheap checks first means a typo fails in seconds.</figcaption>
+    <figcaption><b>Figure 34.</b> Fail fast, before task 3.4. Build #4 had a <code>debugger</code> line: Lint exited 1, the build stopped there, and Type-check, Test and Build never ran. Since task 3.4, Type-check and Test run next to Lint and still finish; Build and Deploy are still skipped (section 11).</figcaption>
   </figure>
 </section>
 
 <!-- ======================= 06 LIFECYCLE ======================= -->
-<section class="page-break">
-  <h2><span class="num">12</span>The container lifecycle</h2>
+<section>
+  <h2><span class="num">13</span>The container lifecycle</h2>
   <p class="lede">The Node container is <b>created when the build starts</b> and <b>removed when the build ends</b>. Every build gets a brand-new one.</p>
   <figure>
     <svg viewBox="0 0 660 210">
@@ -2316,7 +2400,7 @@ Finished: FAILURE</pre>
       <text x="10" y="80" class="d-small">(the controller)</text>
       <text x="395" y="204" text-anchor="middle" class="d-small">time during one build →</text>
     </svg>
-    <figcaption><b>Figure 34.</b> One build on a timeline. Only the Node container comes and goes; Jenkins and the image stay.</figcaption>
+    <figcaption><b>Figure 35.</b> One build on a timeline. Only the Node container comes and goes; Jenkins and the image stay.</figcaption>
   </figure>
   <div class="grid2">
     <div class="card good"><h4>Build starts → container UP</h4><ul>
@@ -2340,7 +2424,7 @@ Finished: FAILURE</pre>
 
 <!-- ======================= 07 IMAGE VS CONTAINER ======================= -->
 <section>
-  <h2><span class="num">13</span>Image vs container</h2>
+  <h2><span class="num">14</span>Image vs container</h2>
   <p class="lede">The image <b>downloads only once</b>. After that, each build just starts a new container from the image already on your machine. Nothing is ever installed.</p>
   <table>
     <tr><th style="width:18%"></th><th>Image <code>node:22.23.5-alpine3.24</code></th><th>Container</th></tr>
@@ -2373,7 +2457,7 @@ Finished: FAILURE</pre>
       <text x="551" y="25" text-anchor="middle" class="d-mono" style="font-weight:700">docker run</text>
       <text x="551" y="41" text-anchor="middle" class="d-small">new container in about 1 s</text>
     </svg>
-    <figcaption><b>Figure 35.</b> Node is <b>not installed</b> at any point. It's already inside the image, like an app inside a zip file. "Starting the container" just means running what's already there.</figcaption>
+    <figcaption><b>Figure 36.</b> Node is <b>not installed</b> at any point. It's already inside the image, like an app inside a zip file. "Starting the container" just means running what's already there.</figcaption>
   </figure>
 
   <h3>When does it download again?</h3>
@@ -2409,8 +2493,8 @@ Finished: FAILURE</pre>
 
 <!-- ======================= 08 REAL LOG ======================= -->
 <section>
-  <h2><span class="num">14</span>The real build log, annotated</h2>
-  <p class="lede"><code>feature/multibranch-demo</code> #1, trimmed: the first build of a branch job, created by a push. Every step from section 11 is visible in the console output.</p>
+  <h2><span class="num">15</span>The real build log, annotated</h2>
+  <p class="lede"><code>feature/multibranch-demo</code> #1, trimmed: the first build of a branch job, created by a push. Every step from section 12 is visible in the console output.</p>
 <pre style="font-size:7.4pt;white-space:pre-wrap">Push event to branch feature/multibranch-demo<span class="m">1</span>
 Connecting to https://api.github.com using &lt;User&gt;/******
 Obtained Jenkinsfile from 4d659864a8ad…<span class="m">2</span>
@@ -2465,7 +2549,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 09 WHERE THINGS LIVE ======================= -->
 <section>
-  <h2><span class="num">15</span>Where everything lives</h2>
+  <h2><span class="num">16</span>Where everything lives</h2>
   <table>
     <tr><th style="width:28%">Thing</th><th style="width:38%">Location</th><th>Survives</th></tr>
     <tr><td>Pipeline code</td><td><code>Jenkinsfile</code> in Git, one per branch</td><td class="yes">Everything: it's in Git</td></tr>
@@ -2507,15 +2591,86 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 11 JENKINSFILE ======================= -->
 <section>
-  <h2><span class="num">16</span>The Jenkinsfile today</h2>
-  <p class="lede">Seven versions so far. Mostly what changed is <b>what starts a build</b>. Since task 2.3 a stage runs only on <code>main</code>; since task 2.5 one runs only at night; since tasks 3.1 to 3.3 the stages publish reports: tests, coverage, lint.</p>
+  <h2><span class="num">17</span>The Jenkinsfile today</h2>
+  <p class="lede">Eight versions so far. Mostly what changed is <b>what starts a build</b>. Since task 2.3 a stage runs only on <code>main</code>; since task 2.5 one runs only at night; since tasks 3.1 to 3.3 the stages publish reports: tests, coverage, lint. Since task 3.4 the three checks run at the same time.</p>
   <div class="comp" style="grid-template-columns:repeat(4,1fr)">
     <div class="card"><div class="hd"><span class="b" style="background:#d97706">1</span>Task 2.1: Jenkins asks</div><div class="d"><code>pollSCM('H/2 * * * *')</code></div><div class="ex">builds #10 to #12 · up to 2 minutes&#39; wait</div></div>
     <div class="card"><div class="hd"><span class="b" style="background:#7c3aed">2</span>Task 2.2: GitHub tells the job</div><div class="d"><code>githubPush()</code></div><div class="ex">builds #13 to #15 · about 9 s</div></div>
     <div class="card"><div class="hd"><span class="b" style="background:#4f46e5">3</span>Task 2.3: the branch source</div><div class="d">no <code>triggers</code> block at all</div><div class="ex">every branch, new branches too</div></div>
     <div class="card dark"><div class="hd"><span class="b" style="background:#059669">4</span>Task 2.5: + a clock</div><div class="d"><code>cron(…)</code> on <code>main</code> only</div><div class="ex">pushes still go through the branch source</div></div>
   </div>
-  <h3>Now: task 3.3, lint reports</h3>
+  <h3>Now: task 3.4, parallel checks</h3>
+<pre style="font-size:7.3pt;line-height:1.38;white-space:pre-wrap;margin-bottom:2mm"><span class="k">pipeline</span> {
+    <span class="k">agent</span> {<span class="m">1</span>
+        <span class="k">docker</span> { image <span class="s">'node:22.23.5-alpine3.24'</span> }
+    }
+    <span class="k">triggers</span> {<span class="m">2</span>
+        cron(env.BRANCH_NAME == <span class="s">'main'</span> ? <span class="s">'H 2 * * *'</span> : <span class="s">''</span>)
+    }
+    <span class="k">stages</span> {<span class="m">3</span>
+        <span class="k">stage</span>(<span class="s">'Install'</span>) {
+            <span class="k">steps</span> {
+                echo <span class="s">"Building branch ${env.BRANCH_NAME}"</span>
+                sh <span class="s">'node -v &amp;&amp; npm -v'</span>
+                sh <span class="s">'npm ci'</span>
+            }
+        }
+        <span class="k">stage</span>(<span class="s">'Checks'</span>) {<span class="m">4</span>
+            <span class="k">failFast</span> <span class="k">false</span>
+            <span class="k">parallel</span> {
+                <span class="k">stage</span>(<span class="s">'Lint'</span>) {
+                    <span class="k">steps</span> {
+                        sh <span class="s">'npm run lint'</span>
+                        sh <span class="s">'npm run format:check'</span>
+                    }
+                    <span class="k">post</span> {
+                        <span class="k">always</span> {
+                            sh script: <span class="s">'mkdir -p reports &amp;&amp; '</span> +
+                                <span class="s">'npx oxlint --format checkstyle &gt; reports/oxlint-checkstyle.xml'</span>,
+                                returnStatus: <span class="k">true</span>
+                            recordIssues enabledForFailure: <span class="k">true</span>,
+                                tools: [checkStyle(id: <span class="s">'oxlint'</span>, name: <span class="s">'oxlint'</span>,
+                                                   pattern: <span class="s">'reports/oxlint-checkstyle.xml'</span>)]
+                        }
+                    }
+                }
+                <span class="k">stage</span>(<span class="s">'Type-check'</span>) { <span class="k">steps</span> { sh <span class="s">'npm run typecheck'</span> } }
+                <span class="k">stage</span>(<span class="s">'Test'</span>) {<span class="m">5</span>
+                    <span class="k">steps</span> { sh <span class="s">'npm run test:ci'</span> }
+                    <span class="k">post</span> {
+                        <span class="k">always</span> {
+                            junit <span class="s">'reports/junit.xml'</span>
+                            recordCoverage enabledForFailure: <span class="k">true</span>,
+                                tools: [[parser: <span class="s">'COBERTURA'</span>,
+                                         pattern: <span class="s">'reports/coverage/cobertura-coverage.xml'</span>]]
+                        }
+                    }
+                }
+            }
+        }
+        <span class="k">stage</span>(<span class="s">'Build'</span>)      { <span class="k">steps</span> { sh <span class="s">'npm run build'</span> } }
+        <span class="k">stage</span>(<span class="s">'Nightly checks'</span>) {<span class="m">6</span>
+            <span class="k">when</span> { <span class="k">anyOf</span> { triggeredBy <span class="s">'TimerTrigger'</span>; triggeredBy cause: <span class="s">'UserIdCause'</span> } }
+            <span class="k">steps</span> { sh <span class="s">'npm audit --audit-level=high'</span> }
+        }
+        <span class="k">stage</span>(<span class="s">'Deploy'</span>) {<span class="m">7</span>
+            <span class="k">when</span> { branch <span class="s">'main'</span>; <span class="k">not</span> { triggeredBy <span class="s">'TimerTrigger'</span> } }
+            <span class="k">steps</span> { echo <span class="s">'main only: this is where staging deploys will run (task 5.4).'</span> }
+        }
+    }
+}</pre>
+  <div class="legend">
+    <div><span class="m">1</span><span><b>Where:</b> a pinned Node container (steps 4, 5, 7)</span></div>
+    <div><span class="m">2</span><span><b>When, besides pushes:</b> every night on <code>main</code>, 02:47 UTC (section 07)</span></div>
+    <div><span class="m">3</span><span>Stages run in order and stop at the first failure (step 6)</span></div>
+    <div><span class="m">4</span><span>New: Lint, Type-check and Test at the same time; the others finish when one fails (section 11)</span></div>
+    <div><span class="m">5</span><span>Tests + coverage, with both reports (sections 08, 09); the oxlint report comes from Lint (section 10)</span></div>
+    <div><span class="m">6</span><span>Only on the timer or Build Now; <code>npm audit</code> fails on high or critical</span></div>
+    <div><span class="m">7</span><span>Only on <code>main</code>, and never on the nightly build</span></div>
+  </div>
+  <p style="font-size:9pt;margin-top:3mm">Condensed, like the versions below; the real file explains each part in comments. Commit <code>f60b56a</code>, merged as <code>8e73433</code>.</p>
+
+  <h3>Before: task 3.3, lint reports</h3>
 <pre style="font-size:7.3pt;line-height:1.38;white-space:pre-wrap;margin-bottom:2mm"><span class="k">pipeline</span> {
     <span class="k">agent</span> {<span class="m">1</span>
         <span class="k">docker</span> { image <span class="s">'node:22.23.5-alpine3.24'</span> }
@@ -2574,7 +2729,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <div><span class="m">1</span><span><b>Where:</b> a pinned Node container (steps 4, 5, 7)</span></div>
     <div><span class="m">2</span><span><b>When, besides pushes:</b> every night on <code>main</code>, 02:47 UTC (section 07)</span></div>
     <div><span class="m">3</span><span>Stages run in order and stop at the first failure (step 6)</span></div>
-    <div><span class="m">4</span><span>New: the oxlint report in <code>post { always }</code> (section 10)</span></div>
+    <div><span class="m">4</span><span>The oxlint report in <code>post { always }</code> (section 10)</span></div>
     <div><span class="m">5</span><span>Tests + coverage, with both reports (sections 08, 09)</span></div>
     <div><span class="m">6</span><span>Only on the timer or Build Now; <code>npm audit</code> fails on high or critical</span></div>
     <div><span class="m">7</span><span>Only on <code>main</code>, and never on the nightly build</span></div>
@@ -2582,7 +2737,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
   <p style="font-size:9pt;margin-top:3mm">Condensed, like the versions below; the real file explains each part in comments. Commit <code>395a5bf</code>, merged as <code>87a4fee</code>.</p>
 
   <h3>Before: task 3.2, coverage</h3>
-<pre style="font-size:8pt;white-space:pre-wrap"><span class="k">pipeline</span> {
+<pre style="font-size:7.3pt;line-height:1.38;white-space:pre-wrap;margin-bottom:2mm"><span class="k">pipeline</span> {
     <span class="k">agent</span> {<span class="m">1</span>
         <span class="k">docker</span> { image <span class="s">'node:22.23.5-alpine3.24'</span> }
     }
@@ -2639,7 +2794,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
   <div style="break-inside:avoid">
   <h3>Before: task 3.1, test reports</h3>
-<pre style="font-size:8pt;white-space:pre-wrap"><span class="k">pipeline</span> {
+<pre style="font-size:7.3pt;line-height:1.38;white-space:pre-wrap;margin-bottom:2mm"><span class="k">pipeline</span> {
     <span class="k">agent</span> {<span class="m">1</span>
         <span class="k">docker</span> { image <span class="s">'node:22.23.5-alpine3.24'</span> }
     }
@@ -2851,7 +3006,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 11 WHEN A BUILD FAILS ======================= -->
 <section class="page-break">
-  <h2><span class="num">17</span>When a build fails</h2>
+  <h2><span class="num">18</span>When a build fails</h2>
   <p class="lede">Task 1.6 didn't change the pipeline; it added the tools to debug it. A planted typo (<code>npm run tset</code>) made build #6 fail at Test.</p>
   <figure>
     <svg viewBox="0 0 660 176">
@@ -2870,7 +3025,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
       <text x="170" y="128" text-anchor="middle" class="d-title" style="font-size:13px;fill:#2563eb">Replay = try.</text>
       <text x="170" y="148" text-anchor="middle" class="d-title" style="font-size:13px;fill:#7c3aed">Git = keep.</text>
     </svg>
-    <figcaption><b>Figure 36.</b> Debugging a red build in task 1.6. The dashed box is temporary: without the commit, the next build from Git fails again.</figcaption>
+    <figcaption><b>Figure 37.</b> Debugging a red build in task 1.6. The dashed box is temporary: without the commit, the next build from Git fails again.</figcaption>
   </figure>
   <table style="break-inside:avoid">
     <tr><th style="width:22%">Tool</th><th style="width:30%">Where</th><th>Use it to</th></tr>
@@ -2879,7 +3034,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td><b>Replay</b></td><td>Build → Replay</td><td>Edit the Jenkinsfile <b>for one run</b> and rerun. Nothing is committed</td></tr>
     <tr><td><b>Restart from stage</b></td><td>Build → Restart from Stage</td><td>Rerun from one stage; earlier stages are skipped</td></tr>
     <tr><td><b>Build history</b></td><td>Job page</td><td>Compare builds: result, trigger, duration, changes</td></tr>
-    <tr><td><b>Workspace browser</b></td><td>Build → Workspaces</td><td>See the files the builds left (section 15)</td></tr>
+    <tr><td><b>Workspace browser</b></td><td>Build → Workspaces</td><td>See the files the builds left (section 16)</td></tr>
   </table>
   <table>
     <tr><th style="width:10%">Build</th><th style="width:44%">Where the pipeline came from</th><th>Result</th></tr>
@@ -2902,11 +3057,11 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 13 PLUGINS ======================= -->
 <section>
-  <h2><span class="num">18</span>The plugins behind it</h2>
+  <h2><span class="num">19</span>The plugins behind it</h2>
   <p class="lede">Jenkins core is small: a job queue, executors, a web UI and logins. Almost every feature we used comes from a <b>plugin</b>. These are the 22 that do the work in our pipeline today, out of 101 installed.</p>
   <figure>
 <svg viewBox="0 0 660 378"><defs><marker id="pl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><rect x="4" y="6" width="168" height="42" rx="9" fill="#7c3aed"/><text x="14" y="24" class="d-white" style="font-size:11px;font-weight:700">1 · Event arrives</text><text x="14" y="39" class="d-small" style="fill:#e2e8f0;font-size:9px">push → /github-webhook/</text><rect x="178" y="6" width="478" height="42" rx="9" fill="#f5f3ff"/><rect x="188" y="14" width="57" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="216" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub</text><rect x="253" y="14" width="82" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="294" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub API</text><rect x="343" y="14" width="144" height="26" rx="13" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><text x="415" y="31" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">GitHub Branch Source</text><line x1="88" y1="49" x2="88" y2="59" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="60" width="168" height="42" rx="9" fill="#4f46e5"/><text x="14" y="78" class="d-white" style="font-size:11px;font-weight:700">2 · Find the branch job</text><text x="14" y="93" class="d-small" style="fill:#e2e8f0;font-size:9px">Multibranch</text><rect x="178" y="60" width="478" height="42" rx="9" fill="#eef2ff"/><rect x="188" y="68" width="150" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="263" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Multibranch</text><rect x="346" y="68" width="82" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="387" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Branch API</text><rect x="436" y="68" width="63" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="468" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">SCM API</text><rect x="507" y="68" width="63" height="26" rx="13" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><text x="538" y="85" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Folders</text><line x1="88" y1="103" x2="88" y2="113" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="114" width="168" height="42" rx="9" fill="#2563eb"/><text x="14" y="132" class="d-white" style="font-size:11px;font-weight:700">3 · Run the Jenkinsfile</text><text x="14" y="147" class="d-small" style="fill:#e2e8f0;font-size:9px">stages, when, Replay</text><rect x="178" y="114" width="478" height="42" rx="9" fill="#eff6ff"/><rect x="188" y="122" width="100" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="238" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Job</text><rect x="296" y="122" width="119" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="356" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Groovy</text><rect x="423" y="122" width="150" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="498" y="139" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Declarative</text><line x1="88" y1="157" x2="88" y2="167" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="168" width="168" height="42" rx="9" fill="#d97706"/><text x="14" y="186" class="d-white" style="font-size:11px;font-weight:700">4 · Get the code</text><text x="14" y="201" class="d-small" style="fill:#e2e8f0;font-size:9px">Checkout SCM, token</text><rect x="178" y="168" width="478" height="42" rx="9" fill="#fffbeb"/><rect x="188" y="176" width="38" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="207" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Git</text><rect x="234" y="176" width="82" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="275" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Git client</text><rect x="324" y="176" width="88" height="26" rx="13" fill="#fff" stroke="#d97706" stroke-width="1.5"/><text x="368" y="193" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Credentials</text><line x1="88" y1="211" x2="88" y2="221" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="222" width="168" height="42" rx="9" fill="#0891b2"/><text x="14" y="240" class="d-white" style="font-size:11px;font-weight:700">5 · Start the container</text><text x="14" y="255" class="d-small" style="fill:#e2e8f0;font-size:9px">agent { docker }</text><rect x="178" y="222" width="478" height="42" rx="9" fill="#ecfeff"/><rect x="188" y="230" width="113" height="26" rx="13" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><text x="244" y="247" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Docker Pipeline</text><rect x="309" y="230" width="106" height="26" rx="13" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><text x="362" y="247" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Docker Commons</text><line x1="88" y1="265" x2="88" y2="275" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="276" width="168" height="42" rx="9" fill="#059669"/><text x="14" y="294" class="d-white" style="font-size:11px;font-weight:700">6 · Run each sh step</text><text x="14" y="309" class="d-small" style="fill:#e2e8f0;font-size:9px">workspace, exit codes</text><rect x="178" y="276" width="478" height="42" rx="9" fill="#ecfdf5"/><rect x="188" y="284" width="199" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1.5"/><text x="288" y="301" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline: Nodes and Processes</text><rect x="395" y="284" width="94" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1.5"/><text x="442" y="301" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Durable Task</text><line x1="88" y1="319" x2="88" y2="329" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#pl)"/><rect x="4" y="330" width="168" height="42" rx="9" fill="#475569"/><text x="14" y="348" class="d-white" style="font-size:11px;font-weight:700">7 · Show the result</text><text x="14" y="363" class="d-small" style="fill:#e2e8f0;font-size:9px">Stages and reports</text><rect x="178" y="330" width="478" height="42" rx="9" fill="#f8fafc"/><rect x="188" y="338" width="137" height="26" rx="13" fill="#fff" stroke="#475569" stroke-width="1.5"/><text x="256" y="355" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Pipeline Graph View</text><rect x="333" y="338" width="56" height="26" rx="13" fill="#fff" stroke="#475569" stroke-width="1.5"/><text x="361" y="355" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">JUnit</text><rect x="397" y="338" width="76" height="26" rx="13" fill="#fff" stroke="#475569" stroke-width="1.5"/><text x="435" y="355" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Coverage</text><rect x="481" y="338" width="100" height="26" rx="13" fill="#fff" stroke="#475569" stroke-width="1.5"/><text x="531" y="355" text-anchor="middle" class="d-text" style="font-weight:600;fill:#0f172a">Warnings NG</text></svg>
-<figcaption><b>Figure 37.</b> Which plugins do the work at each point of one build, in order. Jenkins core adds the queue, the executors and the quiet period.</figcaption>
+<figcaption><b>Figure 38.</b> Which plugins do the work at each point of one build, in order. Jenkins core adds the queue, the executors and the quiet period.</figcaption>
 </figure>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
     <div><span class="lbl">Front-end analogy</span>
@@ -2919,7 +3074,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><th style="width:21%">Plugin</th><th style="width:33%">What it does</th><th style="width:34%">Why we need it: the problem it solves</th><th>Since task</th></tr>
     <tr><td><b>Pipeline</b><br><code style="font-size:7.6pt">workflow-aggregator</code></td><td>A bundle: installing it installs all the Pipeline plugins below.</td><td>Without it Jenkins only has Freestyle jobs, configured by clicking and not stored in Git.</td><td>0.4</td></tr>
     <tr><td><b>Pipeline: Job</b><br><code style="font-size:7.6pt">workflow-job</code></td><td>The <b>Pipeline</b> job type: runs a pipeline script, keeps each build&#39;s log and history.</td><td>A home for pipeline-as-code. A Freestyle job can&#39;t run a Jenkinsfile.</td><td>1.2</td></tr>
-    <tr><td><b>Pipeline: Groovy</b><br><code style="font-size:7.6pt">workflow-cps</code></td><td>Runs the Jenkinsfile step by step in a sandbox and saves its progress, so a build can survive a controller restart. <b>Replay</b> comes from here.</td><td>A pipeline is code, so something has to execute it safely and resumably.</td><td>1.2, Replay 1.6</td></tr>
+    <tr><td><b>Pipeline: Groovy</b><br><code style="font-size:7.6pt">workflow-cps</code></td><td>Runs the Jenkinsfile step by step in a sandbox and saves its progress, so a build can survive a controller restart. <b>Replay</b> comes from here, and so does <code>parallel</code>, which runs stages at the same time.</td><td>A pipeline is code, so something has to execute it safely and resumably.</td><td>1.2, Replay 1.6, parallel 3.4</td></tr>
     <tr><td><b>Pipeline: Declarative</b><br><code style="font-size:7.6pt">pipeline-model-definition</code></td><td>The <code>pipeline { agent · stages · when }</code> syntax and its checks, the automatic <b>Checkout SCM</b> stage, <b>Restart from Stage</b>.</td><td>A fixed structure is easier to read and review than free Groovy, and mistakes are caught before the build runs.</td><td>1.2, <code>when</code> 2.3, <code>triggeredBy</code> 2.5</td></tr>
     <tr><td><b>Pipeline: Nodes and Processes</b><br><code style="font-size:7.6pt">workflow-durable-task-step</code></td><td>The <code>node</code> and <code>sh</code> steps and the <b>workspace</b>: where and how steps run.</td><td>Gives each build a directory and a way to run shell commands in it.</td><td>1.2</td></tr>
     <tr><td><b>Durable Task</b><br><code style="font-size:7.6pt">durable-task</code></td><td>Runs each <code>sh</code> command as its own process and keeps collecting its output and <b>exit code</b>.</td><td>A long <code>npm ci</code> keeps going if Jenkins restarts or the connection drops; the exit code decides pass or fail.</td><td>1.2</td></tr>
@@ -2987,7 +3142,7 @@ Finished: SUCCESS<span class="m">10</span></pre>
 
 <!-- ======================= 14 HOW IT GROWS ======================= -->
 <section>
-  <h2><span class="num">19</span>How the pipeline grows</h2>
+  <h2><span class="num">20</span>How the pipeline grows</h2>
   <p class="lede">Each task adds one piece to the flow. This table is updated whenever the pipeline changes.</p>
   <table style="font-size:8.5pt">
     <tr><th style="width:9%">Task</th><th style="width:30%">Change</th><th>What it added to the flow</th></tr>
@@ -3005,24 +3160,13 @@ Finished: SUCCESS<span class="m">10</span></pre>
     <tr><td>3.1</td><td>JUnit test reports</td><td><code>npm run test:ci</code> writes JUnit XML; <code>junit</code> in <code>post { always }</code> shows failed tests by name and a <b>trend</b>. A failing test stays <b>red</b>, not yellow</td></tr>
     <tr><td>3.2</td><td>Coverage + quality gate</td><td>V8 coverage in <code>test:ci</code>; <b>thresholds</b> make Vitest exit 1 below today&#39;s level; <code>recordCoverage</code> shows coloured source and a trend, also on red builds (<code>enabledForFailure</code>, and <code>reportOnFailure</code> for failed tests)</td></tr>
     <tr><td>3.3</td><td>Lint reports</td><td>oxlint runs again as checkstyle XML in the Lint stage&#39;s <code>post { always }</code>; <code>recordIssues</code> shows each problem by file and line</td></tr>
+    <tr><td>3.4</td><td>Parallel stages</td><td>Lint, Type-check and Test run side by side in one <code>Checks</code> stage; <code>failFast false</code>, so one build shows every failure. Barely faster on one machine</td></tr>
   </table>
-  <div style="break-inside:avoid">
-  <h3>Coming next</h3>
-  <table style="font-size:8.5pt">
-    <tr><th style="width:9%">Task</th><th style="width:30%">Change</th><th>What it will add</th></tr>
-        <tr><td>3.5</td><td>E2E tests</td><td>Playwright in its own container; the full suite joins <b>Nightly checks</b></td></tr>
-    <tr><td>3.4</td><td>Parallel stages</td><td>Lint, Type-check and Test run at the same time</td></tr>
-    <tr><td>4.4</td><td>Artifacts</td><td>Keep <code>dist/</code> after the container is gone</td></tr>
-    <tr><td>4.5</td><td>Speed</td><td>Cache npm downloads between builds</td></tr>
-    <tr><td>5.4</td><td>Staging deploy</td><td>The <b>Deploy</b> stage deploys for real, still only from <code>main</code></td></tr>
-    <tr><td>7.4</td><td>Dedicated agents</td><td>Builds move off the controller onto agent machines</td></tr>
-  </table>
-  </div>
 </section>
 
 <!-- ======================= 13 TAKEAWAYS ======================= -->
 <section class="page-break">
-  <h2><span class="num">20</span>Key takeaways</h2>
+  <h2><span class="num">21</span>Key takeaways</h2>
   <div class="takeaways">
     <h3>Remember</h3>
     <ol>
@@ -3036,15 +3180,15 @@ Finished: SUCCESS<span class="m">10</span></pre>
       <li><b>Image = template, downloaded once. Container = a running copy, new every build.</b></li>
       <li><b>Container up when the build starts, removed when it ends</b>, even on failure. The workspace and image stay.</li>
       <li><b>Jenkins talks to Node only through Docker:</b> <code>docker run</code> to start, <code>docker exec</code> per <code>sh</code> step, <code>docker rm</code> to finish.</li>
-      <li><b>Five stages in order:</b> Install → Lint → Type-check → Test → Build. The first non-zero exit fails that stage and skips the rest (fail fast).</li>
+      <li><b>Install, three checks at once, then Build.</b> Lint, Type-check and Test don&#39;t need each other, so they run in <code>parallel</code>; all three finish (<code>failFast false</code>), and any failure skips Build and Deploy. On one machine it&#39;s barely faster: measure before you optimise.</li>
       <li><b>Exit codes decide the result.</b> Every command 0 → SUCCESS. Even a lint warning must exit non-zero.</li>
       <li><b>Almost everything is a plugin.</b> Pipeline, Git, GitHub, Multibranch and Docker support are plugins on a small core. Use few, keep them updated.</li>
       <li><b>Replay to try a fix, Git to keep it.</b> Restart from stage skips earlier stages and relies on what the shared workspace still holds.</li>
     </ol>
   </div>
   <div class="callout note"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#2563eb"/><rect x="7.1" y="7" width="1.8" height="5" rx=".9" fill="#fff"/><circle cx="8" cy="4.6" r="1.1" fill="#fff"/></svg>
-    <div><span class="lbl">Up next: task 3.4</span>
-      <p>Parallel stages: Lint, Type-check and Test don&#39;t depend on each other, so they can run at the same time. We&#39;ll measure how much faster the build gets.</p>
+    <div><span class="lbl">Up next: task 3.5</span>
+      <p>E2E tests with Playwright, in the official Playwright Docker image: a stage with its own agent. The HTML report, traces and screenshots are kept only when a test fails. After that: artifacts (4.4), an npm cache (4.5), a real staging deploy (5.4) and dedicated agents (7.4).</p>
     </div>
   </div>
 </section>
